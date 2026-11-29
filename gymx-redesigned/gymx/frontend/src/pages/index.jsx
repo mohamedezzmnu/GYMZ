@@ -362,38 +362,6 @@ export default function HomePage() {
           >
             {/* TEXT SIDE */}
             <div style={{ flex: '1 1 380px', minWidth: 280 }}>
-              <motion.div
-                initial={{ opacity: 0, x: ar ? 20 : -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.1, duration: 0.5 }}
-                style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 20 }}
-              >
-                <div className="rule-anim" style={{ width: 0, height: 2, background: 'var(--volt)' }} />
-                <span
-                  style={{
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: '0.68rem',
-                    fontWeight: 700,
-                    letterSpacing: ar ? 0 : '0.18em',
-                    color: 'var(--volt)',
-                    textTransform: ar ? 'none' : 'uppercase',
-                  }}
-                >
-                  {user
-                    ? (ar ? `أهلاً / ${userName}` : `WELCOME BACK / ${userName}`)
-                    : (ar ? 'GYMZ / 2026 / مجاناً' : 'GYMZ / 2026 / FREE')}
-                </span>
-                <span
-                  style={{
-                    width: 5,
-                    height: 5,
-                    borderRadius: '50%',
-                    background: 'var(--volt)',
-                    animation: 'dotBlink 1.4s ease-in-out infinite',
-                  }}
-                />
-              </motion.div>
-
               {/* HERO HEADLINE */}
               {(() => {
                 const lines = user
@@ -486,55 +454,6 @@ export default function HomePage() {
                     </Link>
                   </>
                 )}
-              </motion.div>
-
-              {/* REAL STATS */}
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.68 }}
-                style={{ display: 'flex', gap: 0, paddingTop: 20, borderTop: '1px solid var(--glass-border)' }}
-              >
-                {[
-                  { val: stats.members,          suf: '',  label: ar ? 'متدرب مسجل' : 'MEMBERS'   },
-                  { val: EXERCISES.length,       suf: '+', label: ar ? 'تمرين'      : 'EXERCISES' },
-                  { val: PROGRAMS.length,        suf: '',  label: ar ? 'برامج'      : 'PROGRAMS'  },
-                ].filter(({ val }) => val > 0).map(({ val, suf, label }, i) => (
-                  <div
-                    key={label}
-                    style={{
-                      flex: 1,
-                      paddingInlineStart: i > 0 ? 20 : 0,
-                      borderInlineStart: i > 0 ? '1px solid var(--glass-border)' : 'none',
-                      marginInlineStart: i > 0 ? 20 : 0,
-                    }}
-                  >
-                    <div
-                      style={{
-                        fontFamily: 'var(--font-display)',
-                        fontWeight: 800,
-                        fontSize: 'clamp(1.6rem,3.5vw,2.8rem)',
-                        color: 'var(--chalk)',
-                        lineHeight: 1,
-                        fontVariantNumeric: 'tabular-nums',
-                      }}
-                    >
-                      <AnimatedCounter target={val} suffix={suf} />
-                    </div>
-                    <div
-                      style={{
-                        fontFamily: 'var(--font-mono)',
-                        fontSize: '0.62rem',
-                        letterSpacing: ar ? 0 : '0.14em',
-                        color: 'var(--ash)',
-                        marginTop: 4,
-                        textTransform: ar ? 'none' : 'uppercase',
-                      }}
-                    >
-                      {label}
-                    </div>
-                  </div>
-                ))}
               </motion.div>
             </div>
 
