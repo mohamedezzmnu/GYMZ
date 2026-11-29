@@ -5,7 +5,7 @@
 
 export const PROTEIN_OPTIONS = [
   { name: '100جم صدر فراخ مشوي', protein: 31, carbs: 0, fat: 3.6, cal: 165 },
-  { name: '150جم تونة في الماء', protein: 33, carbs: 0, fat: 1.5, cal: 147 },
+  { name: '150جم تونة معلبة', protein: 33, carbs: 0, fat: 1.5, cal: 147 },
   { name: '5 بيضات مسلوقة', protein: 30, carbs: 2, fat: 25, cal: 350 },
   { name: '150جم جبنة قريش', protein: 24, carbs: 4, fat: 1, cal: 121 },
   { name: '100جم لحمة بتلو مشوية', protein: 26, carbs: 0, fat: 12, cal: 217 },
@@ -32,7 +32,7 @@ export const PROTEIN_OPTIONS = [
   { name: '100جم بياض البيض فقط نيء', protein: 10, carbs: 0.7, fat: 0.2, cal: 52 },
   { name: '100جم البسطرمة', protein: 22.7, carbs: 0.2, fat: 1.5, cal: 105 },
   { name: '100جم الكبدة المطهية', protein: 20.36, carbs: 3.89, fat: 3.63, cal: 135 },
-  { name: '100جم التونة المصفاة', protein: 23.62, carbs: 0, fat: 2.97, cal: 128 },
+  { name: '100جم تونة معلبة', protein: 23.62, carbs: 0, fat: 2.97, cal: 128 },
   { name: '100جم السمك البورى المطهي', protein: 24.81, carbs: 0, fat: 4.86, cal: 150 },
   { name: '100جم السمك البلطى المطهي', protein: 26, carbs: 0, fat: 3, cal: 128 },
   { name: '100جم السمك السالمون المطهي', protein: 22, carbs: 0, fat: 12.3, cal: 206 },
