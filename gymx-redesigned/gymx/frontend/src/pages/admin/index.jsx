@@ -101,12 +101,14 @@ export default function AdminPage() {
   const [newEmail, setNewEmail] = useState('');
   const [addingEmail, setAddingEmail] = useState(false);
   const [removingEmail, setRemovingEmail] = useState(null);
+  const [showPremiumList, setShowPremiumList] = useState(false);
 
   // ── exercise videos premium ────────────────────────────────
   const [exercisePremiumEmails, setExercisePremiumEmails] = useState([]);
   const [newExerciseEmail, setNewExerciseEmail] = useState('');
   const [addingExerciseEmail, setAddingExerciseEmail] = useState(false);
   const [removingExerciseEmail, setRemovingExerciseEmail] = useState(null);
+  const [showExercisePremiumList, setShowExercisePremiumList] = useState(false);
 
   // ── طلبات الاشتراك (من زر "اشترك" في الموقع) ───────────────
   const [requests, setRequests] = useState([]);
@@ -546,7 +548,21 @@ export default function AdminPage() {
             </div>
 
             {/* list */}
-            {premiumEmails.length === 0 ? (
+            <button
+              type="button"
+              onClick={() => setShowPremiumList(v => !v)}
+              style={{
+                display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%',
+                padding: '10px 14px', marginBottom: showPremiumList ? 8 : 0, background: 'rgba(255,255,255,0.04)',
+                border: '1px solid var(--glass-border)', borderRadius: 8, cursor: 'pointer',
+                color: 'var(--chalk)', fontFamily: 'var(--font-mono)', fontSize: '0.72rem',
+              }}
+            >
+              <span>الحسابات المتفعلة ({premiumEmails.length})</span>
+              <ChevronDown size={14} style={{ transform: showPremiumList ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
+            </button>
+            {showPremiumList && (
+            premiumEmails.length === 0 ? (
               <div style={{ textAlign: 'center', padding: '20px 0', fontFamily: 'var(--font-mono)', fontSize: '0.72rem', color: 'var(--ash)' }}>
                 مفيش مشتركين لسه
               </div>
@@ -580,7 +596,7 @@ export default function AdminPage() {
                   </div>
                 ))}
               </div>
-            )}
+            ))}
           </GlassCard>
         </Reveal>
 
@@ -627,7 +643,21 @@ export default function AdminPage() {
             </div>
 
             {/* list */}
-            {exercisePremiumEmails.length === 0 ? (
+            <button
+              type="button"
+              onClick={() => setShowExercisePremiumList(v => !v)}
+              style={{
+                display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%',
+                padding: '10px 14px', marginBottom: showExercisePremiumList ? 8 : 0, background: 'rgba(255,255,255,0.04)',
+                border: '1px solid var(--glass-border)', borderRadius: 8, cursor: 'pointer',
+                color: 'var(--chalk)', fontFamily: 'var(--font-mono)', fontSize: '0.72rem',
+              }}
+            >
+              <span>الحسابات المتفعلة ({exercisePremiumEmails.length})</span>
+              <ChevronDown size={14} style={{ transform: showExercisePremiumList ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
+            </button>
+            {showExercisePremiumList && (
+            exercisePremiumEmails.length === 0 ? (
               <div style={{ textAlign: 'center', padding: '20px 0', fontFamily: 'var(--font-mono)', fontSize: '0.72rem', color: 'var(--ash)' }}>
                 مفيش مشتركين لسه
               </div>
@@ -661,7 +691,7 @@ export default function AdminPage() {
                   </div>
                 ))}
               </div>
-            )}
+            ))}
           </GlassCard>
         </Reveal>
 
