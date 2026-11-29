@@ -27,3 +27,15 @@ test('no known name typos', () => {
   const all = [...PROTEIN_OPTIONS, ...CARB_OPTIONS, ...FAT_OPTIONS].map(f => f.name).join('\n');
   assert.ok(!/نئ|(^|\s)عقة|معقة/.test(all));
 });
+
+test('template slots keep their items', () => {
+  const has = (list, i, s) => assert.ok(list[i].name.includes(s), `slot ${i} should be ${s}, got ${list[i].name}`);
+  ['صدر فراخ', 'تونة', 'بيضات', 'قريش', 'بتلو', 'كبدة دجاج', 'بلطي'].forEach((s, i) => has(PROTEIN_OPTIONS, i, s));
+  ['أرز أبيض', 'مكرونة', 'شوفان', 'بلدي', 'بطاطس', 'كوسة', 'عدس'].forEach((s, i) => has(CARB_OPTIONS, i, s));
+  ['زيت زيتون', 'مكسرات', 'أفوكادو', 'فول سوداني'].forEach((s, i) => has(FAT_OPTIONS, i, s));
+});
+
+test('Egyptian dishes are in the swap lists', () => {
+  assert.ok(CARB_OPTIONS.some(f => f.name.includes('كشري')));
+  assert.ok(PROTEIN_OPTIONS.some(f => f.name.includes('كبدة إسكندراني')));
+});
