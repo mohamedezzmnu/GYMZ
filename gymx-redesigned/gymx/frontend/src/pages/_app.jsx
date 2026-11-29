@@ -80,8 +80,7 @@ export default function App({ Component, pageProps }) {
             <span style={{ width: 5, height: 5, borderRadius: '50%', background: 'var(--accent)', display: 'inline-block' }} />
           </div>
           <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', color: 'var(--ash)' }}>
-            © 2026 GYMZ. جميع الحقوق محفوظة
-            <div style={{ marginTop: 4, fontSize: '0.68rem', opacity: 0.7, textAlign: 'center' }} dir="ltr">MZ Studio</div>
+            © 2026 MZ Studio. جميع الحقوق محفوظة
           </div>
         </footer>
 
