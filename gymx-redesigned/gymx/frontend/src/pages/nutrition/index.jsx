@@ -10,7 +10,7 @@ import Head from 'next/head';
 import { useAuth } from '../../context/AuthContext';
 import { useRouter } from 'next/router';
 import { supabase } from '../../lib/supabaseClient';
-import { PROTEIN_OPTIONS, CARB_OPTIONS, FAT_OPTIONS } from '../../data/foods';
+import { PROTEIN_OPTIONS, CARB_OPTIONS, FAT_OPTIONS, EGYPTIAN_DISHES } from '../../data/foods';
 import { normalizeArabic } from '../../utils/arabic';
 import { mealBaseCalories, scaleFoodItem, sumDay } from '../../utils/portions';
 import { calculateCalorieEstimate, validateCalorieInput, CALORIE_SCOPE, SCOPE_CONFIRMATION } from '../../utils/calories';
@@ -18,11 +18,24 @@ import { readNutritionCache, writeNutritionCache, clearNutritionCache, readScope
 import PremiumGate from '../../components/PremiumGate';
 
 // ── كل الأكلات مجمّعة (للبحث السريع) ──────────────────────
+const CATEGORY_META = {
+  'بروتين': { icon: '🥩', color: '#f87171' },
+  'كارب': { icon: '🍚', color: '#facc15' },
+  'دهون': { icon: '🥑', color: '#4ade80' },
+  'فطار': { icon: '🍳', color: '#fb923c' },
+  'أطباق رئيسية': { icon: '🍽️', color: '#f472b6' },
+  'شارع وسندوتشات': { icon: '🌯', color: '#fbbf24' },
+  'حلويات': { icon: '🍮', color: '#c084fc' },
+  'مشروبات': { icon: '🥤', color: '#38bdf8' },
+  'إضافات': { icon: '🥫', color: '#a3e635' },
+};
+
 const ALL_FOODS = [
-  ...PROTEIN_OPTIONS.map(f => ({ ...f, category: 'بروتين', icon: '🥩', color: '#f87171' })),
-  ...CARB_OPTIONS.map(f => ({ ...f, category: 'كارب', icon: '🍚', color: '#facc15' })),
-  ...FAT_OPTIONS.map(f => ({ ...f, category: 'دهون', icon: '🥑', color: '#4ade80' })),
-];
+  ...PROTEIN_OPTIONS.map(f => ({ ...f, category: 'بروتين' })),
+  ...CARB_OPTIONS.map(f => ({ ...f, category: 'كارب' })),
+  ...FAT_OPTIONS.map(f => ({ ...f, category: 'دهون' })),
+  ...EGYPTIAN_DISHES,
+].map(f => ({ ...f, ...(CATEGORY_META[f.category] || {}) }));
 
 // ── مكملات مقترحة حسب الهدف ──────────────────────────────
 const SUPPLEMENTS = {
@@ -793,10 +806,14 @@ function WaterCard({ weight }) {
 // ── بحث ذكي في قاعدة بيانات الأكلات ───────────────────────
 function FoodSearch() {
   const [query, setQuery] = useState('');
+  const [cat, setCat] = useState(null);
 
   const results = useMemo(() => {
     const nq = normalizeArabic(query);
-    if (!nq) return [];
+    if (!nq) {
+      if (!cat) return [];
+      return ALL_FOODS.filter(f => f.category === cat);
+    }
     return ALL_FOODS
       .map(f => ({ ...f, _n: normalizeArabic(f.name) }))
       .filter(f => f._n.includes(nq))
@@ -807,7 +824,13 @@ function FoodSearch() {
         return a.name.length - b.name.length;
       })
       .slice(0, 10);
-  }, [query]);
+  }, [query, cat]);
+
+  const categories = useMemo(() => {
+    const m = new Map();
+    ALL_FOODS.forEach(f => m.set(f.category, (m.get(f.category) || 0) + 1));
+    return [...m.entries()];
+  }, []);
 
   return (
     <motion.div
@@ -830,8 +853,29 @@ function FoodSearch() {
         className="input"
         style={{ direction: 'rtl' }}
       />
+      {!query.trim() && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 12 }}>
+          {categories.map(([c, n]) => (
+            <button
+              key={c}
+              onClick={() => setCat(p => (p === c ? null : c))}
+              style={{
+                padding: '5px 10px',
+                borderRadius: 999,
+                border: `1px solid ${cat === c ? (CATEGORY_META[c]?.color || 'var(--glass-border)') : 'var(--glass-border)'}`,
+                background: cat === c ? 'rgba(255,255,255,0.08)' : 'transparent',
+                color: cat === c ? (CATEGORY_META[c]?.color || 'var(--chalk)') : 'var(--ash-light)',
+                fontSize: '0.7rem',
+                cursor: 'pointer',
+              }}
+            >
+              {CATEGORY_META[c]?.icon} {c} ({n})
+            </button>
+          ))}
+        </div>
+      )}
       <AnimatePresence>
-        {query.trim() && (
+        {(query.trim() || cat) && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
