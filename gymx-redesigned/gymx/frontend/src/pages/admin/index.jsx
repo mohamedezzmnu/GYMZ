@@ -113,6 +113,8 @@ export default function AdminPage() {
   // ── طلبات الاشتراك (من زر "اشترك" في الموقع) ───────────────
   const [requests, setRequests] = useState([]);
   const [actingRequest, setActingRequest] = useState(null);
+  const [showRequests, setShowRequests] = useState(false);
+  const [showUsers, setShowUsers] = useState(false);
 
   // ── منتجات الباركود المحلية ────────────────────────────────
   const [communityFoods, setCommunityFoods] = useState([]);
@@ -719,7 +721,21 @@ export default function AdminPage() {
               </motion.button>
             </div>
 
-            {requests.length === 0 ? (
+            <button
+              type="button"
+              onClick={() => setShowRequests(v => !v)}
+              style={{
+                display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%',
+                padding: '10px 14px', marginBottom: showRequests ? 8 : 0, background: 'rgba(255,255,255,0.04)',
+                border: '1px solid var(--glass-border)', borderRadius: 8, cursor: 'pointer',
+                color: 'var(--chalk)', fontFamily: 'var(--font-mono)', fontSize: '0.72rem',
+              }}
+            >
+              <span>طلبات الاشتراك ({requests.length})</span>
+              <ChevronDown size={14} style={{ transform: showRequests ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
+            </button>
+            {showRequests && (
+            requests.length === 0 ? (
               <div style={{ textAlign: 'center', padding: '18px 0', fontFamily: 'var(--font-mono)', fontSize: '0.72rem', color: 'var(--ash)' }}>
                 مفيش طلبات جديدة
               </div>
@@ -772,7 +788,7 @@ export default function AdminPage() {
                   </div>
                 ))}
               </div>
-            )}
+            ))}
           </GlassCard>
         </Reveal>
 
@@ -949,7 +965,21 @@ export default function AdminPage() {
             </div>
 
             {/* table */}
-            {loadingData ? (
+            <button
+              type="button"
+              onClick={() => setShowUsers(v => !v)}
+              style={{
+                display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%',
+                padding: '10px 14px', marginBottom: showUsers ? 8 : 0, background: 'rgba(255,255,255,0.04)',
+                border: '1px solid var(--glass-border)', borderRadius: 8, cursor: 'pointer',
+                color: 'var(--chalk)', fontFamily: 'var(--font-mono)', fontSize: '0.72rem',
+              }}
+            >
+              <span>عرض المستخدمين ({filtered.length})</span>
+              <ChevronDown size={14} style={{ transform: showUsers ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
+            </button>
+            {showUsers && (
+            loadingData ? (
               <div style={{ textAlign: 'center', padding: '40px 0', fontFamily: 'var(--font-mono)', fontSize: '0.75rem', color: 'var(--ash)' }}>
                 جاري التحميل...
               </div>
@@ -1039,7 +1069,7 @@ export default function AdminPage() {
                   </tbody>
                 </table>
               </div>
-            )}
+            ))}
           </GlassCard>
         </Reveal>
 
