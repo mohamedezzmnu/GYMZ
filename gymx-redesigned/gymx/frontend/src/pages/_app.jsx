@@ -81,6 +81,7 @@ export default function App({ Component, pageProps }) {
           </div>
           <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', color: 'var(--ash)' }}>
             © 2026 GYMZ. جميع الحقوق محفوظة
+            <div style={{ marginTop: 4, fontSize: '0.68rem', opacity: 0.7, textAlign: 'center' }} dir="ltr">MZ Studio</div>
           </div>
         </footer>
 
