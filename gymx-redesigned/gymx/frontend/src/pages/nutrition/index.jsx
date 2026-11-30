@@ -14,7 +14,7 @@ import { PROTEIN_OPTIONS, CARB_OPTIONS, FAT_OPTIONS, EGYPTIAN_DISHES } from '../
 import { normalizeArabic } from '../../utils/arabic';
 import { mealBaseCalories, scaleFoodItem, sumDay } from '../../utils/portions';
 import { calculateCalorieEstimate, validateCalorieInput, CALORIE_SCOPE, SCOPE_CONFIRMATION } from '../../utils/calories';
-import { readNutritionCache, writeNutritionCache, clearNutritionCache, readScopeAck, writeScopeAck } from '../../utils/nutritionCache';
+import { readNutritionCache, writeNutritionCache, clearNutritionCache, readScopeAck, writeScopeAck, readSelections, writeSelections, clearSelections } from '../../utils/nutritionCache';
 import PremiumGate from '../../components/PremiumGate';
 
 // ── كل الأكلات مجمّعة (للبحث السريع) ──────────────────────
@@ -317,9 +317,11 @@ function buildMeals(type) {
 
 // ── Meal Card ──────────────────────────────────────────────
 function MealCard({ meal, planColor, mealIndex, scale = 1, selection, onSelect }) {
-  const proteinChoice = selection?.protein ?? meal.proteinKey;
-  const carbChoice    = selection?.carb ?? meal.carbKey;
-  const fatChoice     = selection?.fat ?? meal.fatKey;
+  // اختيار محفوظ قديم (مش موجود في القايمة دلوقتي) بنتجاهله ونرجع للافتراضي.
+  const pick = (saved, list, fallback) => (saved != null && list[saved] ? saved : fallback);
+  const proteinChoice = pick(selection?.protein, PROTEIN_OPTIONS, meal.proteinKey);
+  const carbChoice    = pick(selection?.carb, CARB_OPTIONS, meal.carbKey);
+  const fatChoice     = pick(selection?.fat, FAT_OPTIONS, meal.fatKey);
   const [open, setOpen]                   = useState(false);
   const [swapping, setSwapping]           = useState(null);
 
@@ -1917,6 +1919,18 @@ function NutritionForUser() {
   const [calculationError, setCalculationError] = useState('');
   // اختيارات المستخدم في الوجبات لكل خطة: { 'cut_light-2': { protein: 5 } }
   const [selections, setSelections] = useState({});
+  const [selectionsLoaded, setSelectionsLoaded] = useState(false);
+
+  // رجّع تبديلات الأكلات المحفوظة بعد الـ refresh، واحفظ أي تبديل جديد.
+  useEffect(() => {
+    if (!user?.id) return;
+    setSelections(readSelections(user.id));
+    setSelectionsLoaded(true);
+  }, [user?.id]);
+  useEffect(() => {
+    if (!user?.id || !selectionsLoaded) return;
+    writeSelections(user.id, selections);
+  }, [selections, selectionsLoaded, user?.id]);
 
   useEffect(() => {
     if (authLoading) return;
@@ -1941,7 +1955,7 @@ function NutritionForUser() {
     setTdee(estimate.tdee);
     setPlans(nextPlans);
     setActivePlan(nextPlans.maintain.available ? 'maintain' : null);
-    setSelections({});
+    // التبديلات بتفضل زي ما هي لو البيانات اتغيرت؛ الأرقام بس بتتحسب تاني.
     const data = { weight, height, age, gender, activity };
     setUserData(data);
     setSavedData(data);
@@ -2073,7 +2087,7 @@ function NutritionForUser() {
             onClear={() => {
               setSavedData(null);
               setPlans(null); setTdee(null); setActivePlan(null); setUserData(null); setSelections({});
-              clearNutritionCache(user?.id);
+              clearNutritionCache(user?.id); clearSelections(user?.id);
               clearUserDataFromSupabase(user?.id);
             }}
           />

@@ -61,3 +61,37 @@ export function writeScopeAck(userId, storage = storageOrNull()) {
     return true;
   } catch { return false; }
 }
+
+// ── تبديلات الأكلات في الوجبات ────────────────────────────
+// شكلها: { 'maintain-2': { protein: 5, carb: 1 } }. بتتحفظ لكل مستخدم في المتصفح.
+const SEL_PREFIX = 'gymz_nutrition_selections:v1:';
+function selKey(userId) {
+  return typeof userId === 'string' && userId.trim() ? SEL_PREFIX + encodeURIComponent(userId) : null;
+}
+function cleanSelections(raw) {
+  const out = {};
+  if (!raw || typeof raw !== 'object') return out;
+  for (const [k, v] of Object.entries(raw)) {
+    if (!/^[a-z_]+-\d+$/.test(k) || !v || typeof v !== 'object') continue;
+    const inner = {};
+    for (const [f, idx] of Object.entries(v)) {
+      if (Number.isInteger(idx) && idx >= 0 && idx < 1000) inner[f] = idx;
+    }
+    if (Object.keys(inner).length) out[k] = inner;
+  }
+  return out;
+}
+export function readSelections(userId, storage = storageOrNull()) {
+  const key = selKey(userId);
+  if (!key || !storage) return {};
+  try { return cleanSelections(JSON.parse(storage.getItem(key))); } catch { return {}; }
+}
+export function writeSelections(userId, selections, storage = storageOrNull()) {
+  const key = selKey(userId);
+  if (!key || !storage) return false;
+  try { storage.setItem(key, JSON.stringify(cleanSelections(selections))); return true; } catch { return false; }
+}
+export function clearSelections(userId, storage = storageOrNull()) {
+  const key = selKey(userId);
+  try { if (key) storage?.removeItem(key); } catch { /* storage can be disabled */ }
+}
