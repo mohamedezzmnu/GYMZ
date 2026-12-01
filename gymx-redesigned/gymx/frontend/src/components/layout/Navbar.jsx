@@ -305,7 +305,7 @@ export default function Navbar() {
               </Link>
               <Link href="/register">
                 <button className="btn btn-primary" style={{ padding: '6px 18px', fontSize: '0.84rem' }}>
-                  {ar ? 'ابدأ مجاناً' : 'START FREE'}
+                  {ar ? 'سجّل ببلاش' : 'START FREE'}
                 </button>
               </Link>
             </>
@@ -812,7 +812,7 @@ export default function Navbar() {
                 </Link>
                 <Link href="/register" style={{ flex: 1 }}>
                   <button className="btn btn-primary" style={{ width: '100%', padding: '10px', fontSize: '0.9rem' }}>
-                    {ar ? 'ابدأ مجاناً' : 'START FREE'}
+                    {ar ? 'سجّل ببلاش' : 'START FREE'}
                   </button>
                 </Link>
               </div>
