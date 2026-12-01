@@ -896,3 +896,29 @@ input, textarea, select {
     animation: none !important;
   }
 }
+
+/* Selective liquid-glass accents (nav, menus, buttons). Data cards stay solid. */
+.btn-outline {
+  background: linear-gradient(160deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.03) 100%);
+  border-color: rgba(255,255,255,0.22);
+  backdrop-filter: blur(14px) saturate(170%);
+  -webkit-backdrop-filter: blur(14px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -6px 12px rgba(255,90,31,0.06), 0 6px 16px rgba(0,0,0,0.35);
+  border-radius: 14px;
+}
+.btn-outline:hover { background: linear-gradient(160deg, rgba(255,255,255,0.16) 0%, rgba(255,90,31,0.14) 100%); }
+.btn-primary, .btn-fire {
+  border-radius: 14px;
+  background: linear-gradient(160deg, rgba(255,150,100,0.95) 0%, #FF5A1F 45%, #E84A12 100%);
+  border-color: rgba(255,255,255,0.3);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -8px 14px rgba(160,40,0,0.25), 0 8px 22px rgba(255,90,31,0.28);
+}
+.btn { transition-timing-function: cubic-bezier(.2,.9,.3,1.2); }
+.btn:active { transform: scale(0.95); }
+.gymz-glass-popover {
+  background: linear-gradient(160deg, rgba(255,255,255,0.10) 0%, rgba(20,20,24,0.62) 40%, rgba(14,14,18,0.70) 100%) !important;
+  backdrop-filter: blur(22px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+  border: 1px solid rgba(255,255,255,0.16) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 18px 40px rgba(0,0,0,0.5) !important;
+}
