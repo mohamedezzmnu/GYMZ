@@ -381,7 +381,7 @@ export default function DashboardPage() {
           <Reveal>
             <div style={{ marginBottom: 24, display: 'flex', alignItems: 'center', gap: 10 }}>
               <div className="rule-orange" />
-              <span className="label-tag">{ar ? 'أهلاً بك' : 'WELCOME BACK'}</span>
+              <span className="label-tag">{ar ? 'أهلاً بيك' : 'WELCOME BACK'}</span>
             </div>
             <div style={{ marginBottom: 24, marginTop: -12 }}>
               <h1

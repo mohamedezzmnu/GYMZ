@@ -222,10 +222,10 @@ export default function HomePage() {
 
   const services = ar ? [
     { num: '01', icon: Dumbbell,    title: 'برامج التدريب',    desc: 'برامج مبنية على هدفك ومستواك — خسارة وزن، بناء عضل، أو قوة. جدول أسبوعي واضح.',            href: '/programs'  },
-    { num: '02', icon: Apple,       title: 'التغذية والوجبات', desc: 'خطط غذائية بمكونات مصرية جاهزة. اختار هدفك وعدّل الوجبات بحرية كاملة.',                     href: '/nutrition' },
-    { num: '03', icon: Activity,    title: 'تتبع التقدم',      desc: 'سجّل وزنك وقياساتك أسبوعياً. شوف كيف جسمك بيتغير بأرقام حقيقية على مدار الوقت.',            href: '/dashboard' },
+    { num: '02', icon: Apple,       title: 'التغذية والوجبات', desc: 'خطط غذائية بمكونات مصرية جاهزة. اختار هدفك وعدّل الوجبات زي ما تحب.',                     href: '/nutrition' },
+    { num: '03', icon: Activity,    title: 'تتبع التقدم',      desc: 'سجّل وزنك وقياساتك كل أسبوع. شوف كيف جسمك بيتغير بأرقام حقيقية على مدار الوقت.',            href: '/dashboard' },
     { num: '04', icon: Calculator,  title: 'حاسبات ذكية',     desc: 'احسب احتياجك من الأكل، وزنك المثالي، أقصى قوتك، وتوزيع أكلك — كل حاجة في مكان واحد بدون تعقيد.', href: '/tools'     },
-    { num: '05', icon: ShieldCheck, title: 'مجاني 100%',       desc: 'مفيش اشتراكات ومفيش رسوم مخفية. انشئ حسابك في دقيقة وابدأ رحلتك فوراً.',                   href: '/register'  },
+    { num: '05', icon: ShieldCheck, title: 'ابدأ ببلاش',       desc: 'التسجيل والبرامج والحاسبات ببلاش. التغذية وفيديوهات التمارين بالاشتراك.',                   href: '/register'  },
   ] : [
     { num: '01', icon: Dumbbell,    title: 'Training Plans',    desc: 'Programs built for your exact goal and level — fat loss, muscle, or strength.', href: '/programs'  },
     { num: '02', icon: Apple,       title: 'Nutrition',         desc: 'Egyptian meal plans with real ingredients. Pick your goal and swap freely.',     href: '/nutrition' },
@@ -248,14 +248,14 @@ export default function HomePage() {
     <>
       <Head>
         <title>GYMZ — {ar ? 'ابنِ جسمك بخطة مخصصة' : 'Build Your Body. No Excuses.'}</title>
-        <meta name="description" content={ar ? 'برامج تدريب وغذاء مخصصة لك — مجاناً.' : 'Custom training and nutrition plans — free.'} />
+        <meta name="description" content={ar ? 'برامج تدريب وحاسبات ببلاش، وخطط تغذية بالأكل المصري.' : 'Custom training and nutrition plans — free.'} />
         <meta name="keywords" content="GYMZ, Gymez, جيمز, جيمس, جيم, gym app, تمارين, نظام غذائي, برامج تدريب, جيم مصر, fitness app Egypt" />
         <link rel="canonical" href="https://gymez.vercel.app/" />
 
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="GYMZ" />
         <meta property="og:title" content="GYMZ — ابنِ جسمك بخطة مخصصة" />
-        <meta property="og:description" content="برامج تدريب وغذاء مخصصة لك — مجاناً." />
+        <meta property="og:description" content="برامج تدريب وحاسبات ببلاش، وخطط تغذية بالأكل المصري." />
         <meta property="og:url" content="https://gymez.vercel.app/" />
         <meta property="og:locale" content="ar_EG" />
 
@@ -268,7 +268,7 @@ export default function HomePage() {
               name: 'GYMZ',
               alternateName: ['Gymez', 'Gymz', 'جيمز', 'جيمس', 'جيم زد'],
               url: 'https://gymez.vercel.app/',
-              description: 'برامج تدريب وغذاء مخصصة — مجاناً',
+              description: 'برامج تدريب وحاسبات ببلاش، وخطط تغذية بالأكل المصري.',
               inLanguage: 'ar',
             }),
           }}
@@ -414,8 +414,8 @@ export default function HomePage() {
                 }}
               >
                 {user
-                  ? (ar ? 'كمّل رحلتك من حيث وقفت — صفحتك فيها كل حاجة محتاجها.' : 'Continue your journey — your dashboard has everything you need.')
-                  : (ar ? 'برنامج تدريب وتغذية ذكي، بيتابع كل تقدمك، وبيخليك ملتزم خطوة بخطوة.' : 'Smart programs, real-time rep tracking, and structured progress to keep you consistent.')}
+                  ? (ar ? 'كمّل من اللي وقفت عنده، صفحتك فيها كل حاجة محتاجها.' : 'Continue your journey — your dashboard has everything you need.')
+                  : (ar ? 'برنامج تدريب وتغذية بيتابع تقدمك ويساعدك تكمّل.' : 'Smart programs, real-time rep tracking, and structured progress to keep you consistent.')}
               </motion.p>
 
               {/* CTAs */}
@@ -443,7 +443,7 @@ export default function HomePage() {
                   <>
                     <Link href="/register">
                       <div className="btn btn-primary">
-                        <Zap size={14} /> {ar ? 'ابدأ مجاناً' : 'START FREE'}
+                        <Zap size={14} /> {ar ? 'سجّل ببلاش' : 'START FREE'}
                       </div>
                     </Link>
                     <Link href="/programs">
@@ -666,7 +666,7 @@ export default function HomePage() {
             </div>
             <p style={{ color: 'var(--ash-light)', fontSize: '0.88rem', maxWidth: 340, lineHeight: 1.75 }}>
               {ar
-                ? 'من التدريب للتغذية للحاسبات — GYMZ عنده كل أدواتك في مكان واحد.'
+                ? 'تدريب وتغذية وحاسبات في مكان واحد.'
                 : 'From training to nutrition to calculators — GYMZ has every tool you need.'}
             </p>
           </div>
@@ -930,7 +930,7 @@ export default function HomePage() {
                       color: '#080808',
                     }}
                   >
-                    {ar ? 'مجاناً تماماً • بدون أعذار' : 'COMPLETELY FREE • NO EXCUSES'}
+                    {ar ? 'التسجيل ببلاش' : 'COMPLETELY FREE • NO EXCUSES'}
                   </span>
                 </div>
                 <h2
@@ -949,7 +949,7 @@ export default function HomePage() {
                 </h2>
                 <p style={{ color: '#080808', fontWeight: 500, fontSize: '0.92rem', lineHeight: 1.7, maxWidth: 390 }}>
                   {ar
-                    ? 'انضم لآلاف المتدربين اللي بيحققوا نتائج حقيقية مع GYMZ.'
+                    ? 'ابدأ برنامجك وتابع تقدمك أسبوع بأسبوع.'
                     : 'Join thousands of athletes achieving real results with GYMZ.'}
                 </p>
               </div>
@@ -988,7 +988,7 @@ export default function HomePage() {
                     textTransform: ar ? 'none' : 'uppercase',
                   }}
                 >
-                  {ar ? '✓ مجاناً  ✓ بدون بطاقة  ✓ دقيقة واحدة' : '✓ FREE  ✓ NO CARD  ✓ ONE MINUTE'}
+                  {ar ? '✓ التسجيل ببلاش  ✓ من غير بطاقة  ✓ بياخد دقيقة' : '✓ FREE  ✓ NO CARD  ✓ ONE MINUTE'}
                 </div>
               </div>
             </div>

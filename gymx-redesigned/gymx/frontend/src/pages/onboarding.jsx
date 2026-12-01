@@ -17,7 +17,7 @@ const STEPS = {
         { id: 'burn',    icon: '🔥', label: 'حرق دهون',   desc: 'عايز تخس وتوضح العضل' },
         { id: 'muscle',  icon: '💪', label: 'بناء عضل',   desc: 'عايز تضخم وتكبر في الحجم' },
         { id: 'fitness', icon: '⚡', label: 'لياقة عامة', desc: 'عايز تبقى أحسن وأكتر نشاط' },
-        { id: 'health',  icon: '❤️', label: 'صحة أفضل',  desc: 'عايز تعيش أفضل وتبعد عن الأمراض' },
+        { id: 'health',  icon: '❤️', label: 'صحة أفضل',  desc: 'عايز تحسّن لياقتك وصحتك العامة' },
       ],
     },
     {
@@ -33,7 +33,7 @@ const STEPS = {
     {
       id: 'days',
       question: 'قادر تيجي الجيم كام يوم في الأسبوع؟',
-      subtitle: 'كن واقعي — الاستمرارية أهم من الشدة.',
+      subtitle: 'خليك واقعي، الاستمرار أهم من الشدة.',
       options: [
         { id: '2', icon: '📅', label: '2 أيام',  desc: 'وقت محدود — هنستغله صح' },
         { id: '3', icon: '📅', label: '3 أيام',  desc: 'الأمثل للأغلبية' },
@@ -85,7 +85,7 @@ const PROGRAM_MAP = {
     burn_advanced:      { name: 'دفع وسحب وأرجل', sub: 'Push / Pull / Legs', reason: 'شدة عالية ومناسب لمستواك' },
     muscle_beginner:    { name: 'كامل الجسم', sub: 'Full Body', reason: 'تردد عالي على كل عضلة = نمو أسرع للمبتدئ' },
     muscle_intermediate:{ name: 'أعلى وأسفل', sub: 'Upper / Lower', reason: 'توازن ممتاز بين الحجم والتعافي' },
-    muscle_advanced:    { name: 'دفع وسحب وأرجل', sub: 'Push / Pull / Legs', reason: 'الأكثر تخصصاً لبناء العضل' },
+    muscle_advanced:    { name: 'دفع وسحب وأرجل', sub: 'Push / Pull / Legs', reason: 'الأنسب لبناء العضل' },
     fitness_beginner:   { name: 'كامل الجسم',      reason: 'شامل وبسيط ومثالي للبداية' },
     fitness_intermediate:{ name: 'أعلى وأسفل', sub: 'Upper / Lower', reason: 'تنوع ممتاز ومناسب لمستواك' },
     fitness_advanced:   { name: 'دفع وسحب وأرجل', sub: 'Push / Pull / Legs', reason: 'تنوع عالي وشدة مناسبة' },
@@ -206,7 +206,7 @@ export default function OnboardingPage() {
       step: 'خطوة',
       of: 'من',
       back: 'رجوع',
-      result: 'البرنامج المثالي ليك',
+      result: 'البرنامج المناسب ليك',
       reason: 'ليه البرنامج ده؟',
       go: 'روح البرامج',
       skip: 'تخطي',
