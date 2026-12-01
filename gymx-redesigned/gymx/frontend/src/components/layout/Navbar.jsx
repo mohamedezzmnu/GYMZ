@@ -830,10 +830,10 @@ export default function Navbar() {
           left: 0,
           right: 0,
           zIndex: 100,
-          background: 'rgba(8, 8, 8, 0.82)',
+          background: 'rgba(6, 6, 8, 0.92)',
           backdropFilter: 'blur(16px)',
           WebkitBackdropFilter: 'blur(16px)',
-          borderTop: '1px solid var(--glass-border)',
+          borderTop: '1px solid rgba(255, 255, 255, 0.14)',
           padding: '8px 8px calc(8px + env(safe-area-inset-bottom))',
           direction: isRTL ? 'rtl' : 'ltr',
         }}
@@ -880,13 +880,13 @@ export default function Navbar() {
                   }}
                 />
               )}
-              <Icon size={20} color={active ? 'var(--volt)' : 'var(--ash)'} strokeWidth={active ? 2.4 : 1.8} style={{ position: 'relative', zIndex: 1 }} />
+              <Icon size={20} color={active ? 'var(--volt)' : 'var(--ash-light)'} strokeWidth={active ? 2.4 : 1.8} style={{ position: 'relative', zIndex: 1 }} />
               <span
                 className="truncate-1"
                 style={{
                   position: 'relative', zIndex: 1, maxWidth: '100%',
                   fontSize: '0.75rem',
-                  color: active ? 'var(--volt)' : 'var(--ash)',
+                  color: active ? 'var(--volt)' : 'var(--ash-light)',
                   fontFamily: 'var(--font-mono)',
                   fontWeight: active ? 800 : 700,
                   letterSpacing: isRTL ? 0 : '0.04em',
