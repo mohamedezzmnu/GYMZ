@@ -12,6 +12,7 @@ import { useAuth } from '../../context/AuthContext';
 import { EXERCISES } from '../../data/exercises';
 import { PROGRAMS } from '../../data/programs';
 import { getExerciseVideo } from '../../data/exerciseVideos';
+import SecureVideo from '../../components/SecureVideo';
 
 // ══════════════════════════════════════════
 // ربط أسماء تمارين البرامج بصور التمارين (id من EXERCISES)
@@ -722,7 +723,7 @@ function ProgramCard({ program, index, highlighted = false, myProgramTitle = nul
                   }}
                 />
                 {previewVideo && (
-                  <video
+                  <SecureVideo
                     key={previewVideo.video}
                     src={previewVideo.video}
                     poster={previewExercise.img}
