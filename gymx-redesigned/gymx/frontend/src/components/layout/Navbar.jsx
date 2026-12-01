@@ -777,7 +777,7 @@ export default function Navbar() {
                       marginBottom: 2,
                       borderRadius: 'var(--radius-sm)',
                       background: active ? 'var(--volt-dim)' : 'transparent',
-                      color: active ? 'var(--volt)' : 'var(--ash)',
+                      color: active ? 'var(--volt-bright)' : '#E6E6EA',
                       fontFamily: 'var(--font-display)',
                       fontWeight: active ? 700 : 600,
                       fontSize: '0.98rem',
