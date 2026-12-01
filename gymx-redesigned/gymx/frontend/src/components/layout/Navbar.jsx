@@ -12,6 +12,8 @@ import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../lib/supabaseClient';
 import toast from 'react-hot-toast';
 
+const MotionLink = motion(Link);
+
 const notifActionStyle = {
   background: 'none',
   border: '1px solid var(--glass-border)',
@@ -840,9 +842,11 @@ export default function Navbar() {
         {bottomLinks.map(({ href, label, icon: Icon }) => {
           const active = isActive(href);
           return (
-            <Link
+            <MotionLink
               key={href}
               href={href}
+              whileTap={{ scale: 0.92 }}
+              transition={{ type: 'spring', stiffness: 600, damping: 30 }}
               aria-current={active ? 'page' : undefined}
               style={{
                 flex: 1,
@@ -853,25 +857,34 @@ export default function Navbar() {
                 justifyContent: 'center',
                 gap: 5,
                 padding: '6px 2px 4px',
+                WebkitTapHighlightColor: 'transparent',
                 textDecoration: 'none',
                 position: 'relative',
               }}
             >
-              <span
-                style={{
-                  position: 'absolute',
-                  top: -8,
-                  width: 18,
-                  height: 2,
-                  background: active ? 'var(--volt)' : 'transparent',
-                  transition: 'background var(--transition-base)',
-                }}
-              />
-              <Icon size={20} color={active ? 'var(--volt)' : 'var(--ash)'} strokeWidth={active ? 2.4 : 1.8} />
+              {active && (
+                <motion.span
+                  layoutId="bottom-tab-indicator"
+                  transition={{ type: 'spring', stiffness: 420, damping: 32, mass: 0.9 }}
+                  style={{
+                    position: 'absolute',
+                    inset: '0 4px',
+                    borderRadius: 18,
+                    background: 'linear-gradient(160deg, rgba(255,255,255,0.16) 0%, rgba(255,90,31,0.20) 55%, rgba(255,90,31,0.10) 100%)',
+                    backdropFilter: 'blur(14px) saturate(180%)',
+                    WebkitBackdropFilter: 'blur(14px) saturate(180%)',
+                    border: '1px solid rgba(255,255,255,0.18)',
+                    boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -6px 12px rgba(255,90,31,0.12), 0 6px 18px rgba(255,90,31,0.18)',
+                    zIndex: 0,
+                    pointerEvents: 'none',
+                  }}
+                />
+              )}
+              <Icon size={20} color={active ? 'var(--volt)' : 'var(--ash)'} strokeWidth={active ? 2.4 : 1.8} style={{ position: 'relative', zIndex: 1 }} />
               <span
                 className="truncate-1"
                 style={{
-                  maxWidth: '100%',
+                  position: 'relative', zIndex: 1, maxWidth: '100%',
                   fontSize: '0.75rem',
                   color: active ? 'var(--volt)' : 'var(--ash)',
                   fontFamily: 'var(--font-mono)',
@@ -882,7 +895,7 @@ export default function Navbar() {
               >
                 {label}
               </span>
-            </Link>
+            </MotionLink>
           );
         })}
       </nav>
