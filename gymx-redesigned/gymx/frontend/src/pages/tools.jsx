@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import { Calculator, Zap, Target, Scale, Activity, Flame, Dumbbell } from 'lucide-react';
 import Head from 'next/head';
 import { calculateCalorieEstimate, CALORIE_SCOPE, SCOPE_CONFIRMATION } from '../utils/calories';

@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { motion, useInView, AnimatePresence } from 'framer-motion';
+import { motion, useInView, AnimatePresence } from 'motion/react';
 import {
   Mail, Calendar, Target, Dumbbell, TrendingUp,
   Award, Clock, ChevronRight, LogOut, Shield,

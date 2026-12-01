@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import toast from 'react-hot-toast';
 import { Eye, EyeOff, ArrowRight, Check } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';

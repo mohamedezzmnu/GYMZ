@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { motion, useInView } from 'framer-motion';
+import { motion, useInView } from 'motion/react';
 import {
   Dumbbell, Flame, Target, ChevronRight, Plus, BarChart2,
   Clock, CheckCircle, Zap, Scale, ClipboardList, Utensils, Calculator,

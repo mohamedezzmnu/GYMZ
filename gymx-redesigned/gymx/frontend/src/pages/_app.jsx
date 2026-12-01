@@ -1,6 +1,7 @@
 import Head from 'next/head';
 import { Toaster } from 'react-hot-toast';
-import { MotionConfig } from 'framer-motion';
+import { MotionConfig, motion } from 'motion/react';
+import { useRouter } from 'next/router';
 import { AuthProvider } from '../context/AuthContext';
 import { LangProvider, useLang } from '../context/LangContext';
 import Navbar from '../components/layout/Navbar';
@@ -40,6 +41,7 @@ function SkipLink() {
 }
 
 export default function App({ Component, pageProps }) {
+  const router = useRouter();
   return (
     <LangProvider>
       <Head>
@@ -52,10 +54,17 @@ export default function App({ Component, pageProps }) {
         <MotionConfig reducedMotion="user">
         <SkipLink />
         <Navbar />
-        <main id="main-content" tabIndex={-1} className="animate-fade-in" style={{ paddingTop: 92, minHeight: '100vh' }}>
-          <ErrorBoundary>
-            <Component {...pageProps} />
-          </ErrorBoundary>
+        <main id="main-content" tabIndex={-1} style={{ paddingTop: 92, minHeight: '100vh' }}>
+          <motion.div
+            key={router.pathname}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <ErrorBoundary>
+              <Component {...pageProps} />
+            </ErrorBoundary>
+          </motion.div>
         </main>
 
         <footer style={{
