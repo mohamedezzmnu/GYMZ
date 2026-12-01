@@ -1,6 +1,6 @@
 // src/pages/nutrition/index.jsx
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { motion, AnimatePresence, useAnimation } from 'framer-motion';
+import { motion, AnimatePresence, useAnimation } from 'motion/react';
 import {
   RefreshCw, ChevronDown, ChevronUp, Loader, Calculator, Droplets,
   Zap, Barcode, Search, Check, AlertTriangle, Camera, X,
