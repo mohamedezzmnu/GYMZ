@@ -26,6 +26,7 @@ import Head from 'next/head';
 import { useAuth } from '../../context/AuthContext';
 import { useRouter } from 'next/router';
 import PremiumGate from '../../components/PremiumGate';
+import SecureVideo from '../../components/SecureVideo';
 import VIDEO_EXERCISES from '../../data/videoLibrary';
 
 // ── الداتا كلها محلية (57 تمرين + فيديوهات self-hosted) — مفيش fetch
@@ -260,7 +261,7 @@ function VideoPlayer({ src, name }) {
   }
   return (
     <div style={{ position: 'relative', width: '100%', maxHeight: 340, overflow: 'hidden', background: '#000' }}>
-      <video
+      <SecureVideo
         key={src}
         src={src}
         autoPlay
@@ -288,7 +289,7 @@ function ExerciseCard({ exercise, onOpen, index = 0, showBadge = true }) {
     >
       <div style={{ position: 'relative', height: 170, background: '#000' }}>
         {exercise.video && (
-          <video
+          <SecureVideo
             src={exercise.video}
             muted
             playsInline
