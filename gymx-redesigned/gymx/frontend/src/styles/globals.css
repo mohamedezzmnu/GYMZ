@@ -922,3 +922,8 @@ input, textarea, select {
   border: 1px solid rgba(255,255,255,0.16) !important;
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 18px 40px rgba(0,0,0,0.5) !important;
 }
+
+/* press feedback for tappable cards */
+.card-hover { transition: transform 0.15s cubic-bezier(.2,.9,.3,1.2), border-color var(--transition-base), background var(--transition-base); }
+.card-hover:active { transform: scale(0.98); }
+@media (prefers-reduced-motion: reduce) { .card-hover:active { transform: none; } }
