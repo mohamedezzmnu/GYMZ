@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
-import { motion, useInView, AnimatePresence } from 'framer-motion';
+import { motion, useInView, AnimatePresence } from 'motion/react';
 import {
   Search, ChevronRight, X, Crown, Play, SlidersHorizontal,
   ChevronDown, ChevronUp, Check, Dumbbell, Cable, PersonStanding,

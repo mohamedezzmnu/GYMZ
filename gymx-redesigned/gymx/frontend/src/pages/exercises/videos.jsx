@@ -14,7 +14,7 @@
 // تمرين (موجودة جاهزة في videoLibrary.js كـ stepsAr).
 
 import { useState, useEffect, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   Search, X, Crown, Loader, ChevronRight,
   SlidersHorizontal, ChevronDown, ChevronUp, Check,
