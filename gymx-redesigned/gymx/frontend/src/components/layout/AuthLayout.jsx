@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Head from 'next/head';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 
 /* ─────────────────────────────────────────────
    SHARED AUTH LAYOUT — used by /login and /register.
