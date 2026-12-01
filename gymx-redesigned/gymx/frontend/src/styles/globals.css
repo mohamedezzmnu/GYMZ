@@ -28,9 +28,9 @@ html {
   --iron-mid:   #1B1B20;
   --iron-light: #25252C;
   --chalk:      #F5F4F2;
-  --chalk-dim:  rgba(245, 244, 242, 0.62);
-  --ash:        #84848B;
-  --ash-light:  #AEAEB6;
+  --chalk-dim:  rgba(245, 244, 242, 0.80);
+  --ash:        #A9A9B1;
+  --ash-light:  #CFCFD6;
   --obsidian:   #000000;
 }
 
@@ -916,7 +916,7 @@ input, textarea, select {
 .btn { transition-timing-function: cubic-bezier(.2,.9,.3,1.2); }
 .btn:active { transform: scale(0.95); }
 .gymz-glass-popover {
-  background: linear-gradient(160deg, rgba(255,255,255,0.10) 0%, rgba(20,20,24,0.62) 40%, rgba(14,14,18,0.70) 100%) !important;
+  background: linear-gradient(160deg, rgba(34,34,40,0.94) 0%, rgba(14,14,18,0.95) 100%) !important;
   backdrop-filter: blur(22px) saturate(180%) !important;
   -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
   border: 1px solid rgba(255,255,255,0.16) !important;
