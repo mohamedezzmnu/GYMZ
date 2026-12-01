@@ -3,7 +3,7 @@
 // بتشرح طريقة الدفع، وبتبعت طلب اشتراك جوه الموقع، وبتستنى تفعيل الأدمن
 // من غير ما المستخدم يعمل refresh.
 import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { Crown, Loader, CheckCircle2, MessageCircle, Send } from 'lucide-react';
 import { supabase } from '../lib/supabaseClient';
 import { useAuth } from '../context/AuthContext';
