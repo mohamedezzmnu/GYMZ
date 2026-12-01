@@ -1,6 +1,6 @@
 import { useRef, useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/router';
-import { motion, useInView, AnimatePresence } from 'framer-motion';
+import { motion, useInView, AnimatePresence } from 'motion/react';
 import {
   ChevronDown, Calendar, Users, Target, Zap, CheckCircle2,
   ImageIcon, X, AlertTriangle, Lightbulb, Flame, Snowflake, Dumbbell, Trash2, Play,
