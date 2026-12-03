@@ -31,7 +31,7 @@ const notifActionStyle = {
 
 export default function Navbar() {
   const { lang, toggleLang, isRTL } = useLang();
-  const { user, logout } = useAuth();
+  const { user, loading, logout } = useAuth();
   const router = useRouter();
   const ar = lang === 'ar';
 
@@ -280,8 +280,13 @@ export default function Navbar() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
           {/* language toggle hidden until English covers every page (tools/exercises/programs are Arabic-only) */}
 
+          {/* لسه بنقرا الجلسة — من غير ما نورّي حالة مش مسجل دخول */}
+          {loading && (
+            <div aria-hidden="true" style={{ width: 148, height: 30, borderRadius: 'var(--radius-sm)', background: 'rgba(255,255,255,0.04)', border: '1px solid var(--glass-border)' }} />
+          )}
+
           {/* NOT LOGGED IN */}
-          {!user && (
+          {!loading && !user && (
             <>
               <Link href="/login">
                 <motion.button
