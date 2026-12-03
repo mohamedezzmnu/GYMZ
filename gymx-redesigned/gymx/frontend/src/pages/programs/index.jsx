@@ -177,16 +177,47 @@ function ProgramCard({ program, index, highlighted = false, myProgramTitle = nul
   // فيديو التمرين بيظهر للمشتركين بس، ولو التمرين ليه فيديو في المكتبة
   const previewVideo = premium && previewExercise ? getExerciseVideo(previewExercise.id) : null;
 
-  // يسخّن روابط فيديوهات اليوم المفتوح عشان المعاينة تفتح والفيديو جاهز
+  const prefetchedRef = useRef(new Set());
+  // يسخّن صور وفيديوهات اليوم المفتوح فورًا، وباقي أيام البرنامج على مهل —
+  // كده أي تمرين في الكارت المفتوح يفتح كامل من أول لحظة حتى على شبكة بطيئة
   useEffect(() => {
-    if (!open || !premium) return;
-    const dayExercises = program.days_detail?.[activeDay]?.exercises || [];
-    dayExercises.forEach((ex) => {
+    if (!open) return;
+    const done = prefetchedRef.current;
+    const warmImg = (url) => {
+      if (!url || done.has(url) || typeof window === 'undefined') return;
+      done.add(url);
+      const im = new window.Image();
+      im.src = url;
+    };
+    const days = program.days_detail || [];
+    const active = days[activeDay]?.exercises || [];
+    active.forEach((ex) => {
       const exImg = getExerciseImage(ex.name);
       if (!exImg) return;
-      const v = getExerciseVideo(exImg.id);
-      if (v) warmExerciseVideo(v.video);
+      warmImg(exImg.img);
+      if (premium) {
+        const v = getExerciseVideo(exImg.id);
+        if (v) warmExerciseVideo(v.video);
+      }
     });
+    const rest = [];
+    days.forEach((d, di) => {
+      if (di === activeDay) return;
+      (d.exercises || []).forEach((ex) => {
+        const exImg = getExerciseImage(ex.name);
+        if (exImg?.img && !done.has(exImg.img)) rest.push(exImg.img);
+      });
+    });
+    if (!rest.length) return;
+    let i = 0;
+    let cancelled = false;
+    const tick = () => {
+      if (cancelled || i >= rest.length) return;
+      warmImg(rest[i++]);
+      setTimeout(tick, 150);
+    };
+    const t = setTimeout(tick, 600);
+    return () => { cancelled = true; clearTimeout(t); };
   }, [open, activeDay, premium, program]);
 
   const isMyProgram = myProgramTitle === (program.subtitle || program.title);
@@ -728,7 +759,7 @@ function ProgramCard({ program, index, highlighted = false, myProgramTitle = nul
                 <img
                   src={previewExercise.img}
                   alt={previewExercise.enTitle || previewExercise.name_ar}
-                  loading="lazy"
+                  onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }}
                   style={{
                     flex: '1 1 240px',
                     width: previewVideo ? '50%' : '100%',

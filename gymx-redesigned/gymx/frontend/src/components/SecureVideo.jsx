@@ -53,6 +53,17 @@ export default function SecureVideo({ src, poster, style, ...rest }) {
     getSignedUrl(src).then((u) => { if (alive) setUrl(u); });
     return () => { alive = false; };
   }, [src]);
-  if (!url) return <div aria-hidden="true" style={{ ...style, background: '#000' }} />;
+  // لحد ما الرابط الموقّع يجهز، ورّي الـ poster (صورة التمرين) مكان الفيديو بدل بوكس أسود فاضي
+  if (!url) {
+    return (
+      <div
+        aria-hidden="true"
+        style={{
+          ...style,
+          background: poster ? `url(${poster}) center/cover no-repeat #000` : '#000',
+        }}
+      />
+    );
+  }
   return <video src={url} poster={poster} style={style} {...rest} />;
 }
