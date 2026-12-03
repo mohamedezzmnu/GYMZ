@@ -11,7 +11,10 @@ export default function FooterLinks() {
   const linkStyle = { color: 'var(--ash-light)', textDecoration: 'none', fontSize: '0.85rem', display: 'inline-flex', alignItems: 'center', gap: 6 };
   return (
     <nav style={{ display: 'flex', gap: 20, alignItems: 'center', flexWrap: 'wrap' }}>
+      <Link href="/about" style={linkStyle}>{ar ? 'عن التطبيق' : 'About'}</Link>
       <Link href="/pricing" style={linkStyle}>{ar ? 'الأسعار' : 'Pricing'}</Link>
+      <Link href="/privacy" style={linkStyle}>{ar ? 'الخصوصية' : 'Privacy'}</Link>
+      <Link href="/terms" style={linkStyle}>{ar ? 'الشروط' : 'Terms'}</Link>
       <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" style={linkStyle}>
         <MessageCircle size={14} color="var(--volt)" /> {ar ? 'تواصل' : 'Contact'}
       </a>
