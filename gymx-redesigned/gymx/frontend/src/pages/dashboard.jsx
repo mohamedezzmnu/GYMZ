@@ -109,44 +109,68 @@ function StatBox({ icon: Icon, label, value, sub, accent = 'var(--volt)', delay 
   );
 }
 
-function WeightChart({ data }) {
+function WeightChart({ data, goal }) {
   if (!data || data.length < 2) return null;
 
-  const weights = data.map((d) => Number(d.weight)).filter((n) => !Number.isNaN(n)).reverse();
-  if (weights.length < 2) return null;
+  const entries = data
+    .map((d) => ({ w: Number(d.weight), at: d.logged_at }))
+    .filter((d) => !Number.isNaN(d.w))
+    .reverse();
+  if (entries.length < 2) return null;
 
-  const min = Math.min(...weights) - 1;
-  const max = Math.max(...weights) + 1;
+  const weights = entries.map((e) => e.w);
+  const goalNum = goal != null && !Number.isNaN(Number(goal)) ? Number(goal) : null;
+  // خط الهدف لازم يبقى جوه نطاق الرسم عشان يبان دايمًا
+  const nums = goalNum != null ? [...weights, goalNum] : weights;
+  const min = Math.min(...nums) - 1;
+  const max = Math.max(...nums) + 1;
   const range = Math.max(max - min, 0.5);
-  const W = 260;
-  const H = 80;
+  const W = 400;
+  const H = 180;
 
-  const pts = weights.map((w, i) => {
-    const x = (i / (weights.length - 1)) * W;
-    const y = H - ((w - min) / range) * H;
-    return `${x},${y}`;
-  });
-
+  const px = (i) => (i / (weights.length - 1)) * W;
+  const py = (w) => H - ((w - min) / range) * H;
+  const pts = weights.map((w, i) => `${px(i)},${py(w)}`);
   const path = `M ${pts.join(' L ')}`;
   const areaPath = `M 0,${H} L ${pts.join(' L ')} L ${W},${H} Z`;
+  const goalY = goalNum != null ? py(goalNum) : null;
+  const fmtDate = (d) => new Date(d).toLocaleDateString('ar-EG', { month: 'short', day: 'numeric' });
 
   return (
-    <div style={{ marginTop: 16, marginBottom: 8 }}>
-      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 80, overflow: 'visible' }}>
+    <div style={{ marginTop: 10, marginBottom: 8 }} dir="ltr">
+      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 170, overflow: 'visible' }}>
         <defs>
           <linearGradient id="wg" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="var(--volt)" stopOpacity="0.32" />
             <stop offset="100%" stopColor="var(--volt)" stopOpacity="0" />
           </linearGradient>
         </defs>
+        {goalY != null && (
+          <>
+            <line x1={0} y1={goalY} x2={W} y2={goalY} stroke="#4ade80" strokeDasharray="6 5" strokeWidth="1.5" opacity="0.85" />
+            <text x={W - 4} y={Math.min(goalY - 6, H - 4)} fill="#4ade80" fontSize="11" textAnchor="end" fontFamily="var(--font-body)">
+              {`هدفك ${goalNum}`}
+            </text>
+          </>
+        )}
         <path d={areaPath} fill="url(#wg)" />
-        <path d={path} fill="none" stroke="var(--volt)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        {weights.map((w, i) => {
-          const x = (i / (weights.length - 1)) * W;
-          const y = H - ((w - min) / range) * H;
-          return <circle key={i} cx={x} cy={y} r="3" fill="var(--volt)" />;
-        })}
+        <path d={path} fill="none" stroke="var(--volt)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+        {weights.map((w, i) => (
+          <circle
+            key={i}
+            cx={px(i)}
+            cy={py(w)}
+            r={i === weights.length - 1 ? 5 : 3}
+            fill="var(--volt)"
+            stroke={i === weights.length - 1 ? '#0a0a0a' : 'none'}
+            strokeWidth="2"
+          />
+        ))}
       </svg>
+      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.62rem', color: 'var(--ash)', fontFamily: 'var(--font-mono)', marginTop: 4 }}>
+        <span>{fmtDate(entries[0].at)}</span>
+        <span>{fmtDate(entries[entries.length - 1].at)}</span>
+      </div>
     </div>
   );
 }
@@ -203,6 +227,9 @@ export default function DashboardPage() {
   const [weekDays, setWeekDays] = useState([]);
   const [streak, setStreak] = useState(0);
   const [goalWeight, setGoalWeight] = useState(null);
+  const [goalInput, setGoalInput] = useState('');
+  const [editingGoal, setEditingGoal] = useState(false);
+  const [savingGoal, setSavingGoal] = useState(false);
 
   const dateLocale = ar ? 'ar-EG' : 'en-US';
 
@@ -286,6 +313,27 @@ export default function DashboardPage() {
     };
   }, [user, authLoading, ar, router]);
 
+  // حفظ هدف الوزن عن طريق دالة set_goal_weight في Supabase (بتعدّل goal_weight بس)
+  const saveGoal = async () => {
+    const parsed = parseFloat(goalInput);
+    if (!goalInput || Number.isNaN(parsed) || parsed < 20 || parsed > 400) {
+      toast.error(ar ? 'أدخل هدف صحيح بالكيلو' : 'Enter a valid goal in kg');
+      return;
+    }
+    if (!user?.id) return;
+    setSavingGoal(true);
+    const { data, error } = await supabase.rpc('set_goal_weight', { goal: parsed });
+    setSavingGoal(false);
+    if (error || data !== 'ok') {
+      toast.error(ar ? 'حصل خطأ، جرب تاني' : 'Something went wrong, try again');
+      return;
+    }
+    setGoalWeight(parsed);
+    setGoalInput('');
+    setEditingGoal(false);
+    toast.success(ar ? 'تم حفظ هدفك' : 'Goal saved');
+  };
+
   const logWeight = async () => {
     const parsed = parseFloat(newWeight);
     if (!newWeight || Number.isNaN(parsed) || parsed <= 0) {
@@ -333,6 +381,11 @@ export default function DashboardPage() {
   const currentWeight = weightLog[0]?.weight ?? '—';
 
   const startWeight = weightLog.length ? Math.max(...weightLog.map((w) => Number(w.weight))) : null;
+  // التغير من البداية: موجب = نزل وزن، سالب = زاد
+  const changeFromStart =
+    startWeight != null && currentWeight !== '—' ? Number((startWeight - Number(currentWeight)).toFixed(1)) : null;
+  const toGoal =
+    goalWeight && currentWeight !== '—' ? Number(Math.abs(Number(currentWeight) - goalWeight).toFixed(1)) : null;
   const progressPct =
     startWeight && goalWeight && currentWeight !== '—' && startWeight !== goalWeight
       ? Math.min(100, Math.max(0, Math.round(((startWeight - Number(currentWeight)) / (startWeight - Number(goalWeight))) * 100)))
@@ -545,19 +598,81 @@ export default function DashboardPage() {
                   </motion.button>
                 </div>
 
-                <WeightChart data={weightLog} />
-
                 {currentWeight !== '—' && (
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, margin: '10px 0 0' }}>
+                    <span style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '2.4rem', color: 'var(--chalk)', lineHeight: 1 }}>
+                      {currentWeight}
+                    </span>
+                    <span style={{ fontSize: '0.75rem', color: 'var(--ash-light)' }}>{ar ? 'كجم' : 'kg'}</span>
+                    {changeFromStart != null && changeFromStart !== 0 && (
+                      <span style={{ fontSize: '0.8rem', color: changeFromStart > 0 ? '#4ade80' : '#f87171', fontFamily: 'var(--font-body)' }}>
+                        {changeFromStart > 0 ? `▼ ${changeFromStart}` : `▲ ${Math.abs(changeFromStart)}`} {ar ? 'كجم من البداية' : 'kg from start'}
+                      </span>
+                    )}
+                  </div>
+                )}
+
+                <WeightChart data={weightLog} goal={goalWeight} />
+
+                {/* تحديد/تغيير هدف الوزن */}
+                {currentWeight !== '—' && (!goalWeight || editingGoal ? (
+                  !editingGoal ? (
+                    <button
+                      type="button"
+                      onClick={() => setEditingGoal(true)}
+                      style={{
+                        background: 'none', border: 'none', padding: '6px 0', cursor: 'pointer',
+                        color: 'var(--volt)', fontSize: '0.78rem', fontFamily: 'var(--font-body)',
+                      }}
+                    >
+                      {ar ? '+ حدّد هدفك بالكيلو عشان تتابع تقدمك' : '+ Set your goal weight'}
+                    </button>
+                  ) : (
+                    <div style={{ display: 'flex', gap: 8, margin: '8px 0 14px' }}>
+                      <input
+                        className="input"
+                        type="number"
+                        step="0.5"
+                        placeholder={ar ? 'هدفك (كجم)' : 'Goal (kg)'}
+                        value={goalInput}
+                        onChange={(e) => setGoalInput(e.target.value)}
+                        onKeyDown={(e) => e.key === 'Enter' && saveGoal()}
+                        style={{ flex: 1, padding: '9px 12px', fontSize: '0.875rem' }}
+                      />
+                      <button
+                        type="button"
+                        onClick={saveGoal}
+                        disabled={savingGoal}
+                        className="btn btn-primary"
+                        style={{ padding: '9px 14px', fontSize: '0.8rem' }}
+                      >
+                        {ar ? 'حفظ' : 'SAVE'}
+                      </button>
+                      {goalWeight && (
+                        <button
+                          type="button"
+                          onClick={() => { setEditingGoal(false); setGoalInput(''); }}
+                          className="btn btn-outline"
+                          style={{ padding: '9px 12px', fontSize: '0.8rem' }}
+                        >
+                          {ar ? 'إلغاء' : 'CANCEL'}
+                        </button>
+                      )}
+                    </div>
+                  )
+                ) : null)}
+
+                {currentWeight !== '—' && goalWeight && (
                   <div style={{ marginBottom: 14 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
                       <span style={{ fontSize: '0.62rem', fontFamily: 'var(--font-mono)', color: 'var(--ash-light)' }}>
-                        {ar ? 'تقدم نحو الهدف' : 'PROGRESS TO GOAL'}
+                        {ar ? 'تقدمك نحو الهدف' : 'PROGRESS TO GOAL'}
                       </span>
                       <span style={{ fontSize: '0.62rem', fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--volt)' }}>
                         {progressPct}%
                       </span>
                     </div>
-                    <div className="progress-bar">
+                    <div className="progress-bar" style={{ height: 10 }}>
                       <motion.div
                         initial={{ width: 0 }}
                         animate={{ width: `${Math.max(progressPct, 0)}%` }}
@@ -565,6 +680,21 @@ export default function DashboardPage() {
                         className="progress-fill"
                       />
                     </div>
+                    {toGoal != null && (
+                      <p style={{ fontSize: '0.72rem', color: 'var(--ash-light)', fontFamily: 'var(--font-body)', margin: '8px 0 0' }}>
+                        {toGoal === 0
+                          ? (ar ? 'وصلت لهدفك!' : 'Goal reached!')
+                          : (ar ? `باقي ${toGoal} كجم لهدفك` : `${toGoal} kg to your goal`)}
+                        {' · '}
+                        <button
+                          type="button"
+                          onClick={() => setEditingGoal(true)}
+                          style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'var(--volt)', fontSize: '0.72rem', fontFamily: 'var(--font-body)' }}
+                        >
+                          {ar ? 'غيّر الهدف' : 'Change goal'}
+                        </button>
+                      </p>
+                    )}
                   </div>
                 )}
 
