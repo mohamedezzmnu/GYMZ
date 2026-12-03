@@ -309,12 +309,12 @@ export default function DashboardPage() {
   }, {});
 
   const MEAS_KINDS = [
-    { id: 'waist', ar: 'الخصر', downGood: true },
-    { id: 'chest', ar: 'الصدر', downGood: false },
-    { id: 'arm', ar: 'الدراع', downGood: false },
-    { id: 'hips', ar: 'الورك', downGood: true },
-    { id: 'thigh', ar: 'الفخذ', downGood: false },
-    { id: 'shoulders', ar: 'الأكتاف', downGood: false },
+    { id: 'waist', ar: 'الخصر', downGood: true, hint: 'محيط وسطك عند السرة' },
+    { id: 'chest', ar: 'الصدر', downGood: false, hint: 'أوسع نقطة حوالين صدرك' },
+    { id: 'arm', ar: 'الدراع', downGood: false, hint: 'محيط دراعك وهو مشدود' },
+    { id: 'hips', ar: 'الورك', downGood: true, hint: 'أوسع نقطة حوالين وركك' },
+    { id: 'thigh', ar: 'الفخذ', downGood: false, hint: 'محيط الفخذ من أوسع نقطة' },
+    { id: 'shoulders', ar: 'الأكتاف', downGood: false, hint: 'حوالين كتفيك من أوسع نقطة' },
   ];
 
   const saveMeasurement = async () => {
@@ -650,12 +650,17 @@ export default function DashboardPage() {
             {/* MEASUREMENTS */}
             <Reveal delay={0.12}>
               <GlassCard style={{ padding: '24px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
                   <Ruler size={15} color="var(--volt)" />
                   <h2 style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '1.05rem' }}>
                     {ar ? 'قياساتك' : 'MEASUREMENTS'}
                   </h2>
                 </div>
+                <p style={{ color: 'var(--ash)', fontSize: '0.72rem', fontFamily: 'var(--font-body)', lineHeight: 1.8, margin: '0 0 14px' }}>
+                  {ar
+                    ? 'سجّل مقاسات جسمك بالسنتي بشريط قياس، وقيس كل أسبوعين وشوف التغيّر.'
+                    : 'Log your body measurements in cm with a tape, every two weeks.'}
+                </p>
 
                 <div style={{ display: 'flex', gap: 8, marginBottom: 14 }}>
                   <select
@@ -689,6 +694,11 @@ export default function DashboardPage() {
                     <Plus size={14} /> {ar ? 'سجل' : 'LOG'}
                   </motion.button>
                 </div>
+                <p style={{ color: 'var(--ash-light)', fontSize: '0.7rem', fontFamily: 'var(--font-body)', margin: '-6px 0 14px' }}>
+                  {ar
+                    ? `${MEAS_KINDS.find((k) => k.id === measKind)?.ar}: ${MEAS_KINDS.find((k) => k.id === measKind)?.hint}`
+                    : MEAS_KINDS.find((k) => k.id === measKind)?.hint}
+                </p>
 
                 {Object.keys(latestByKind).length === 0 ? (
                   <p style={{ color: 'var(--ash)', fontSize: '0.78rem', textAlign: 'center', padding: '16px 0' }}>
