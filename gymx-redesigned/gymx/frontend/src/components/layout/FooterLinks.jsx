@@ -1,0 +1,20 @@
+import Link from 'next/link';
+import { MessageCircle } from 'lucide-react';
+import { useLang } from '../../context/LangContext';
+
+// نفس رقم واتساب اللي بيستخدمه PremiumGate (رقم الدفع)
+const WHATSAPP_NUMBER = '201097931713';
+
+export default function FooterLinks() {
+  const { lang } = useLang();
+  const ar = lang === 'ar';
+  const linkStyle = { color: 'var(--ash-light)', textDecoration: 'none', fontSize: '0.85rem', display: 'inline-flex', alignItems: 'center', gap: 6 };
+  return (
+    <nav style={{ display: 'flex', gap: 20, alignItems: 'center', flexWrap: 'wrap' }}>
+      <Link href="/pricing" style={linkStyle}>{ar ? 'الأسعار' : 'Pricing'}</Link>
+      <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" style={linkStyle}>
+        <MessageCircle size={14} color="var(--volt)" /> {ar ? 'تواصل' : 'Contact'}
+      </a>
+    </nav>
+  );
+}

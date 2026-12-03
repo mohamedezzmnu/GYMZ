@@ -395,7 +395,7 @@ export default function DashboardPage() {
                   lineHeight: 1.05,
                 }}
               >
-                {user.email?.split('@')[0] || (ar ? 'بطل' : 'CHAMP')}
+                {user.name || (ar ? 'بطل' : 'CHAMP')}
               </h1>
             </div>
           </Reveal>
@@ -647,7 +647,7 @@ export default function DashboardPage() {
                         }}
                       >
                         <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '0.95rem', marginBottom: 10 }}>
-                          {p.program_name || (ar ? 'برنامج' : 'Program')}
+                          {p.program_title_ar || p.program_title || (ar ? 'برنامج' : 'Program')}
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
                           <span style={{ fontSize: '0.6rem', fontFamily: 'var(--font-mono)', color: 'var(--ash-light)' }}>

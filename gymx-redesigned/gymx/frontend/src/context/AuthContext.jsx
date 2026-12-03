@@ -53,10 +53,16 @@ export function AuthProvider({ children }) {
     if (!email) { setPremium(false); return false; }
     const mail = String(email).toLowerCase();
     try {
-      const [videos, nutrition] = await Promise.all([
-        supabase.from('exercise_premium').select('id').eq('email', mail).limit(1),
-        supabase.from('nutrition_premium').select('id').eq('email', mail).limit(1),
-      ]);
+      // التجربة المجانية: الصف ممكن يكون ليه expires_at. الصف من غيره (اشتراك مدفوع) بيفضل شغال.
+      // لو العمود لسه مش موجود في القاعدة بنرجع للاستعلام القديم عشان المشتركين ميتأثروش.
+      const nowIso = new Date().toISOString();
+      const read = async (table) => {
+        const res = await supabase.from(table).select('id').eq('email', mail)
+          .or(`expires_at.is.null,expires_at.gt.${nowIso}`).limit(1);
+        if (res.error) return supabase.from(table).select('id').eq('email', mail).limit(1);
+        return res;
+      };
+      const [videos, nutrition] = await Promise.all([read('exercise_premium'), read('nutrition_premium')]);
       const isPremium = !!((videos.data && videos.data.length) || (nutrition.data && nutrition.data.length));
       setPremium(isPremium);
       return isPremium;

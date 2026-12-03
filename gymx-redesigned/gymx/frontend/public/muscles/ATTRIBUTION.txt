@@ -1,0 +1,20 @@
+GymzAnatomy library. Images unmodified except scaling (and crop for pectoralis_major). Arabic text written for this library.
+Anatomography / BodyParts3D, CC BY-SA 2.1 JP (https://creativecommons.org/licenses/by-sa/2.1/jp/), Commons pages https://commons.wikimedia.org/wiki/File:<name>:
+ biceps.png, triceps.png, brachialis.png: Biceps brachii / Triceps brachii / Brachialis files (see /tmp/ml/cm/ATTRIBUTION_commons_samples.txt and earlier batches)
+ deltoid.png: Deltoid_muscle_frontal.png
+ lats.png: Latissimus_dorsi_muscle_lateral.png
+ trapezius.png: Trapezius_frontal2.png
+ rhomboid.png: Rhomboid_major_muscle_back.png
+ gastrocnemius.png: Gastrocnemius_muscle_-_posterior_view.png
+ soleus.png: Soleus_muscle_-_posterior_view.png
+ infraspinatus.png: Infraspinatus_muscle_back.png
+ supraspinatus.png: Supraspinatus_muscle_back.png
+ serratus.png: Serratus_anterior_muscles_lateral.png
+ semitendinosus.png: Semitendinosus.png
+ rectus_femoris.mp4: Rectus_femoris_3D.gif
+ vastus_lateralis.mp4: Vastus_lateralis.gif
+ quadriceps.mp4: Quadriceps_3D.gif
+ adductors.mp4: Adductor_magnus.gif
+ biceps_femoris.mp4: Biceps_femoris.gif
+ gluteus_maximus.mp4: Gluteus_maximus_3D.gif
+DrJanaOfficial, CC BY-SA 4.0: pectoralis_major.png, File:Pectoralis_Major.png (cropped)

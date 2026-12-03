@@ -30,10 +30,23 @@ const CATEGORY_META = {
   'إضافات': { icon: '🥫', color: '#a3e635' },
 };
 
+// توحيد الاسم عشان نمسك نفس الأكلة بصيغتها في القايمتين (٢٠٠ جم / 200جم / قوسين / شرطة)
+const normalizeFoodName = (s) => String(s)
+  .replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+  .replace(/[0-9]+\s*جم/g, '')
+  .replace(/[()\-–—]/g, ' ')
+  .replace(/\s+/g, ' ')
+  .trim()
+  .split(' ')
+  .sort()
+  .join(' ');
+// الأكلات المصرية موجودة أصلًا في EGYPTIAN_DISHES بقسمها الصح، فمنخليش توأمها من قوائم الماكروز يظهر تاني
+const dishNames = new Set(EGYPTIAN_DISHES.map((f) => normalizeFoodName(f.name)));
+const notDishTwin = (f) => !dishNames.has(normalizeFoodName(f.name));
 const ALL_FOODS = [
-  ...PROTEIN_OPTIONS.map(f => ({ ...f, category: 'بروتين' })),
-  ...CARB_OPTIONS.map(f => ({ ...f, category: 'كارب' })),
-  ...FAT_OPTIONS.map(f => ({ ...f, category: 'دهون' })),
+  ...PROTEIN_OPTIONS.filter(notDishTwin).map(f => ({ ...f, category: 'بروتين' })),
+  ...CARB_OPTIONS.filter(notDishTwin).map(f => ({ ...f, category: 'كارب' })),
+  ...FAT_OPTIONS.filter(notDishTwin).map(f => ({ ...f, category: 'دهون' })),
   ...EGYPTIAN_DISHES,
 ].map(f => ({ ...f, ...(CATEGORY_META[f.category] || {}) }));
 
@@ -269,47 +282,47 @@ function generatePlans(estimate) {
 function buildMeals(type) {
   const templates = {
     cut_strong: [
-      { name: 'الفطار',                   time: '8:00 ص',  proteinKey: 3, carbKey: 2,    fatKey: null, preWorkout: false, postWorkout: false },
+      { name: 'الفطار',                   time: '8:00 ص',  proteinKey: 30, carbKey: 2,    fatKey: null, preWorkout: false, postWorkout: false },
       { name: 'سناك',                     time: '11:00 ص', proteinKey: 1, carbKey: null, fatKey: 0,    preWorkout: false, postWorkout: false },
       { name: 'الغداء',                   time: '2:00 م',  proteinKey: 0, carbKey: 0,    fatKey: null, preWorkout: false, postWorkout: false },
-      { name: 'قبل التمرين (بساعة)',     time: '5:00 م',  proteinKey: 3, carbKey: 6,    fatKey: null, preWorkout: true,  postWorkout: false },
+      { name: 'قبل التمرين (بساعة)',     time: '5:00 م',  proteinKey: 30, carbKey: 6,    fatKey: null, preWorkout: true,  postWorkout: false },
       { name: 'بعد التمرين',             time: '7:30 م',  proteinKey: 0, carbKey: 3,    fatKey: null, preWorkout: false, postWorkout: true  },
       { name: 'العشاء',                   time: '9:00 م',  proteinKey: 2, carbKey: null, fatKey: 0,    preWorkout: false, postWorkout: false },
     ],
     cut_light: [
       { name: 'الفطار',                   time: '8:00 ص',  proteinKey: 2, carbKey: 2,    fatKey: null, preWorkout: false, postWorkout: false },
-      { name: 'سناك صباحي',              time: '11:00 ص', proteinKey: 3, carbKey: 6,    fatKey: 0,    preWorkout: false, postWorkout: false },
+      { name: 'سناك صباحي',              time: '11:00 ص', proteinKey: 30, carbKey: 6,    fatKey: 0,    preWorkout: false, postWorkout: false },
       { name: 'الغداء',                   time: '2:00 م',  proteinKey: 0, carbKey: 0,    fatKey: null, preWorkout: false, postWorkout: false },
-      { name: 'قبل التمرين (بساعة)',     time: '5:00 م',  proteinKey: 3, carbKey: 3,    fatKey: null, preWorkout: true,  postWorkout: false },
+      { name: 'قبل التمرين (بساعة)',     time: '5:00 م',  proteinKey: 30, carbKey: 3,    fatKey: null, preWorkout: true,  postWorkout: false },
       { name: 'بعد التمرين',             time: '7:00 م',  proteinKey: 1, carbKey: 4,    fatKey: null, preWorkout: false, postWorkout: true  },
-      { name: 'العشاء',                   time: '9:00 م',  proteinKey: 5, carbKey: null, fatKey: 0,    preWorkout: false, postWorkout: false },
+      { name: 'العشاء',                   time: '9:00 م',  proteinKey: 4, carbKey: null, fatKey: 0,    preWorkout: false, postWorkout: false },
     ],
     maintain: [
       { name: 'الفطار',                   time: '8:00 ص',  proteinKey: 2, carbKey: 2,    fatKey: 1,    preWorkout: false, postWorkout: false },
-      { name: 'سناك',                     time: '11:00 ص', proteinKey: 3, carbKey: 3,    fatKey: null, preWorkout: false, postWorkout: false },
+      { name: 'سناك',                     time: '11:00 ص', proteinKey: 30, carbKey: 3,    fatKey: null, preWorkout: false, postWorkout: false },
       { name: 'الغداء',                   time: '2:00 م',  proteinKey: 0, carbKey: 0,    fatKey: 0,    preWorkout: false, postWorkout: false },
-      { name: 'قبل التمرين (بساعة)',     time: '5:00 م',  proteinKey: 3, carbKey: 6,    fatKey: null, preWorkout: true,  postWorkout: false },
+      { name: 'قبل التمرين (بساعة)',     time: '5:00 م',  proteinKey: 30, carbKey: 6,    fatKey: null, preWorkout: true,  postWorkout: false },
       { name: 'بعد التمرين',             time: '7:00 م',  proteinKey: 1, carbKey: 4,    fatKey: null, preWorkout: false, postWorkout: true  },
-      { name: 'العشاء',                   time: '9:00 م',  proteinKey: 6, carbKey: 1,    fatKey: 0,    preWorkout: false, postWorkout: false },
+      { name: 'العشاء',                   time: '9:00 م',  proteinKey: 5, carbKey: 1,    fatKey: 0,    preWorkout: false, postWorkout: false },
     ],
     bulk_lean: [
       { name: 'الفطار',                   time: '8:00 ص',  proteinKey: 2, carbKey: 2,    fatKey: 1,    preWorkout: false, postWorkout: false },
-      { name: 'سناك صباحي',              time: '10:30 ص', proteinKey: 3, carbKey: 6,    fatKey: null, preWorkout: false, postWorkout: false },
-      { name: 'الغداء',                   time: '1:00 م',  proteinKey: 4, carbKey: 0,    fatKey: 0,    preWorkout: false, postWorkout: false },
+      { name: 'سناك صباحي',              time: '10:30 ص', proteinKey: 30, carbKey: 6,    fatKey: null, preWorkout: false, postWorkout: false },
+      { name: 'الغداء',                   time: '1:00 م',  proteinKey: 3, carbKey: 0,    fatKey: 0,    preWorkout: false, postWorkout: false },
       { name: 'قبل التمرين (بساعة)',     time: '4:30 م',  proteinKey: 1, carbKey: 4,    fatKey: null, preWorkout: true,  postWorkout: false },
       { name: 'بعد التمرين',             time: '6:30 م',  proteinKey: 0, carbKey: 2,    fatKey: null, preWorkout: false, postWorkout: true  },
-      { name: 'العشاء',                   time: '8:30 م',  proteinKey: 5, carbKey: 1,    fatKey: 1,    preWorkout: false, postWorkout: false },
-      { name: 'قبل النوم',                time: '11:00 م', proteinKey: 3, carbKey: null, fatKey: 3,    preWorkout: false, postWorkout: false },
+      { name: 'العشاء',                   time: '8:30 م',  proteinKey: 4, carbKey: 1,    fatKey: 1,    preWorkout: false, postWorkout: false },
+      { name: 'قبل النوم',                time: '11:00 م', proteinKey: 30, carbKey: null, fatKey: 3,    preWorkout: false, postWorkout: false },
     ],
     bulk_strong: [
       { name: 'الفطار',                   time: '7:30 ص',  proteinKey: 2, carbKey: 2,    fatKey: 1,    preWorkout: false, postWorkout: false },
-      { name: 'سناك 1',                   time: '10:00 ص', proteinKey: 3, carbKey: 4,    fatKey: null, preWorkout: false, postWorkout: false },
-      { name: 'الغداء',                   time: '1:00 م',  proteinKey: 4, carbKey: 0,    fatKey: 0,    preWorkout: false, postWorkout: false },
+      { name: 'سناك 1',                   time: '10:00 ص', proteinKey: 30, carbKey: 4,    fatKey: null, preWorkout: false, postWorkout: false },
+      { name: 'الغداء',                   time: '1:00 م',  proteinKey: 3, carbKey: 0,    fatKey: 0,    preWorkout: false, postWorkout: false },
       { name: 'قبل التمرين (بساعة)',     time: '4:00 م',  proteinKey: 1, carbKey: 6,    fatKey: null, preWorkout: true,  postWorkout: false },
       { name: 'بعد التمرين',             time: '6:00 م',  proteinKey: 0, carbKey: 1,    fatKey: null, preWorkout: false, postWorkout: true  },
-      { name: 'سناك 2',                   time: '8:00 م',  proteinKey: 3, carbKey: 4,    fatKey: 1,    preWorkout: false, postWorkout: false },
-      { name: 'العشاء',                   time: '9:30 م',  proteinKey: 5, carbKey: 2,    fatKey: 0,    preWorkout: false, postWorkout: false },
-      { name: 'قبل النوم',                time: '11:30 م', proteinKey: 3, carbKey: null, fatKey: 3,    preWorkout: false, postWorkout: false },
+      { name: 'سناك 2',                   time: '8:00 م',  proteinKey: 30, carbKey: 4,    fatKey: 1,    preWorkout: false, postWorkout: false },
+      { name: 'العشاء',                   time: '9:30 م',  proteinKey: 4, carbKey: 2,    fatKey: 0,    preWorkout: false, postWorkout: false },
+      { name: 'قبل النوم',                time: '11:30 م', proteinKey: 30, carbKey: null, fatKey: 3,    preWorkout: false, postWorkout: false },
     ],
   };
   return templates[type] || templates.maintain;

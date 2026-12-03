@@ -173,6 +173,7 @@ function ProgramCard({ program, index, highlighted = false, myProgramTitle = nul
   const [savingSession, setSavingSession] = useState(false);
   const [previewExercise, setPreviewExercise] = useState(null);
   const { user, premium } = useAuth();
+  const router = useRouter();
   // فيديو التمرين بيظهر للمشتركين بس، ولو التمرين ليه فيديو في المكتبة
   const previewVideo = premium && previewExercise ? getExerciseVideo(previewExercise.id) : null;
 
@@ -198,6 +199,7 @@ function ProgramCard({ program, index, highlighted = false, myProgramTitle = nul
     e.stopPropagation();
     if (!user) {
       toast.error('سجّل دخول الأول');
+      router.push('/login?from=/programs');
       return;
     }
     setJoining(true);
@@ -212,6 +214,7 @@ function ProgramCard({ program, index, highlighted = false, myProgramTitle = nul
     e.stopPropagation();
     if (!user) {
       toast.error('سجّل دخول الأول');
+      router.push('/login?from=/programs');
       return;
     }
     setSavingSession(true);

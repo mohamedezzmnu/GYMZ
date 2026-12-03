@@ -247,7 +247,8 @@ const MUSCLE_AR = {
 
 function muscleAr(term) {
   if (!term) return '';
-  return MUSCLE_AR[term.toLowerCase()] || term;
+  // جرّب الأصل الأول (مفاتيح مكتبة الفيديو camelCase زي upperBack) وبعدين النسخة الصغيرة
+  return MUSCLE_AR[term] || MUSCLE_AR[term.toLowerCase()] || term;
 }
 
 // ── فيديو التمرين: بيلف في لوب من غير صوت (زي GIF بس فيديو حقيقي) ──

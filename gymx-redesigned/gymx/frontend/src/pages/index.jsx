@@ -11,6 +11,7 @@ import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabaseClient';
 import { EXERCISES } from '../data/exercises';
 import PROGRAMS from '../data/programs';
+import { TRIAL_LIVE } from '../data/trial';
 
 /* ─────────────────────────────────────────────
    ANIMATED COUNTER
@@ -221,17 +222,17 @@ export default function HomePage() {
   const userName = user?.name || user?.email?.split('@')[0] || '';
 
   const services = ar ? [
-    { num: '01', icon: Dumbbell,    title: 'برامج التدريب',    desc: 'برامج مبنية على هدفك ومستواك — خسارة وزن، بناء عضل، أو قوة. جدول أسبوعي واضح.',            href: '/programs'  },
+    { num: '01', icon: Dumbbell,    title: 'برامج التدريب',    desc: 'برامج بتقسيم أسبوعي واضح: كامل الجسم، دفع/سحب/أرجل، علوي/سفلي، وعضلة في اليوم.',            href: '/programs'  },
     { num: '02', icon: Apple,       title: 'التغذية والوجبات', desc: 'خطط غذائية بمكونات مصرية جاهزة. اختار هدفك وعدّل الوجبات زي ما تحب.',                     href: '/nutrition' },
     { num: '03', icon: Activity,    title: 'تتبع التقدم',      desc: 'سجّل وزنك وقياساتك كل أسبوع. شوف كيف جسمك بيتغير بأرقام حقيقية على مدار الوقت.',            href: '/dashboard' },
     { num: '04', icon: Calculator,  title: 'حاسبات ذكية',     desc: 'احسب احتياجك من الأكل، وزنك المثالي، أقصى قوتك، وتوزيع أكلك — كل حاجة في مكان واحد بدون تعقيد.', href: '/tools'     },
-    { num: '05', icon: ShieldCheck, title: 'ابدأ ببلاش',       desc: 'التسجيل والبرامج والحاسبات ببلاش. التغذية وفيديوهات التمارين بالاشتراك.',                   href: '/register'  },
+    { num: '05', icon: ShieldCheck, title: 'ابدأ ببلاش',       desc: 'التسجيل والبرامج والحاسبات ببلاش. التغذية ومكتبة التمارين باشتراك سنوي 250 جنيه.' + (TRIAL_LIVE ? ' وتقدر تبدأ تجربة مجانية 30 يوم بنفسك من صفحة الأسعار.' : ''), href: '/pricing'  },
   ] : [
-    { num: '01', icon: Dumbbell,    title: 'Training Plans',    desc: 'Programs built for your exact goal and level — fat loss, muscle, or strength.', href: '/programs'  },
+    { num: '01', icon: Dumbbell,    title: 'Training Plans',    desc: 'Clear weekly splits: Full Body, Push/Pull/Legs, Upper/Lower, and Bro Split.', href: '/programs'  },
     { num: '02', icon: Apple,       title: 'Nutrition',         desc: 'Egyptian meal plans with real ingredients. Pick your goal and swap freely.',     href: '/nutrition' },
     { num: '03', icon: Activity,    title: 'Progress Tracking', desc: 'Log weight and measurements. Watch your body change with real weekly data.',     href: '/dashboard' },
     { num: '04', icon: Calculator,  title: 'Smart Calculators', desc: 'TDEE, BMI, 1RM, and Macros — every tool you need in one sharp interface.',       href: '/tools'     },
-    { num: '05', icon: ShieldCheck, title: '100% Free',         desc: 'No subscriptions, no hidden fees. One minute to sign up. Start immediately.',    href: '/register'  },
+    { num: '05', icon: ShieldCheck, title: 'Start Free',        desc: 'Sign-up, programs and calculators are free. Nutrition and the exercise library are a yearly subscription: 250 EGP per year.' + (TRIAL_LIVE ? ' You can start a free 30-day trial yourself from the pricing page.' : ''), href: '/pricing'  },
   ];
 
   const steps = ar ? [
@@ -382,7 +383,7 @@ export default function HomePage() {
                           style={{
                             fontFamily: 'var(--font-display)',
                             fontWeight: 800,
-                            fontSize: user ? 'clamp(2.6rem, 6vw, 4.6rem)' : 'clamp(3.5rem, 8.8vw, 7.2rem)',
+                            fontSize: user ? 'clamp(2.6rem, 6vw, 4.6rem)' : 'clamp(3.2rem, 7vw, 5.6rem)',
                             lineHeight: 1.08,
                             color: i === 2 ? 'transparent' : i === 1 ? 'var(--volt)' : 'var(--chalk)',
                             WebkitTextStroke: i === 2 ? '2px var(--volt)' : '0',
@@ -489,11 +490,9 @@ export default function HomePage() {
                 </h3>
 
                 {(() => {
-                  const demo = programs.length > 0 ? programs : [
-                    { title_ar: 'كامل الجسم', title_en: 'Full Body',   days_per_week: 3, level: 'beginner'     },
-                    { title_ar: 'حرق الدهون', title_en: 'Fat Loss',    days_per_week: 4, level: 'intermediate' },
-                    { title_ar: 'بناء العضل', title_en: 'Muscle Gain', days_per_week: 5, level: 'advanced'     },
-                  ];
+                  const demo = programs.length > 0 ? programs : PROGRAMS.map((pr) => ({
+                    title_ar: pr.title, title_en: pr.subtitle, days_per_week: parseInt(pr.days, 10) || 3, level: pr.level,
+                  }));
                   const levelLabel = ar
                     ? { beginner: 'مبتدئ', intermediate: 'متوسط', advanced: 'متقدم' }
                     : { beginner: 'BEGINNER', intermediate: 'INTERMEDIATE', advanced: 'ADVANCED' };
@@ -930,18 +929,18 @@ export default function HomePage() {
                       color: '#080808',
                     }}
                   >
-                    {ar ? 'التسجيل ببلاش' : 'COMPLETELY FREE • NO EXCUSES'}
+                    {ar ? 'التسجيل ببلاش' : 'FREE SIGN-UP • NO EXCUSES'}
                   </span>
                 </div>
                 <h2
                   style={{
                     fontFamily: 'var(--font-display)',
                     fontWeight: 800,
-                    fontSize: 'clamp(3rem,8vw,6.8rem)',
-                    lineHeight: 0.96,
+                    fontSize: 'clamp(2.8rem,6vw,5rem)',
+                    lineHeight: 1.2,
                     color: '#fff',
                     textTransform: ar ? 'none' : 'uppercase',
-                    marginBottom: 16,
+                    marginBottom: 24,
                     whiteSpace: 'pre-line',
                   }}
                 >
@@ -988,7 +987,7 @@ export default function HomePage() {
                     textTransform: ar ? 'none' : 'uppercase',
                   }}
                 >
-                  {ar ? '✓ التسجيل ببلاش  ✓ من غير بطاقة  ✓ بياخد دقيقة' : '✓ FREE  ✓ NO CARD  ✓ ONE MINUTE'}
+                  {ar ? '✓ التسجيل ببلاش  ✓ بياخد دقيقة' : '✓ FREE SIGN-UP  ✓ ONE MINUTE'}
                 </div>
               </div>
             </div>

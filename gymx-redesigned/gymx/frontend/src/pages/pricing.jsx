@@ -1,0 +1,146 @@
+import { useEffect, useState } from 'react';
+import Head from 'next/head';
+import Link from 'next/link';
+import { Check } from 'lucide-react';
+import toast from 'react-hot-toast';
+import { useLang } from '../context/LangContext';
+import { useAuth } from '../context/AuthContext';
+import { supabase } from '../lib/supabaseClient';
+import { TRIAL_LIVE, TRIAL_DAYS } from '../data/trial';
+
+// صفحة الأسعار: اشتراك سنوي 250 جنيه، وتجربة مجانية 30 يوم يبدأها المستخدم بنفسه (مرة واحدة لكل حساب)
+
+// زرار "ابدأ تجربتي المجانية": بينادي دالة start_trial في Supabase. مش ظاهر غير لما TRIAL_LIVE يبقى true.
+function TrialBlock({ ar }) {
+  const { user, premium, refreshPremium } = useAuth();
+  const [used, setUsed] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  // لو استخدم التجربة قبل كده منخفيش الزرار
+  useEffect(() => {
+    let on = true;
+    if (!user?.id) return undefined;
+    supabase
+      .from('trial_claims')
+      .select('user_id')
+      .eq('user_id', user.id)
+      .limit(1)
+      .then(({ data, error }) => {
+        if (on && !error && data && data.length) setUsed(true);
+      });
+    return () => { on = false; };
+  }, [user?.id]);
+
+  const start = async () => {
+    setBusy(true);
+    try {
+      const { data, error } = await supabase.rpc('start_trial');
+      if (error) {
+        toast.error(ar ? 'حصل خطأ، جرب تاني' : 'Something went wrong, try again');
+        return;
+      }
+      if (data === 'ok') {
+        toast.success(ar ? `اتفعّلت تجربتك المجانية ${TRIAL_DAYS} يوم` : `Your free ${TRIAL_DAYS}-day trial is on`);
+        await refreshPremium();
+      } else if (data === 'already_used') {
+        setUsed(true);
+      } else if (data === 'already_premium') {
+        await refreshPremium();
+      } else {
+        toast.error(ar ? 'سجّل دخول الأول' : 'Log in first');
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const lineStyle = { color: 'var(--chalk)', fontSize: '0.95rem' };
+
+  if (!user) {
+    return (
+      <div style={{ ...lineStyle, marginBottom: 14 }}>
+        {ar
+          ? `سجّل حساب وابدأ تجربة مجانية ${TRIAL_DAYS} يوم بنفسك، مرة واحدة لكل حساب.`
+          : `Create an account and start a free ${TRIAL_DAYS}-day trial yourself, once per account.`}
+      </div>
+    );
+  }
+  if (premium) return null;
+  if (used) {
+    return (
+      <div style={{ ...lineStyle, marginBottom: 14 }}>
+        {ar ? 'استخدمت تجربتك المجانية قبل كده (مرة واحدة لكل حساب).' : 'You already used your free trial (once per account).'}
+      </div>
+    );
+  }
+  return (
+    <div style={{ marginBottom: 14 }}>
+      <div style={{ ...lineStyle, marginBottom: 10 }}>
+        {ar ? `تجربة مجانية ${TRIAL_DAYS} يوم، مرة واحدة لكل حساب.` : `Free ${TRIAL_DAYS}-day trial, once per account.`}
+      </div>
+      <button type="button" onClick={start} disabled={busy} className="btn" style={{ width: '100%', justifyContent: 'center', cursor: busy ? 'wait' : 'pointer' }}>
+        {busy ? (ar ? 'ثانية…' : 'One moment…') : (ar ? 'ابدأ تجربتي المجانية' : 'START MY FREE TRIAL')}
+      </button>
+    </div>
+  );
+}
+const FREE_AR = ['التسجيل', 'برامج التدريب', 'الحاسبات'];
+const FREE_EN = ['Sign-up', 'Training programs', 'Calculators'];
+const PAID_AR = ['الأنظمة الغذائية', 'مكتبة التمارين المتحركة'];
+const PAID_EN = ['Nutrition plans', 'Animated exercise library'];
+
+function Row({ children }) {
+  return (
+    <li style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', color: 'var(--chalk)', fontSize: '0.95rem' }}>
+      <Check size={16} color="var(--volt)" /> {children}
+    </li>
+  );
+}
+
+export default function PricingPage() {
+  const { lang } = useLang();
+  const ar = lang === 'ar';
+  const label = { fontSize: '0.65rem', fontFamily: 'var(--font-mono)', color: 'var(--volt-bright)', letterSpacing: ar ? 0 : '0.08em', marginBottom: 10 };
+  return (
+    <>
+      <Head><title>{ar ? 'الأسعار' : 'Pricing'} — GYMZ</title></Head>
+      <div style={{ minHeight: '100vh', paddingTop: 88, paddingBottom: 60, direction: ar ? 'rtl' : 'ltr' }}>
+        <div style={{ maxWidth: 560, margin: '0 auto', padding: '0 20px' }}>
+          <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 'clamp(2rem,6vw,3rem)', color: 'var(--chalk)', marginBottom: 8 }}>
+            {ar ? 'الأسعار' : 'Pricing'}
+          </h1>
+          <p style={{ color: 'var(--ash-light)', lineHeight: 1.8, marginBottom: 28 }}>
+            {ar ? 'ابدأ ببلاش، والاشتراك للتغذية ومكتبة التمارين بس.' : 'Start free. The subscription is only for nutrition and the exercise library.'}
+          </p>
+
+          <div className="glass-card" style={{ padding: 24, marginBottom: 16 }}>
+            <div style={label}>{ar ? 'ببلاش' : 'FREE'}</div>
+            <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+              {(ar ? FREE_AR : FREE_EN).map((t) => <Row key={t}>{t}</Row>)}
+            </ul>
+          </div>
+
+          <div className="glass-card" style={{ padding: 24, border: '1px solid rgba(255, 90, 31, 0.45)' }}>
+            <div style={label}>{ar ? 'الاشتراك السنوي' : 'YEARLY SUBSCRIPTION'}</div>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 6 }}>
+              <span style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '2.6rem', color: 'var(--volt)' }}>250</span>
+              <span style={{ color: 'var(--ash-light)' }}>{ar ? 'جنيه في السنة' : 'EGP per year'}</span>
+            </div>
+            {TRIAL_LIVE && <TrialBlock ar={ar} />}
+            <ul style={{ listStyle: 'none', margin: '0 0 16px', padding: 0 }}>
+              {(ar ? PAID_AR : PAID_EN).map((t) => <Row key={t}>{t}</Row>)}
+            </ul>
+            <p style={{ color: 'var(--ash-light)', fontSize: '0.85rem', lineHeight: 1.8, marginBottom: 20 }}>
+              {ar
+                ? 'الاشتراك سنوي. الدفع بفودافون كاش، ويتفعّل حسابك بعد ما نتأكد من التحويل.'
+                : 'The subscription is yearly. Payment is by Vodafone Cash, and your account is activated after we confirm the transfer.'}
+            </p>
+            <Link href="/register" className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }}>
+              {ar ? 'سجّل ببلاش' : 'START FREE'}
+            </Link>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}

@@ -167,9 +167,10 @@ function MacroCalc() {
   const [result, setResult] = useState(null);
 
   const goals = [
-    { v:'cut',      l:'عايز أنزل وزن', protein:0.40, carbs:0.30, fat:0.30 },
-    { v:'maintain', l:'عايز أفضل زي ما أنا', protein:0.30, carbs:0.40, fat:0.30 },
-    { v:'bulk',     l:'عايز أزود عضل',  protein:0.30, carbs:0.45, fat:0.25 },
+    // نفس تقسيمة صفحة التغذية بالظبط عشان الحاسبتين يطلعوا نفس الرقم
+    { v:'cut',      l:'عايز أنزل وزن', protein:0.40, carbs:0.35, fat:0.25 },
+    { v:'maintain', l:'عايز أفضل زي ما أنا', protein:0.30, carbs:0.45, fat:0.25 },
+    { v:'bulk',     l:'عايز أزود عضل',  protein:0.30, carbs:0.48, fat:0.22 },
   ];
 
   const calculate = () => {

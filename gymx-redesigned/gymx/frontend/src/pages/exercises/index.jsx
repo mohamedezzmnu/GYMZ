@@ -11,6 +11,7 @@ import Head from 'next/head';
 import { useAuth } from '../../context/AuthContext';
 import { EXERCISES } from '../../data/exercises';
 import { normalizeArabic } from '../../utils/arabic';
+import { EXERCISE_MUSCLES, MUSCLE_INFO } from '../../data/exerciseMuscles';
 
 const MUSCLE_GROUPS = ['Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Legs', 'Glutes', 'Abs', 'Calves', 'Forearms'];
 const EQUIPMENT_TYPES = ['Barbell', 'Dumbbells', 'Cable Machine', 'Bodyweight', 'Machine'];
@@ -23,7 +24,7 @@ const DIFF_META = {
 
 const MUSCLE_AR = {
   Chest: 'الصدر', Back: 'الظهر', Shoulders: 'الأكتاف', Biceps: 'البايسبس',
-  Triceps: 'التراسبس', Legs: 'الأرجل', Glutes: 'المؤخرة', Abs: 'البطن',
+  Triceps: 'الترايسبس', Legs: 'الأرجل', Glutes: 'المؤخرة', Abs: 'البطن',
   Calves: 'السمانة', Forearms: 'السواعد',
 };
 
@@ -143,8 +144,65 @@ function EquipIcon({ equipment, size = 12 }) {
 }
 
 // ── Modal ─────────────────────────────────────────────────
+function MuscleCard({ file }) {
+  const src = '/muscles/' + file;
+  const common = { width: '100%', display: 'block', borderRadius: 10, border: '1px solid var(--glass-border)', marginTop: 10 };
+  if (file.endsWith('.mp4')) {
+    return <video src={src} autoPlay loop muted playsInline preload="none" style={common} />;
+  }
+  return <img src={src} alt="" loading="lazy" style={common} />;
+}
+
+function MuscleRow({ name, primary }) {
+  const [open, setOpen] = useState(false);
+  const info = MUSCLE_INFO[name] || { ar: name, cards: [] };
+  const hasCard = info.cards.length > 0;
+  return (
+    <div style={{ marginBottom: 8 }}>
+      <button
+        type="button"
+        onClick={() => hasCard && setOpen((o) => !o)}
+        style={{
+          width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          direction: 'rtl', padding: '12px 14px', borderRadius: 10, fontFamily: 'var(--font-body)',
+          fontSize: '0.92rem', color: 'var(--chalk)', cursor: hasCard ? 'pointer' : 'default',
+          background: primary ? 'var(--volt-dim)' : 'rgba(255, 255, 255, 0.03)',
+          border: primary ? '1px solid rgba(255, 90, 31, 0.35)' : '1px solid var(--glass-border)',
+        }}
+      >
+        <span>{info.ar}</span>
+        {hasCard && (open ? <ChevronUp size={16} color="var(--volt)" /> : <ChevronDown size={16} color="var(--ash-light)" />)}
+      </button>
+      {open && info.cards.map((f) => <MuscleCard key={f} file={f} />)}
+    </div>
+  );
+}
+
+function MusclesPanel({ exercise }) {
+  const data = EXERCISE_MUSCLES[exercise.id];
+  if (!data) return null;
+  const label = { fontSize: '0.65rem', fontFamily: 'var(--font-mono)', color: 'var(--volt-bright)', letterSpacing: '0.02em', margin: '0 0 10px', direction: 'rtl' };
+  return (
+    <div>
+      {data.primary.length > 0 && (
+        <>
+          <div style={label}>العضلات الأساسية</div>
+          {data.primary.map((m) => <MuscleRow key={m} name={m} primary />)}
+        </>
+      )}
+      {data.secondary.length > 0 && (
+        <>
+          <div style={{ ...label, marginTop: 18 }}>العضلات المساعدة</div>
+          {data.secondary.map((m) => <MuscleRow key={m} name={m} />)}
+        </>
+      )}
+    </div>
+  );
+}
+
 function ExerciseModal({ exercise, onClose }) {
   const diff = DIFF_META[exercise.difficulty] || DIFF_META.beginner;
+  const [tab, setTab] = useState('instructions');
 
   useEffect(() => {
     const handleKey = (e) => {
@@ -256,6 +314,35 @@ function ExerciseModal({ exercise, onClose }) {
 
             <div style={{ height: 1, background: 'var(--glass-border)', marginBottom: 24 }} />
 
+            <div style={{ display: 'flex', direction: 'rtl', gap: 8, marginBottom: 20 }}>
+              {[['instructions', 'التعليمات'], ['muscles', 'العضلات']].map(([k, l]) => (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => setTab(k)}
+                  style={{
+                    flex: 1, padding: '10px 0', borderRadius: 10, cursor: 'pointer', fontFamily: 'var(--font-body)', fontSize: '0.9rem',
+                    color: tab === k ? 'var(--volt)' : 'var(--ash-light)',
+                    background: tab === k ? 'var(--volt-dim)' : 'transparent',
+                    border: tab === k ? '1px solid rgba(255, 90, 31, 0.55)' : '1px solid var(--glass-border)',
+                  }}
+                >
+                  {l}
+                </button>
+              ))}
+            </div>
+
+            {tab === 'muscles' ? <MusclesPanel exercise={exercise} /> : (
+              <>
+              {exercise.why && (
+                <div style={{ marginBottom: 20, direction: 'rtl', fontFamily: 'var(--font-body)' }}>
+                  <div style={{ fontSize: '0.65rem', fontFamily: 'var(--font-mono)', color: 'var(--volt-bright)', letterSpacing: '0.02em', marginBottom: 10 }}>ليه بينفع</div>
+                  <div style={{ fontSize: '0.92rem', color: 'var(--ash-light)', lineHeight: 1.85 }}>{exercise.why}</div>
+                  <ol style={{ margin: '16px 0 0', padding: '0 20px 0 0', fontSize: '0.92rem', color: 'var(--chalk)', lineHeight: 1.9 }}>
+                    {exercise.cues.map((c, i) => <li key={i} style={{ marginBottom: 6 }}>{c}</li>)}
+                  </ol>
+                </div>
+              )}
             <div>
               <div style={{ fontSize: '0.65rem', fontFamily: 'var(--font-mono)', color: 'var(--volt-bright)', letterSpacing: '0.02em', marginBottom: 12 }}>
                 نصيحة الأداء
@@ -276,6 +363,8 @@ function ExerciseModal({ exercise, onClose }) {
                 {exercise.tips}
               </div>
             </div>
+              </>
+            )}
           </div>
         </motion.div>
       </motion.div>

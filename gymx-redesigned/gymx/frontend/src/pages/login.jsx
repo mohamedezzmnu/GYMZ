@@ -87,7 +87,7 @@ export default function LoginPage() {
             type="email"
             autoComplete="email"
             inputMode="email"
-            placeholder="your@email.com"
+            placeholder={ar ? 'اكتب إيميلك' : 'your@email.com'}
             {...field('email')}
           />
         </div>
@@ -120,6 +120,12 @@ export default function LoginPage() {
           </p>
         )}
 
+        <div style={{ marginTop: -8, textAlign: ar ? 'right' : 'left' }}>
+          <Link href="/reset-password" style={{ color: 'var(--volt)', textDecoration: 'none', fontSize: '0.82rem' }}>
+            {ar ? 'نسيت الباسورد؟' : 'Forgot password?'}
+          </Link>
+        </div>
+
         <motion.button
           type="submit"
           className="btn btn-primary"
@@ -133,7 +139,7 @@ export default function LoginPage() {
         </motion.button>
 
         <p style={{ textAlign: 'center', color: 'var(--ash)', fontSize: '0.875rem' }}>
-          {ar ? 'معاك حساب لسه؟' : "Don't have an account?"}{' '}
+          {ar ? 'لسه معندكش حساب؟' : "Don't have an account?"}{' '}
           <Link href="/register" style={{ color: 'var(--volt)', textDecoration: 'none', fontWeight: 600 }}>
             {ar ? 'انضم لـ GYMZ' : 'Join GYMZ'}
           </Link>

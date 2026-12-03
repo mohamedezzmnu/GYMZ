@@ -10,7 +10,7 @@ import { useAuth } from '../context/AuthContext';
 
 const CASH_NUMBER = '01097931713';
 const WHATSAPP_NUMBER = '201097931713';
-const PRICE = 99;
+const PRICE = 250;
 
 export default function PremiumGate({
   user,
@@ -115,7 +115,7 @@ export default function PremiumGate({
             </div>
             <div style={{ textAlign: 'center' }}>
               <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.8rem', color: accent, lineHeight: 1 }}>{PRICE}</div>
-              <div style={{ fontSize: '0.6rem', fontFamily: 'var(--font-mono)', color: 'var(--ash-light)' }}>جنيه</div>
+              <div style={{ fontSize: '0.6rem', fontFamily: 'var(--font-mono)', color: 'var(--ash-light)' }}>جنيه / سنة</div>
             </div>
           </div>
         </div>

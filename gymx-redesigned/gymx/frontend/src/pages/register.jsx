@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Link from 'next/link';
+import { TRIAL_LIVE } from '../data/trial';
 import { useRouter } from 'next/router';
 import { motion } from 'motion/react';
 import toast from 'react-hot-toast';
@@ -92,6 +93,10 @@ export default function RegisterPage() {
       title={ar ? 'انضم لـ GYMZ' : 'JOIN GYMZ'}
       subtitle={ar ? 'اعمل حسابك وابدأ رحلتك التدريبية النهارده.' : 'Create your account and start training today.'}
     >
+      <p style={{ color: 'var(--ash)', fontSize: '0.82rem', lineHeight: 1.7, margin: '0 0 16px' }}>
+        {ar ? 'التسجيل ببلاش. التغذية ومكتبة التمارين باشتراك سنوي 250 جنيه.' + (TRIAL_LIVE ? ' وبعد التسجيل تقدر تبدأ تجربة مجانية 30 يوم بنفسك من صفحة الأسعار. ' : ' ') : 'Sign-up is free. Nutrition and the exercise library are a yearly subscription: 250 EGP per year.' + (TRIAL_LIVE ? ' After signing up, you can start a free 30-day trial yourself from the pricing page. ' : ' ')}
+        <Link href="/pricing" style={{ color: 'var(--volt)', textDecoration: 'none' }}>{ar ? 'التفاصيل' : 'Details'}</Link>
+      </p>
       <form onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
 
         {/* Name */}
@@ -118,7 +123,7 @@ export default function RegisterPage() {
             type="email"
             autoComplete="email"
             inputMode="email"
-            placeholder="your@email.com"
+            placeholder={ar ? 'اكتب إيميلك' : 'your@email.com'}
             {...field('email')}
           />
         </div>
