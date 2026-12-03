@@ -405,8 +405,15 @@ function ExerciseCard({ exercise, index, onOpen }) {
           flexDirection: 'column',
         }}
       >
-        {/* صورة */}
-        <div style={{ position: 'relative', height: 180, overflow: 'hidden', flexShrink: 0, background: 'rgba(255, 255, 255, 0.03)' }}>
+        {/* صورة - الضغط عليها يفتح التفاصيل زي الزرار */}
+        <div
+          onClick={() => onOpen(exercise)}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(exercise); } }}
+          aria-label={`عرض تفاصيل ${exercise.name_ar || exercise.name}`}
+          style={{ position: 'relative', height: 180, overflow: 'hidden', flexShrink: 0, background: 'rgba(255, 255, 255, 0.03)', cursor: 'pointer' }}
+        >
           {/* بلوك shimmer لحد ما صورة التمرين تحمّل */}
           <div className="sk" style={{ position: 'absolute', inset: 0, borderRadius: 0 }} />
           <img
@@ -459,11 +466,20 @@ function ExerciseCard({ exercise, index, onOpen }) {
             </span>
           </div>
 
-          <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '1.08rem', letterSpacing: '0.02em', color: 'var(--chalk)', lineHeight: 1.25, marginBottom: 4 }}>
-            {exercise.name}
-          </div>
-          <div style={{ fontSize: '0.84rem', color: 'var(--ash-light)', marginBottom: 12, direction: 'rtl', fontFamily: 'var(--font-body)' }}>
-            {exercise.name_ar}
+          <div
+            onClick={() => onOpen(exercise)}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(exercise); } }}
+            aria-label={`عرض تفاصيل ${exercise.name_ar || exercise.name}`}
+            style={{ cursor: 'pointer' }}
+          >
+            <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '1.08rem', letterSpacing: '0.02em', color: 'var(--chalk)', lineHeight: 1.25, marginBottom: 4 }}>
+              {exercise.name}
+            </div>
+            <div style={{ fontSize: '0.84rem', color: 'var(--ash-light)', marginBottom: 12, direction: 'rtl', fontFamily: 'var(--font-body)' }}>
+              {exercise.name_ar}
+            </div>
           </div>
 
           <div
