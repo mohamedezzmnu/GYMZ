@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Calculator, Zap, Target, Scale, Activity, Flame, Dumbbell } from 'lucide-react';
+import { Calculator, Zap, Target, Scale, Activity, Flame, Dumbbell, Lightbulb } from 'lucide-react';
 import Head from 'next/head';
 import { calculateCalorieEstimate, CALORIE_SCOPE, SCOPE_CONFIRMATION } from '../utils/calories';
 
@@ -227,7 +227,7 @@ function MacroCalc() {
               ))}
             </div>
             <div style={{ marginTop:12, padding:'10px 14px', background:'rgba(255,255,255,0.03)', border:'1px solid rgba(255,255,255,0.07)', borderRadius:'var(--radius-sm)', fontSize:'0.75rem', color:'var(--ash-light)', direction:'rtl', lineHeight:1.7 }}>
-              💡 <strong style={{ color:'var(--chalk)' }}>نصيحة:</strong> اتأكد إن بروتينك على الأقل {Math.round((+calories * 0.25) / 4)}g يومياً للحفاظ على العضل.
+              <Lightbulb size={13} style={{ verticalAlign:'-2px', marginInlineEnd:5, color:'var(--volt)' }} /><strong style={{ color:'var(--chalk)' }}>نصيحة:</strong> اتأكد إن بروتينك على الأقل {Math.round((+calories * 0.25) / 4)}g يومياً للحفاظ على العضل.
             </div>
           </motion.div>
         )}
@@ -299,7 +299,7 @@ function BMICalc() {
               </div>
             </div>
             <div style={{ padding:'10px 14px', background:'rgba(255,255,255,0.03)', border:'1px solid rgba(255,255,255,0.07)', borderRadius:'var(--radius-sm)', fontSize:'0.78rem', color:'var(--ash-light)', direction:'rtl', lineHeight:1.7 }}>
-              💡 {result.tip}
+              <Lightbulb size={13} style={{ verticalAlign:'-2px', marginInlineEnd:5, color:'var(--volt)' }} />{result.tip}
             </div>
           </motion.div>
         )}

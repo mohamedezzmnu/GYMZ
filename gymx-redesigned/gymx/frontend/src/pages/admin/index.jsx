@@ -276,7 +276,7 @@ export default function AdminPage() {
       if (error.code === '23505') toast.error('الإيميل ده مضاف قبل كده');
       else toast.error('فشلت الإضافة');
     } else {
-      toast.success('تم تفعيل الاشتراك ✅');
+      toast.success('تم تفعيل الاشتراك');
       setNewEmail('');
       fetchPremiumEmails();
     }
@@ -307,7 +307,7 @@ export default function AdminPage() {
       if (error.code === '23505') toast.error('الإيميل ده مضاف قبل كده');
       else toast.error('فشلت الإضافة');
     } else {
-      toast.success('تم تفعيل الاشتراك ✅');
+      toast.success('تم تفعيل الاشتراك');
       setNewExerciseEmail('');
       fetchExercisePremiumEmails();
     }
@@ -372,7 +372,7 @@ export default function AdminPage() {
     });
     if (error) toast.error('فشل الحفظ');
     else {
-      toast.success(editingBarcode ? 'تم التعديل ✅' : 'تم إضافة المنتج ✅');
+      toast.success(editingBarcode ? 'تم التعديل' : 'تم إضافة المنتج');
       resetFoodForm();
       setShowFoodForm(false);
       fetchCommunityFoods();
@@ -466,7 +466,7 @@ export default function AdminPage() {
 
             <input
               type="text"
-              placeholder="عنوان الإشعار (مثال: عرض جديد 🔥)"
+              placeholder="عنوان الإشعار (مثال: عرض جديد)"
               value={broadcastTitle}
               onChange={e => setBroadcastTitle(e.target.value)}
               style={{ ...foodInputStyle, width: '100%', marginBottom: 10, direction: 'rtl' }}
@@ -494,7 +494,7 @@ export default function AdminPage() {
                 if (error) {
                   toast.error('فشل الإرسال — تأكد إن policy الأدمن مضافة في Supabase');
                 } else {
-                  toast.success(`اتبعت لـ ${rows.length} مستخدم ✅`);
+                  toast.success(`اتبعت لـ ${rows.length} مستخدم`);
                   setBroadcastTitle('');
                   setBroadcastBody('');
                 }
@@ -1076,7 +1076,7 @@ export default function AdminPage() {
         {/* ── Footer note ── */}
         <Reveal delay={0.3}>
           <p style={{ textAlign: 'center', fontFamily: 'var(--font-mono)', fontSize: '0.6rem', color: 'var(--ash)', marginTop: 28, letterSpacing: '0.07em' }}>
-            ⚠️ صفحة Admin — الوصول محدود على المستخدمين اللي عندهم role = admin في Supabase
+            صفحة Admin — الوصول محدود على المستخدمين اللي عندهم role = admin في Supabase
           </p>
         </Reveal>
 

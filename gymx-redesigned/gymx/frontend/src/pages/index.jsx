@@ -4,7 +4,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import {
   Dumbbell, Apple, Activity, Calculator, ShieldCheck,
-  ArrowRight, Zap, BarChart3, Trophy, ChevronRight, Pause, Play,
+  ArrowRight, Zap, BarChart3, Trophy, ChevronRight, Pause, Play, Check,
 } from 'lucide-react';
 import { useLang } from '../context/LangContext';
 import { useAuth } from '../context/AuthContext';
@@ -987,7 +987,8 @@ export default function HomePage() {
                     textTransform: ar ? 'none' : 'uppercase',
                   }}
                 >
-                  {ar ? '✓ التسجيل ببلاش  ✓ بياخد دقيقة' : '✓ FREE SIGN-UP  ✓ ONE MINUTE'}
+                  <Check size={12} strokeWidth={3} style={{ display: 'inline', verticalAlign: '-1px', marginInlineEnd: 4 }} />{ar ? 'التسجيل ببلاش' : 'FREE SIGN-UP'}
+                  <Check size={12} strokeWidth={3} style={{ display: 'inline', verticalAlign: '-1px', marginInline: '10px 4px' }} />{ar ? 'بياخد دقيقة' : 'ONE MINUTE'}
                 </div>
               </div>
             </div>

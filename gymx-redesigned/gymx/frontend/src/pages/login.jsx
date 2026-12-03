@@ -39,7 +39,7 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const user = await login(form.email, form.password);
-      toast.success(ar ? `أهلاً بيك تاني، ${user.name}! 💪` : `Welcome back, ${user.name}! 💪`);
+      toast.success(ar ? `أهلاً بيك تاني، ${user.name}!` : `Welcome back, ${user.name}!`);
       const dest = typeof router.query.from === 'string' && router.query.from.startsWith('/') && !router.query.from.startsWith('//') ? router.query.from : '/';
       router.push(dest);
     } catch (err) {

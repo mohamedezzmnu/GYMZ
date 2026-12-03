@@ -12,7 +12,6 @@ export const PROGRAMS = [
     level: 'مبتدئ',
     levelColor: { bg: 'rgba(74,222,128,0.12)', border: 'rgba(74,222,128,0.3)', text: '#4ade80' },
     accentColor: '#4ade80',
-    icon: '💪',
     suitable: 'للمبتدئين أو اللي عندهم وقت محدود',
     schedule: 'السبت، الإثنين، الأربعاء',
     description: 'في الـ Full Body بتشتغل على كل عضلات جسمك في نفس الجلسة. مش محتاج تيجي كتير — 3 أيام في الأسبوع بس وهتحس بالفرق.',
@@ -65,13 +64,12 @@ export const PROGRAMS = [
     level: 'متوسط — متقدم',
     levelColor: { bg: 'rgba(250,204,21,0.12)', border: 'rgba(250,204,21,0.3)', text: '#facc15' },
     accentColor: '#facc15',
-    icon: '🔥',
     suitable: 'للمستويات المتوسطة والمتقدمة',
     schedule: 'الإثنين، الأربعاء، الجمعة (أو 6 أيام)',
     description: 'التقسيم الأشهر في الجيم. بتقسم جسمك على 3 أيام حسب حركة العضلة — دفع أو سحب أو أرجل. لو عندك وقت أكتر تقدر تعمله 6 أيام.',
     days_detail: [
       {
-        day: 'يوم الدفع — Push 💥',
+        day: 'يوم الدفع — Push',
         exercises: [
           { name: 'إحماء', detail: '10 دقايق كارديو + إطالة للكتف والصدر' },
           { name: 'بنش برس بار', detail: '4 سيتات × 6-8 تكرارات — الصدر الأساسي' },
@@ -84,7 +82,7 @@ export const PROGRAMS = [
         ],
       },
       {
-        day: 'يوم السحب — Pull 🦾',
+        day: 'يوم السحب — Pull',
         exercises: [
           { name: 'إحماء', detail: '10 دقايق كارديو + إطالة للظهر والكتف' },
           { name: 'ديد ليفت', detail: '4 سيتات × 5 تكرارات — الظهر الكامل' },
@@ -98,7 +96,7 @@ export const PROGRAMS = [
         ],
       },
       {
-        day: 'يوم الأرجل — Legs 🦵',
+        day: 'يوم الأرجل — Legs',
         exercises: [
           { name: 'إحماء', detail: '10 دقايق كارديو + فرد الركبة والورك' },
           { name: 'سكوات بار', detail: '4 سيتات × 6-8 تكرارات — الكواد الأساسي' },
@@ -122,13 +120,12 @@ export const PROGRAMS = [
     level: 'جميع المستويات',
     levelColor: { bg: 'rgba(255,255,255,0.12)', border: 'rgba(255,255,255,0.3)', text: '#FFFFFF' },
     accentColor: '#FFFFFF',
-    icon: '⚖️',
     suitable: 'ممتاز لكل المستويات وللموازنة بين البناء والراحة',
     schedule: 'الإثنين، الثلاثاء، الخميس، الجمعة',
     description: 'تقسيم ذكي بيخليك تشتغل على الجزء العلوي يومين والسفلي يومين، مع راحة كافية لكل عضلة. مناسب لأي مستوى.',
     days_detail: [
       {
-        day: 'علوي أ — Upper A 🏋️',
+        day: 'علوي أ — Upper A',
         exercises: [
           { name: 'إحماء', detail: '10 دقايق + تمدد للكتف والصدر' },
           { name: 'بنش برس', detail: '4 سيتات × 6-8 تكرارات' },
@@ -141,7 +138,7 @@ export const PROGRAMS = [
         ],
       },
       {
-        day: 'سفلي أ — Lower A 🦵',
+        day: 'سفلي أ — Lower A',
         exercises: [
           { name: 'إحماء', detail: '10 دقايق + تمدد الأرجل' },
           { name: 'سكوات بار', detail: '4 سيتات × 6-8 تكرارات' },
@@ -154,7 +151,7 @@ export const PROGRAMS = [
         ],
       },
       {
-        day: 'علوي ب — Upper B 💪',
+        day: 'علوي ب — Upper B',
         exercises: [
           { name: 'إحماء', detail: '10 دقايق + تمدد للكتف والظهر' },
           { name: 'ضغط مائل دمبل', detail: '4 سيتات × 10 تكرارات' },
@@ -167,7 +164,7 @@ export const PROGRAMS = [
         ],
       },
       {
-        day: 'سفلي ب — Lower B 🔥',
+        day: 'سفلي ب — Lower B',
         exercises: [
           { name: 'إحماء', detail: '10 دقايق + تمدد الأرجل' },
           { name: 'ديد ليفت', detail: '4 سيتات × 5 تكرارات' },
@@ -190,13 +187,12 @@ export const PROGRAMS = [
     level: 'متقدم',
     levelColor: { bg: 'rgba(248,113,113,0.12)', border: 'rgba(248,113,113,0.3)', text: '#f87171' },
     accentColor: '#f87171',
-    icon: '🏆',
     suitable: 'للمحترفين ولاعبي كمال الأجسام',
     schedule: 'الإثنين للجمعة — يوم كامل لكل عضلة',
     description: 'الأسلوب الكلاسيكي اللي بيعمله المحترفين. يوم كامل لكل عضلة بس عشان تقدر تعمل أعلى حجم تدريب ممكن.',
     days_detail: [
       {
-        day: 'يوم الصدر — Chest 💪',
+        day: 'يوم الصدر — Chest',
         exercises: [
           { name: 'إحماء', detail: '10 دقايق + تمدد الصدر والكتف' },
           { name: 'بنش برس بار', detail: '5 سيتات × 5 تكرارات — القوة الأساسية' },
@@ -208,7 +204,7 @@ export const PROGRAMS = [
         ],
       },
       {
-        day: 'يوم الظهر — Back 🦾',
+        day: 'يوم الظهر — Back',
         exercises: [
           { name: 'إحماء', detail: '10 دقايق + تمدد الظهر والكتف' },
           { name: 'ديد ليفت', detail: '5 سيتات × 5 تكرارات — الظهر الكامل' },
@@ -220,7 +216,7 @@ export const PROGRAMS = [
         ],
       },
       {
-        day: 'يوم الأرجل — Legs 🦵',
+        day: 'يوم الأرجل — Legs',
         exercises: [
           { name: 'إحماء', detail: '10 دقايق + تمدد الأرجل والورك' },
           { name: 'سكوات بار', detail: '5 سيتات × 5 تكرارات — الكواد الأساسي' },
@@ -233,7 +229,7 @@ export const PROGRAMS = [
         ],
       },
       {
-        day: 'يوم الأكتاف — Shoulders 💪',
+        day: 'يوم الأكتاف — Shoulders',
         exercises: [
           { name: 'إحماء', detail: '10 دقايق + تمدد الكتف والعنق' },
           { name: 'أوفر هيد برس بار', detail: '4 سيتات × 6-8 تكرارات — الكتف الأساسي' },
@@ -245,7 +241,7 @@ export const PROGRAMS = [
         ],
       },
       {
-        day: 'يوم الذراعين — Arms 💪',
+        day: 'يوم الذراعين — Arms',
         exercises: [
           { name: 'إحماء', detail: '10 دقايق + تمدد الكوع والمعصم' },
           { name: 'كيرل بار', detail: '4 سيتات × 10 تكرارات — بايسبس' },

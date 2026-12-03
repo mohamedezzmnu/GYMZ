@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { motion, useInView } from 'motion/react';
 import {
   Dumbbell, Flame, Target, ChevronRight, Plus, BarChart2,
-  Clock, CheckCircle, Zap, Scale, ClipboardList, Utensils, Calculator,
+  Clock, CheckCircle, Zap, Scale, ClipboardList, Utensils, Calculator, Check,
 } from 'lucide-react';
 import Head from 'next/head';
 import Link from 'next/link';
@@ -431,7 +431,7 @@ export default function DashboardPage() {
                         marginBottom: 5,
                       }}
                     >
-                      {d.done && !d.today && <span style={{ fontSize: '0.65rem', color: 'var(--volt-bright)' }}>✓</span>}
+                      {d.done && !d.today && <Check size={10} strokeWidth={3} style={{ color: 'var(--volt-bright)' }} />}
                       {d.today && <span style={{ fontSize: '0.65rem', color: 'var(--volt)' }}>●</span>}
                     </div>
                     <span

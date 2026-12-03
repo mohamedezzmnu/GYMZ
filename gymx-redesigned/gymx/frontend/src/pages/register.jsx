@@ -68,7 +68,7 @@ export default function RegisterPage() {
         router.push('/login');
         return;
       }
-      toast.success(ar ? `أهلاً بيك في GYMZ، ${user.name}! 💪` : `Welcome to GYMZ, ${user.name}! 💪`);
+      toast.success(ar ? `أهلاً بيك في GYMZ، ${user.name}!` : `Welcome to GYMZ, ${user.name}!`);
       router.push('/onboarding');
     } catch (err) {
       setError(err.message || (ar ? 'مشكلة في التسجيل — جرّب تاني' : 'Registration failed — please try again'));

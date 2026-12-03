@@ -6,6 +6,7 @@ import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { useLang } from '../context/LangContext';
 import { supabase } from '../lib/supabaseClient';
+import { Flame, Dumbbell, Zap, HeartPulse, Sprout, Rocket, CalendarDays, Target, CheckCircle2, Lightbulb, RotateCcw } from 'lucide-react';
 
 const STEPS = {
   ar: [
@@ -14,10 +15,10 @@ const STEPS = {
       question: 'إيه هدفك الأساسي؟',
       subtitle: 'اختار هدف واحد بس — هنبني عليه برنامجك.',
       options: [
-        { id: 'burn',    icon: '🔥', label: 'حرق دهون',   desc: 'عايز تخس وتوضح العضل' },
-        { id: 'muscle',  icon: '💪', label: 'بناء عضل',   desc: 'عايز تضخم وتكبر في الحجم' },
-        { id: 'fitness', icon: '⚡', label: 'لياقة عامة', desc: 'عايز تبقى أحسن وأكتر نشاط' },
-        { id: 'health',  icon: '❤️', label: 'صحة أفضل',  desc: 'عايز تحسّن لياقتك وصحتك العامة' },
+        { id: 'burn',    icon: Flame,      label: 'حرق دهون',   desc: 'عايز تخس وتوضح العضل' },
+        { id: 'muscle',  icon: Dumbbell,   label: 'بناء عضل',   desc: 'عايز تضخم وتكبر في الحجم' },
+        { id: 'fitness', icon: Zap,        label: 'لياقة عامة', desc: 'عايز تبقى أحسن وأكتر نشاط' },
+        { id: 'health',  icon: HeartPulse, label: 'صحة أفضل',  desc: 'عايز تحسّن لياقتك وصحتك العامة' },
       ],
     },
     {
@@ -25,9 +26,9 @@ const STEPS = {
       question: 'إيه مستواك دلوقتي؟',
       subtitle: 'مش مشكلة لو مبتدئ — كلنا بدأنا من الصفر.',
       options: [
-        { id: 'beginner',      icon: '🌱', label: 'مبتدئ',       desc: 'أقل من 6 شهور في الجيم' },
-        { id: 'intermediate',  icon: '🏋️', label: 'متوسط',       desc: 'من 6 شهور لسنتين' },
-        { id: 'advanced',      icon: '🚀', label: 'متقدم',        desc: 'أكتر من سنتين وعارف إيه بيعمله' },
+        { id: 'beginner',      icon: Sprout,   label: 'مبتدئ',       desc: 'أقل من 6 شهور في الجيم' },
+        { id: 'intermediate',  icon: Dumbbell, label: 'متوسط',       desc: 'من 6 شهور لسنتين' },
+        { id: 'advanced',      icon: Rocket,   label: 'متقدم',        desc: 'أكتر من سنتين وعارف إيه بيعمله' },
       ],
     },
     {
@@ -35,10 +36,10 @@ const STEPS = {
       question: 'قادر تيجي الجيم كام يوم في الأسبوع؟',
       subtitle: 'خليك واقعي، الاستمرار أهم من الشدة.',
       options: [
-        { id: '2', icon: '📅', label: '2 أيام',  desc: 'وقت محدود — هنستغله صح' },
-        { id: '3', icon: '📅', label: '3 أيام',  desc: 'الأمثل للأغلبية' },
-        { id: '4', icon: '📅', label: '4 أيام',  desc: 'جدي ومتحمس' },
-        { id: '5', icon: '📅', label: '5+ أيام', desc: 'مفيش وقت للراحة 😅' },
+        { id: '2', icon: CalendarDays, label: '2 أيام',  desc: 'وقت محدود — هنستغله صح' },
+        { id: '3', icon: CalendarDays, label: '3 أيام',  desc: 'الأمثل للأغلبية' },
+        { id: '4', icon: CalendarDays, label: '4 أيام',  desc: 'جدي ومتحمس' },
+        { id: '5', icon: CalendarDays, label: '5+ أيام', desc: 'مفيش وقت للراحة' },
       ],
     },
   ],
@@ -48,10 +49,10 @@ const STEPS = {
       question: 'What is your main goal?',
       subtitle: 'Pick one — we will build your program around it.',
       options: [
-        { id: 'burn',    icon: '🔥', label: 'Burn Fat',        desc: 'Lose weight and get lean' },
-        { id: 'muscle',  icon: '💪', label: 'Build Muscle',    desc: 'Get bigger and stronger' },
-        { id: 'fitness', icon: '⚡', label: 'General Fitness', desc: 'Feel better and more active' },
-        { id: 'health',  icon: '❤️', label: 'Better Health',   desc: 'Live healthier, avoid illness' },
+        { id: 'burn',    icon: Flame,      label: 'Burn Fat',        desc: 'Lose weight and get lean' },
+        { id: 'muscle',  icon: Dumbbell,   label: 'Build Muscle',    desc: 'Get bigger and stronger' },
+        { id: 'fitness', icon: Zap,        label: 'General Fitness', desc: 'Feel better and more active' },
+        { id: 'health',  icon: HeartPulse, label: 'Better Health',   desc: 'Live healthier, avoid illness' },
       ],
     },
     {
@@ -59,9 +60,9 @@ const STEPS = {
       question: 'What is your current level?',
       subtitle: 'No worries if you are a beginner — we all started from zero.',
       options: [
-        { id: 'beginner',     icon: '🌱', label: 'Beginner',     desc: 'Less than 6 months in the gym' },
-        { id: 'intermediate', icon: '🏋️', label: 'Intermediate', desc: '6 months to 2 years' },
-        { id: 'advanced',     icon: '🚀', label: 'Advanced',     desc: 'Over 2 years, knows what he is doing' },
+        { id: 'beginner',     icon: Sprout,   label: 'Beginner',     desc: 'Less than 6 months in the gym' },
+        { id: 'intermediate', icon: Dumbbell, label: 'Intermediate', desc: '6 months to 2 years' },
+        { id: 'advanced',     icon: Rocket,   label: 'Advanced',     desc: 'Over 2 years, knows what he is doing' },
       ],
     },
     {
@@ -69,10 +70,10 @@ const STEPS = {
       question: 'How many days per week can you train?',
       subtitle: 'Be realistic — consistency beats intensity.',
       options: [
-        { id: '2', icon: '📅', label: '2 Days',  desc: 'Limited time — we will make it work' },
-        { id: '3', icon: '📅', label: '3 Days',  desc: 'Ideal for most people' },
-        { id: '4', icon: '📅', label: '4 Days',  desc: 'Serious and motivated' },
-        { id: '5', icon: '📅', label: '5+ Days', desc: 'No rest days 😅' },
+        { id: '2', icon: CalendarDays, label: '2 Days',  desc: 'Limited time — we will make it work' },
+        { id: '3', icon: CalendarDays, label: '3 Days',  desc: 'Ideal for most people' },
+        { id: '4', icon: CalendarDays, label: '4 Days',  desc: 'Serious and motivated' },
+        { id: '5', icon: CalendarDays, label: '5+ Days', desc: 'No rest days' },
       ],
     },
   ],
@@ -287,7 +288,7 @@ export default function OnboardingPage() {
                         transition: 'all 200ms',
                       }}
                     >
-                      <span style={{ fontSize: '1.6rem', flexShrink: 0 }}>{opt.icon}</span>
+                      <span style={{ flexShrink: 0, color: 'var(--volt)', display: 'inline-flex' }}><opt.icon size={24} strokeWidth={2} /></span>
                       <div style={{ flex: 1, textAlign: lang === 'ar' ? 'right' : 'left' }}>
                         <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.1rem', color: 'var(--chalk)', letterSpacing: '0.03em' }}>{opt.label}</div>
                         <div style={{ fontFamily: 'var(--font-body)', fontSize: '0.8rem', color: 'var(--ash-light)', marginTop: 2 }}>{opt.desc}</div>
@@ -322,7 +323,7 @@ export default function OnboardingPage() {
             >
               <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 2, background: 'var(--accent)' }} />
 
-              <div style={{ fontSize: '3rem', marginBottom: 16 }}>🎯</div>
+              <div style={{ marginBottom: 16, color: 'var(--volt)', display: 'flex', justifyContent: 'center' }}><Target size={44} strokeWidth={1.75} /></div>
               <p style={{ fontFamily: 'var(--font-mono)', fontSize: '0.65rem', color: 'var(--ash-light)', letterSpacing: '0.02em', marginBottom: 8 }}>{txt.result}</p>
               <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '2.5rem', color: 'var(--accent)', letterSpacing: '0.05em', marginBottom: 20 }}>
                 {getProgram().name}
@@ -332,14 +333,14 @@ export default function OnboardingPage() {
               <div style={{ padding: '16px 20px', borderRadius: 12, background: 'rgba(255,77,46,0.06)', border: '1px solid rgba(255,77,46,0.15)', marginBottom: 16, direction: lang === 'ar' ? 'rtl' : 'ltr' }}>
                 <p style={{ fontFamily: 'var(--font-mono)', fontSize: '0.65rem', color: 'var(--ash)', letterSpacing: '0.02em', marginBottom: 6 }}>{txt.reason}</p>
                 <p style={{ fontFamily: 'var(--font-body)', fontSize: '0.9rem', color: 'var(--ash-light)', lineHeight: 1.7, margin: 0 }}>
-                  💡 {getProgram().reason}
+                  <Lightbulb size={14} style={{ verticalAlign: '-2px', marginInlineEnd: 5, color: 'var(--volt)' }} />{getProgram().reason}
                 </p>
               </div>
 
               {/* تأكيد الانضمام التلقائي */}
               {user && (
                 <div style={{ padding: '10px 16px', borderRadius: 10, background: 'rgba(74,222,128,0.06)', border: '1px solid rgba(74,222,128,0.2)', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8, direction: lang === 'ar' ? 'rtl' : 'ltr' }}>
-                  <span style={{ color: '#4ade80', fontSize: '0.85rem' }}>✅</span>
+                  <CheckCircle2 size={15} style={{ color: '#4ade80', flexShrink: 0 }} />
                   <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.68rem', color: '#4ade80' }}>
                     {lang === 'ar' ? 'تم تسجيلك في البرنامج تلقائياً' : 'You have been enrolled automatically'}
                   </span>
@@ -360,7 +361,7 @@ export default function OnboardingPage() {
                   display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
                 }}
               >
-                {saving ? (lang === 'ar' ? 'جاري الحفظ...' : 'Saving...') : (lang === 'ar' ? '🏋️ شوف البرنامج' : '🏋️ View Program')}
+                {saving ? (lang === 'ar' ? 'جاري الحفظ...' : 'Saving...') : (<><Dumbbell size={19} />{lang === 'ar' ? 'شوف البرنامج' : 'View Program'}</>)} 
               </motion.button>
 
               {/* زرار إعادة الاختيار */}
@@ -369,7 +370,7 @@ export default function OnboardingPage() {
                 onClick={() => { setDone(false); setStep(0); setAnswers({}); }}
                 style={{ marginTop: 14, background: 'none', border: 'none', color: 'var(--ash)', fontFamily: 'var(--font-body)', fontSize: '0.82rem', cursor: 'pointer', width: '100%', textAlign: 'center' }}
               >
-                {lang === 'ar' ? '↺ اختار برنامج تاني' : '↺ Choose a different program'}
+                <RotateCcw size={13} style={{ verticalAlign: '-2px', marginInlineEnd: 5 }} />{lang === 'ar' ? 'اختار برنامج تاني' : 'Choose a different program'}
               </motion.button>
             </motion.div>
           )}

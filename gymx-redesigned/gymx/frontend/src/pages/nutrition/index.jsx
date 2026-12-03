@@ -5,6 +5,8 @@ import {
   RefreshCw, ChevronDown, ChevronUp, Loader, Calculator, Droplets,
   Zap, Barcode, Search, Check, AlertTriangle, Camera, X,
   ScanLine, Trash2, Dumbbell, Lightbulb, CheckCircle2, Lock, MessageCircle,
+  Beef, Wheat, Nut, Egg, UtensilsCrossed, Sandwich, CakeSlice, CupSoda, Soup,
+  Flame, Scale, Trophy,
 } from 'lucide-react';
 import Head from 'next/head';
 import { useAuth } from '../../context/AuthContext';
@@ -19,15 +21,15 @@ import PremiumGate from '../../components/PremiumGate';
 
 // ── كل الأكلات مجمّعة (للبحث السريع) ──────────────────────
 const CATEGORY_META = {
-  'بروتين': { icon: '🥩', color: '#f87171' },
-  'كارب': { icon: '🍚', color: '#facc15' },
-  'دهون': { icon: '🥑', color: '#4ade80' },
-  'فطار': { icon: '🍳', color: '#fb923c' },
-  'أطباق رئيسية': { icon: '🍽️', color: '#f472b6' },
-  'شارع وسندوتشات': { icon: '🌯', color: '#fbbf24' },
-  'حلويات': { icon: '🍮', color: '#c084fc' },
-  'مشروبات': { icon: '🥤', color: '#38bdf8' },
-  'إضافات': { icon: '🥫', color: '#a3e635' },
+  'بروتين': { icon: Beef, color: '#f87171' },
+  'كارب': { icon: Wheat, color: '#facc15' },
+  'دهون': { icon: Nut, color: '#4ade80' },
+  'فطار': { icon: Egg, color: '#fb923c' },
+  'أطباق رئيسية': { icon: UtensilsCrossed, color: '#f472b6' },
+  'شارع وسندوتشات': { icon: Sandwich, color: '#fbbf24' },
+  'حلويات': { icon: CakeSlice, color: '#c084fc' },
+  'مشروبات': { icon: CupSoda, color: '#38bdf8' },
+  'إضافات': { icon: Soup, color: '#a3e635' },
 };
 
 // توحيد الاسم عشان نمسك نفس الأكلة بصيغتها في القايمتين (٢٠٠ جم / 200جم / قوسين / شرطة)
@@ -185,7 +187,7 @@ function generatePlans(estimate) {
       goal: 'نزول تقديري 20٪',
       goalType: 'cut',
       color: '#f87171',
-      icon: '🔥',
+      icon: Flame,
       deficit: goals.cut_strong.deficit,
       targetCal: goals.cut_strong.targetCal,
       available: goals.cut_strong.available,
@@ -202,7 +204,7 @@ function generatePlans(estimate) {
       goal: 'نزول تقديري 10٪',
       goalType: 'cut',
       color: '#fb923c',
-      icon: '⚡',
+      icon: Zap,
       deficit: goals.cut_light.deficit,
       targetCal: goals.cut_light.targetCal,
       available: goals.cut_light.available,
@@ -219,7 +221,7 @@ function generatePlans(estimate) {
       goal: 'ثبات على وزنك',
       goalType: 'maintain',
       color: '#facc15',
-      icon: '⚖️',
+      icon: Scale,
       deficit: goals.maintain.deficit,
       targetCal: goals.maintain.targetCal,
       available: goals.maintain.available,
@@ -236,7 +238,7 @@ function generatePlans(estimate) {
       goal: 'زيادة تقديرية 10٪',
       goalType: 'bulk',
       color: '#4ade80',
-      icon: '💪',
+      icon: Dumbbell,
       deficit: goals.bulk_lean.deficit,
       targetCal: goals.bulk_lean.targetCal,
       available: goals.bulk_lean.available,
@@ -253,7 +255,7 @@ function generatePlans(estimate) {
       goal: 'زيادة تقديرية 20٪',
       goalType: 'bulk',
       color: '#a78bfa',
-      icon: '🏆',
+      icon: Trophy,
       deficit: goals.bulk_strong.deficit,
       targetCal: goals.bulk_strong.targetCal,
       available: goals.bulk_strong.available,
@@ -884,7 +886,7 @@ function FoodSearch() {
                 cursor: 'pointer',
               }}
             >
-              {CATEGORY_META[c]?.icon} {c} ({n})
+              {CATEGORY_META[c]?.icon && (() => { const CatIcon = CATEGORY_META[c].icon; return <CatIcon size={13} style={{ verticalAlign: '-2px', marginInlineEnd: 4 }} />; })()}{c} ({n})
             </button>
           ))}
         </div>
@@ -995,7 +997,7 @@ function BarcodeScannerModal({ onDetected, onClose }) {
   const statusText = {
     starting: 'بنفتح الكاميرا...',
     scanning: 'وجّه الكاميرا على الباركود',
-    success: 'تمام! اتقرا الباركود ✅',
+    success: 'تمام! اتقرا الباركود',
     denied: 'محتاجين إذن الكاميرا عشان نقدر نمسح',
     notfound: 'مقدرناش نلاقي كاميرا على الجهاز ده',
     error: 'حصلت مشكلة في فتح الكاميرا',
