@@ -1,4 +1,5 @@
 import Head from 'next/head';
+import BackButton from '../components/layout/BackButton';
 
 // صفحة تعريفية بسيطة — نص مبدئي للمراجعة
 export default function AboutPage() {
@@ -6,6 +7,7 @@ export default function AboutPage() {
     <>
       <Head><title>عن جيمز | GYMZ</title></Head>
       <div dir="rtl" style={{ maxWidth: 720, margin: '0 auto', padding: '64px 24px', fontFamily: 'var(--font-body)' }}>
+        <BackButton />
         <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '2rem', color: 'var(--chalk)', marginBottom: 24 }}>
           عن <span style={{ color: 'var(--volt)' }}>جيمز</span>
         </h1>
