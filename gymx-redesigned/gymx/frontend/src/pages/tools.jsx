@@ -6,7 +6,8 @@ import { calculateCalorieEstimate, CALORIE_SCOPE, SCOPE_CONFIRMATION } from '../
 
 // ── TDEE Calculator ────────────────────────────────────────
 function TDEECalc() {
-  const [form, setForm] = useState({ age:'', weight:'', height:'', gender:'male', activity:'moderate' });
+  // قيم مبدئية حقيقية (نفس الـ placeholders) عشان أول ضغطة تحسب تشتغل على طول
+  const [form, setForm] = useState({ age:'25', weight:'80', height:'175', gender:'male', activity:'moderate' });
   const [result, setResult] = useState(null);
 
   const [error, setError] = useState('');
@@ -94,8 +95,8 @@ function TDEECalc() {
 
 // ── 1RM Calculator ─────────────────────────────────────────
 function OneRMCalc() {
-  const [weight, setWeight] = useState('');
-  const [reps, setReps] = useState('');
+  const [weight, setWeight] = useState('100');
+  const [reps, setReps] = useState('8');
   const [result, setResult] = useState(null);
 
   const calculate = () => {
@@ -162,7 +163,7 @@ function OneRMCalc() {
 
 // ── Macro Calculator ───────────────────────────────────────
 function MacroCalc() {
-  const [calories, setCalories] = useState('');
+  const [calories, setCalories] = useState('2500');
   const [goal, setGoal] = useState('maintain');
   const [result, setResult] = useState(null);
 
@@ -238,7 +239,7 @@ function MacroCalc() {
 
 // ── BMI Calculator ─────────────────────────────────────────
 function BMICalc() {
-  const [form, setForm] = useState({ weight: '', height: '' });
+  const [form, setForm] = useState({ weight: '80', height: '175' });
   const [result, setResult] = useState(null);
 
   const CATEGORIES = [
@@ -254,7 +255,8 @@ function BMICalc() {
     if (!w || !h || w <= 0 || h <= 0) return;
     const bmi = w / (h * h);
     const cat = CATEGORIES.find(c => bmi < c.max);
-    setResult({ bmi: bmi.toFixed(1), ...cat });
+    // الوزن المثالي بالكيلو = نطاق الـ BMI الطبيعي (18.5 - 24.9) × مربع الطول بالمتر
+    setResult({ bmi: bmi.toFixed(1), idealLow: Math.round(18.5 * h * h), idealHigh: Math.round(24.9 * h * h), ...cat });
   };
 
   return (
@@ -286,6 +288,9 @@ function BMICalc() {
               <div style={{ fontSize:'0.7rem', fontFamily:'var(--font-mono)', color:'var(--ash-light)', marginBottom:4 }}>نسبة وزنك لطولك</div>
               <div style={{ fontFamily:'var(--font-display)', fontSize:'3rem', color: result.color, lineHeight:1 }}>{result.bmi}</div>
               <div style={{ fontSize:'0.9rem', color: result.color, marginTop:6, fontWeight:600 }}>{result.label}</div>
+              <div style={{ fontSize:'0.8rem', color:'var(--chalk)', marginTop:10, direction:'rtl' }}>
+                وزنك المثالي لطولك: <strong style={{ color:'var(--volt-bright)' }}>{result.idealLow} - {result.idealHigh} كجم</strong>
+              </div>
             </div>
             {/* scale bar */}
             <div style={{ marginBottom:12 }}>
@@ -364,7 +369,7 @@ export default function ToolsPage() {
                 {(() => { const t = TABS.find(x => x.id === activeTab); const Icon = t.icon; return <Icon size={18} color="var(--accent)" />; })()}
                 <div>
                   <h2 style={{ fontFamily:'var(--font-display)', fontWeight: 600, fontSize:'1.2rem', letterSpacing:'-0.015em' }}>
-                    {TABS.find(t => t.id === activeTab)?.label} Calculator
+                    {TABS.find(t => t.id === activeTab)?.label}
                   </h2>
                   <p style={{ fontSize:'0.75rem', fontFamily:'var(--font-mono)', color:'var(--ash-light)', marginTop:1 }}>
                     {TABS.find(t => t.id === activeTab)?.desc}
