@@ -12,6 +12,7 @@ import { useRouter } from 'next/router';
 import toast from 'react-hot-toast';
 import { supabase } from '../lib/supabaseClient';
 import { downloadMyData, importMyDataFile } from '../lib/dataTransfer';
+import { generatePdfReport } from '../lib/pdfReport';
 import { useAuth } from '../context/AuthContext';
 
 // ── helper ──────────────────────────────────────────────────
@@ -715,6 +716,7 @@ function InlineDeleteAccountSection({ user, onDeleted }) {
   const [confirmText, setConfirmText] = useState('');
   const [deleting, setDeleting] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [pdfBusy, setPdfBusy] = useState(false);
 
   const handleExport = async () => {
     setExporting(true);
@@ -725,6 +727,19 @@ function InlineDeleteAccountSection({ user, onDeleted }) {
       toast.error('حصل خطأ أثناء تنزيل البيانات');
     } finally {
       setExporting(false);
+    }
+  };
+
+  const handlePdf = async () => {
+    setPdfBusy(true);
+    try {
+      await generatePdfReport(supabase, user);
+      toast.success('اتنزّل تقريرك');
+    } catch (err) {
+      console.error('pdf report failed:', err);
+      toast.error('حصل خطأ أثناء تجهيز التقرير');
+    } finally {
+      setPdfBusy(false);
     }
   };
 
@@ -770,19 +785,34 @@ function InlineDeleteAccountSection({ user, onDeleted }) {
             ملف فيه وزنك وقياساتك وجلساتك وبرامجك وهدفك
           </p>
         </div>
-        <button
-          type="button"
-          onClick={handleExport}
-          disabled={exporting}
-          className="btn btn-outline"
-          style={{
-            padding: '7px 12px',
-            fontSize: '0.7rem',
-            whiteSpace: 'nowrap',
-          }}
-        >
-          {exporting ? 'جاري التجهيز...' : 'نزّل بياناتي'}
-        </button>
+        <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
+          <button
+            type="button"
+            onClick={handleExport}
+            disabled={exporting}
+            className="btn btn-outline"
+            style={{
+              padding: '7px 12px',
+              fontSize: '0.7rem',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {exporting ? 'جاري التجهيز...' : 'نزّل بياناتي'}
+          </button>
+          <button
+            type="button"
+            onClick={handlePdf}
+            disabled={pdfBusy}
+            className="btn btn-outline"
+            style={{
+              padding: '7px 12px',
+              fontSize: '0.7rem',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {pdfBusy ? 'جاري التجهيز...' : 'تقرير PDF'}
+          </button>
+        </div>
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 12, paddingTop: 12, borderTop: '1px solid rgba(255, 90, 31, 0.15)' }}>
