@@ -163,7 +163,7 @@ const DAY_STRUCTURE = [
 // ══════════════════════════════════════════
 // Components
 // ══════════════════════════════════════════
-function ProgramCard({ program, index, highlighted = false, myProgramTitle = null, onChoose, onDelete, busy = false }) {
+function ProgramCard({ program, index, highlighted = false, myProgramTitle = null, onChoose, onDelete, busy = false, confirmingSwitch = false, confirmingDelete = false }) {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-40px' });
   const [open, setOpen] = useState(highlighted);
@@ -598,6 +598,10 @@ function ProgramCard({ program, index, highlighted = false, myProgramTitle = nul
                   </>
                 ) : joining ? (
                   'جاري التبديل...'
+                ) : confirmingSwitch ? (
+                  <>
+                    <AlertTriangle size={15} /> متأكد؟ دوس تاني للتأكيد
+                  </>
                 ) : (
                   <>
                     <Zap size={15} /> {myProgramTitle ? 'بدّل البرنامج' : 'ابدأ البرنامج'}
@@ -628,7 +632,7 @@ function ProgramCard({ program, index, highlighted = false, myProgramTitle = nul
                     cursor: busy ? 'default' : 'pointer',
                   }}
                 >
-                  <Trash2 size={14} /> امسح البرنامج
+                  <Trash2 size={14} /> {confirmingDelete ? 'متأكد؟ دوس تاني للمسح' : 'امسح البرنامج'}
                 </button>
               )}
 
@@ -851,6 +855,11 @@ export default function ProgramsPage() {
   // برنامج واحد بس في أي وقت — بنقرا الصف النشط
   const [myProgram, setMyProgram] = useState(null);
   const [programBusy, setProgramBusy] = useState(false);
+  // تأكيد بخطوتين جوه الصفحة بدل confirm() الأصلي، لأن متصفحات التطبيقات (تليجرام/واتساب)
+  // ممكن تمنع الـ popup فميحصلش أي حاجة لما اليوزر يدوس بدّل.
+  const [confirmSwitchId, setConfirmSwitchId] = useState(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const confirmTimers = useRef({});
 
   const loadMyProgram = useCallback(async () => {
     if (!user?.id) {
@@ -876,9 +885,13 @@ export default function ProgramsPage() {
   const chooseProgram = async (program) => {
     if (!user) return;
     const title = program.subtitle || program.title;
-    if (myProgram && myProgram.program_title !== title) {
-      if (!confirm(`هنسيب ${myProgram.program_title} ونشترك في ${program.title}. مسموح ببرنامج واحد بس في نفس الوقت. تمام؟`)) return;
+    if (myProgram && myProgram.program_title !== title && confirmSwitchId !== title) {
+      setConfirmSwitchId(title);
+      clearTimeout(confirmTimers.current.switch);
+      confirmTimers.current.switch = setTimeout(() => setConfirmSwitchId((c) => (c === title ? null : c)), 5000);
+      return;
     }
+    setConfirmSwitchId(null);
     setProgramBusy(true);
     try {
       // برنامج واحد بس: نشيل أي برنامج تاني قبل ما نضيف الجديد
@@ -922,7 +935,13 @@ export default function ProgramsPage() {
 
   const deleteProgram = async () => {
     if (!user || !myProgram) return;
-    if (!confirm(`هتمسح ${myProgram.program_title}. سجل تمارينك هيفضل زي ما هو. تمام؟`)) return;
+    if (!confirmDelete) {
+      setConfirmDelete(true);
+      clearTimeout(confirmTimers.current.delete);
+      confirmTimers.current.delete = setTimeout(() => setConfirmDelete(false), 5000);
+      return;
+    }
+    setConfirmDelete(false);
     setProgramBusy(true);
     try {
       await supabase.from('user_programs').delete().eq('id', myProgram.id).eq('user_id', user.id);
@@ -989,6 +1008,8 @@ export default function ProgramsPage() {
               onChoose={chooseProgram}
               onDelete={deleteProgram}
               busy={programBusy}
+              confirmingSwitch={confirmSwitchId === (p.subtitle || p.title)}
+              confirmingDelete={confirmDelete}
             />
           ))}
         </div>
