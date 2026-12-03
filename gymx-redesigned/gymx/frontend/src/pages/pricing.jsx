@@ -60,8 +60,8 @@ function TrialBlock({ ar }) {
     return (
       <div style={{ ...lineStyle, marginBottom: 14 }}>
         {ar
-          ? `سجّل حساب وابدأ تجربة مجانية ${TRIAL_DAYS} يوم بنفسك، مرة واحدة لكل حساب.`
-          : `Create an account and start a free ${TRIAL_DAYS}-day trial yourself, once per account.`}
+          ? `سجّل حساب وابدأ تجربة مجانية ${TRIAL_DAYS} يوم بنفسك، مرة واحدة لكل إيميل.`
+          : `Create an account and start a free ${TRIAL_DAYS}-day trial yourself, once per email.`}
       </div>
     );
   }
@@ -69,7 +69,7 @@ function TrialBlock({ ar }) {
   if (used) {
     return (
       <div style={{ ...lineStyle, marginBottom: 14 }}>
-        {ar ? 'استخدمت تجربتك المجانية قبل كده (مرة واحدة لكل حساب).' : 'You already used your free trial (once per account).'}
+        {ar ? 'التجربة المجانية اتستخدمت قبل كده على الإيميل ده (مرة واحدة لكل إيميل).' : 'The free trial was already used on this email (once per email).'}
       </div>
     );
   }

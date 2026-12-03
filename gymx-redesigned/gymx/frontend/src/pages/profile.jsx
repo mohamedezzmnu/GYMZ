@@ -821,7 +821,7 @@ function InlineDeleteAccountSection({ user, onDeleted }) {
             حذف الحساب نهائياً
           </p>
           <p style={{ fontFamily: 'var(--font-mono)', fontSize: '0.62rem', color: 'var(--ash-light)', marginTop: 2 }}>
-            سيتم مسح بياناتك وجلساتك ولا يمكن التراجع
+            سيتم مسح بياناتك وجلساتك ولا يمكن التراجع. بنحتفظ فقط بسجل إن إيميلك استخدم تجربته المجانية (بصمة للإيميل والتاريخ بس، من غير اسم أو أي بيانات تانية) عشان التجربة متتكررش على نفس الإيميل.
           </p>
         </div>
         <button

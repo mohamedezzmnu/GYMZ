@@ -10,8 +10,9 @@
 -- Shared community foods he contributed are KEPT (other users benefit from them),
 -- but created_by is cleared so nothing points at the deleted account.
 --
--- NOTE: deleting trial_claims means a re-registered account with the same email
--- starts fresh, including trial eligibility.
+-- NOTE: deleting trial_claims no longer resets trial eligibility — since
+-- trial-anti-reuse.sql, start_trial records a hash of the email in trial_used at
+-- claim time, and that minimal record survives account deletion by design.
 -- The deletion itself CANNOT be undone. delete-own-account-undo.sql only removes
 -- this function (so the button stops working again).
 
