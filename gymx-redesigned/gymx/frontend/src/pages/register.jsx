@@ -31,6 +31,7 @@ export default function RegisterPage() {
   const router = useRouter();
   const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '' });
   const [showPass, setShowPass] = useState(false);
+  const [agreed, setAgreed] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -58,6 +59,7 @@ export default function RegisterPage() {
     if (!form.email) { setError(ar ? 'اكتب الإيميل' : 'Enter your email'); return; }
     if (form.password.length < 8) { setError(ar ? 'الباسورد لازم 8 حروف على الأقل' : 'Password must be at least 8 characters'); return; }
     if (form.password !== form.confirm) { setError(ar ? 'الباسوردين مش متطابقين' : "Passwords don't match"); return; }
+    if (!agreed) { setError(ar ? 'لازم توافق على الشروط والأحكام الأول' : 'You need to agree to the terms first'); return; }
 
     setError('');
     setLoading(true);
@@ -202,6 +204,41 @@ export default function RegisterPage() {
             )}
           </div>
         </div>
+
+        {/* موافقة إجبارية على الشروط */}
+        <label
+          htmlFor="register-terms"
+          style={{
+            display: 'flex', alignItems: 'flex-start', gap: 10, cursor: 'pointer',
+            fontSize: '0.85rem', color: 'var(--ash-light)',
+            fontFamily: 'var(--font-body)', lineHeight: 1.7,
+          }}
+        >
+          <input
+            id="register-terms"
+            type="checkbox"
+            checked={agreed}
+            onChange={(e) => setAgreed(e.target.checked)}
+            style={{ marginTop: 3, width: 16, height: 16, accentColor: 'var(--volt)', cursor: 'pointer', flexShrink: 0 }}
+          />
+          <span>
+            {ar ? (
+              <>
+                أوافق على{' '}
+                <Link href="/terms" target="_blank" style={{ color: 'var(--volt)', textDecoration: 'none' }}>الشروط والأحكام</Link>
+                {' '}و{' '}
+                <Link href="/privacy" target="_blank" style={{ color: 'var(--volt)', textDecoration: 'none' }}>سياسة الخصوصية</Link>
+              </>
+            ) : (
+              <>
+                I agree to the{' '}
+                <Link href="/terms" target="_blank" style={{ color: 'var(--volt)', textDecoration: 'none' }}>Terms</Link>
+                {' '}and{' '}
+                <Link href="/privacy" target="_blank" style={{ color: 'var(--volt)', textDecoration: 'none' }}>Privacy Policy</Link>
+              </>
+            )}
+          </span>
+        </label>
 
         {error && (
           <p role="alert" style={{

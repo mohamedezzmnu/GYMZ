@@ -394,6 +394,9 @@ function ChangePasswordModal({ onClose }) {
 // ── مودال الإحصائيات التفصيلية ────────────────────────────────
 const WEEKDAY_AR = ['الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'];
 
+// مستويات البرامج بالعربي بدل ما تظهر إنجليزي في البروفايل
+const PROGRAM_LEVEL_AR = { beginner: 'مبتدئ', intermediate: 'متوسط', advanced: 'متقدم', active: 'نشط' };
+
 function daysAgo(n) {
   const d = new Date();
   d.setHours(0, 0, 0, 0);
@@ -1220,7 +1223,7 @@ export default function ProfilePage() {
                                   color: 'var(--volt-bright)',
                                 }}
                               >
-                                {prog.level || 'active'}
+                                {PROGRAM_LEVEL_AR[prog.level] || prog.level || 'نشط'}
                               </span>
                               <button
                                 type="button"

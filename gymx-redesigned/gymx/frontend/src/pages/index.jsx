@@ -383,7 +383,7 @@ export default function HomePage() {
                           style={{
                             fontFamily: 'var(--font-display)',
                             fontWeight: 800,
-                            fontSize: user ? 'clamp(2.6rem, 6vw, 4.6rem)' : 'clamp(3.2rem, 7vw, 5.6rem)',
+                            fontSize: user ? 'clamp(2.2rem, 5.5vw, 3.8rem)' : 'clamp(2.5rem, 6vw, 4.6rem)',
                             lineHeight: 1.08,
                             color: i === 2 ? 'transparent' : i === 1 ? 'var(--volt)' : 'var(--chalk)',
                             WebkitTextStroke: i === 2 ? '2px var(--volt)' : '0',
