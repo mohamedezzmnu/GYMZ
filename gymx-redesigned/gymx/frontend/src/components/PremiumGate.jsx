@@ -57,14 +57,22 @@ export default function PremiumGate({
     };
   }, [premium, refreshPremium]);
 
+  // موبايل مصري: 11 رقم بيبدأ بـ 010/011/012/015
+  const EG_MOBILE = /^01[0125][0-9]{8}$/;
+
   const submit = async () => {
     if (!user?.id || sending) return;
+    const clean = phone.replace(/[\s-]/g, '');
+    if (!EG_MOBILE.test(clean)) {
+      setError('اكتب رقم الموبايل اللي حوّلت منه الأول (11 رقم، يبدأ بـ 010 أو 011 أو 012 أو 015)');
+      return;
+    }
     setSending(true);
     setError('');
     const { error: err } = await supabase.from('payment_requests').insert({
       user_id: user.id,
       email: (user.email || '').toLowerCase(),
-      phone: phone.trim() || null,
+      phone: clean,
       plan: 'all',
       amount: PRICE,
     });
@@ -134,7 +142,7 @@ export default function PremiumGate({
             <input
               type="tel"
               inputMode="tel"
-              placeholder="رقم فودافون كاش اللي حوّلت منه (اختياري)"
+              placeholder="رقم فودافون كاش اللي حوّلت منه (مطلوب)"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               style={{
