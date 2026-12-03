@@ -11,6 +11,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import toast from 'react-hot-toast';
 import { supabase } from '../lib/supabaseClient';
+import { downloadMyData, importMyDataFile } from '../lib/dataTransfer';
 import { useAuth } from '../context/AuthContext';
 
 // ── helper ──────────────────────────────────────────────────
@@ -713,6 +714,19 @@ function InlineDeleteAccountSection({ user, onDeleted }) {
   const [open, setOpen] = useState(false);
   const [confirmText, setConfirmText] = useState('');
   const [deleting, setDeleting] = useState(false);
+  const [exporting, setExporting] = useState(false);
+
+  const handleExport = async () => {
+    setExporting(true);
+    try {
+      await downloadMyData(supabase, user);
+      toast.success('اتنزّل ملف بياناتك');
+    } catch (err) {
+      toast.error('حصل خطأ أثناء تنزيل البيانات');
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const handleDelete = async () => {
     if (confirmText.trim() !== 'DELETE') {
@@ -748,6 +762,30 @@ function InlineDeleteAccountSection({ user, onDeleted }) {
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+        <div>
+          <p style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '0.85rem', color: 'var(--cream)', margin: 0 }}>
+            نزّل نسخة من بياناتك الأول
+          </p>
+          <p style={{ fontFamily: 'var(--font-mono)', fontSize: '0.62rem', color: 'var(--ash-light)', marginTop: 2 }}>
+            ملف فيه وزنك وقياساتك وجلساتك وبرامجك وهدفك
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={handleExport}
+          disabled={exporting}
+          className="btn btn-outline"
+          style={{
+            padding: '7px 12px',
+            fontSize: '0.7rem',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {exporting ? 'جاري التجهيز...' : 'نزّل بياناتي'}
+        </button>
+      </div>
+
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 12, paddingTop: 12, borderTop: '1px solid rgba(255, 90, 31, 0.15)' }}>
         <div>
           <p style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '0.95rem', color: 'var(--volt-bright)', margin: 0 }}>
             حذف الحساب نهائياً
@@ -795,6 +833,114 @@ function InlineDeleteAccountSection({ user, onDeleted }) {
           >
             {deleting ? 'جاري الحذف...' : 'تأكيد الحذف النهائي'}
           </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── قسم استيراد البيانات من ملف نزّلته قبل كده ─────────────
+function ImportDataSection({ user }) {
+  const fileRef = useRef(null);
+  const [importing, setImporting] = useState(false);
+  const [summary, setSummary] = useState(null);
+
+  const TABLE_LABELS = {
+    weight_log: 'وزن',
+    measurements: 'قياس',
+    workout_sessions: 'جلسة',
+    user_programs: 'برنامج',
+    user_onboarding: 'إعدادات البداية',
+    user_achievements: 'إنجاز',
+    nutrition_user_data: 'بيانات التغذية',
+  };
+
+  const handleFile = async (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    setImporting(true);
+    setSummary(null);
+    try {
+      const res = await importMyDataFile(supabase, user, file);
+      setSummary(res);
+      const totalNew = Object.values(res.added).reduce((a, b) => a + b, 0);
+      const totalUpd = Object.values(res.updated).reduce((a, b) => a + b, 0);
+      if (totalNew === 0 && totalUpd === 0 && res.skipped > 0) {
+        toast.success('كل اللي في الملف موجود عندك بالفعل — مفيش تكرار');
+      } else {
+        toast.success('تم استيراد بياناتك');
+      }
+    } catch (err) {
+      toast.error(err.message || 'حصل خطأ أثناء الاستيراد');
+    } finally {
+      setImporting(false);
+    }
+  };
+
+  return (
+    <div
+      style={{
+        marginTop: 12,
+        padding: 14,
+        borderRadius: 10,
+        background: 'rgba(255, 255, 255, 0.02)',
+        border: '1px solid rgba(255, 255, 255, 0.08)',
+      }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+        <div>
+          <p style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '0.95rem', color: 'var(--cream)', margin: 0 }}>
+            استيراد بياناتي
+          </p>
+          <p style={{ fontFamily: 'var(--font-mono)', fontSize: '0.62rem', color: 'var(--ash-light)', marginTop: 2 }}>
+            عندك ملف بيانات من حساب قديم؟ ارفعه هنا وهيرجع كل حاجة
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => fileRef.current && fileRef.current.click()}
+          disabled={importing}
+          className="btn btn-outline"
+          style={{
+            padding: '7px 12px',
+            fontSize: '0.7rem',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {importing ? 'جاري الاستيراد...' : 'اختار الملف'}
+        </button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="application/json,.json"
+          onChange={handleFile}
+          style={{ display: 'none' }}
+        />
+      </div>
+
+      {summary && (
+        <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 4 }}>
+          {Object.entries(summary.added).map(([table, n]) => (
+            <p key={table} style={{ fontFamily: 'var(--font-mono)', fontSize: '0.66rem', color: 'var(--ash-light)', margin: 0 }}>
+              {TABLE_LABELS[table] || table}: {n} جديد
+            </p>
+          ))}
+          {Object.entries(summary.updated).map(([table, n]) => (
+            <p key={table} style={{ fontFamily: 'var(--font-mono)', fontSize: '0.66rem', color: 'var(--ash-light)', margin: 0 }}>
+              {TABLE_LABELS[table] || table}: {n} اتحدث
+            </p>
+          ))}
+          {summary.goalSet && (
+            <p style={{ fontFamily: 'var(--font-mono)', fontSize: '0.66rem', color: 'var(--ash-light)', margin: 0 }}>
+              الوزن المستهدف: اتحدث
+            </p>
+          )}
+          {summary.skipped > 0 && (
+            <p style={{ fontFamily: 'var(--font-mono)', fontSize: '0.66rem', color: 'var(--ash-light)', margin: 0 }}>
+              اتخطى {summary.skipped} (مكرر أو مش صالح)
+            </p>
+          )}
         </div>
       )}
     </div>
@@ -1444,6 +1590,7 @@ export default function ProfilePage() {
                   </div>
 
                   <InlineDeleteAccountSection user={user} onDeleted={handleLogout} />
+                  <ImportDataSection user={user} />
                 </GlassCard>
               </Reveal>
             </div>
