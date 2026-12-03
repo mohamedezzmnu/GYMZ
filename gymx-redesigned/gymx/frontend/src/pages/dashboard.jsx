@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { motion, useInView } from 'motion/react';
 import {
   Dumbbell, Flame, Target, ChevronRight, Plus, BarChart2,
-  Clock, CheckCircle, Zap, Scale, ClipboardList, Utensils, Calculator, Check,
+  Clock, CheckCircle, Zap, Scale, ClipboardList, Utensils, Calculator, Check, Ruler,
 } from 'lucide-react';
 import Head from 'next/head';
 import Link from 'next/link';
@@ -224,6 +224,10 @@ export default function DashboardPage() {
   const [weightLog, setWeightLog] = useState([]);
   const [newWeight, setNewWeight] = useState('');
   const [loadingWeight, setLoadingWeight] = useState(false);
+  const [measurements, setMeasurements] = useState([]);
+  const [measKind, setMeasKind] = useState('waist');
+  const [measValue, setMeasValue] = useState('');
+  const [savingMeas, setSavingMeas] = useState(false);
   const [weekDays, setWeekDays] = useState([]);
   const [streak, setStreak] = useState(0);
   const [goalWeight, setGoalWeight] = useState(null);
@@ -308,6 +312,17 @@ export default function DashboardPage() {
         if (active && data?.goal_weight) setGoalWeight(data.goal_weight);
       });
 
+    supabase
+      .from('measurements')
+      .select('*')
+      .eq('user_id', user.id)
+      .order('measured_at', { ascending: false })
+      .order('created_at', { ascending: false })
+      .limit(120)
+      .then(({ data }) => {
+        if (active && data) setMeasurements(data);
+      });
+
     return () => {
       active = false;
     };
@@ -332,6 +347,53 @@ export default function DashboardPage() {
     setGoalInput('');
     setEditingGoal(false);
     toast.success(ar ? 'تم حفظ هدفك' : 'Goal saved');
+  };
+
+  // أحدث قراءتين لكل نوع قياس (الأحدث الأول)
+  const latestByKind = measurements.reduce((acc, m) => {
+    if (!acc[m.kind]) acc[m.kind] = [];
+    if (acc[m.kind].length < 2) acc[m.kind].push(m);
+    return acc;
+  }, {});
+
+  const MEAS_KINDS = [
+    { id: 'waist', ar: 'الخصر', downGood: true, hint: 'محيط وسطك عند السرة' },
+    { id: 'chest', ar: 'الصدر', downGood: false, hint: 'أوسع نقطة حوالين صدرك' },
+    { id: 'arm', ar: 'الدراع', downGood: false, hint: 'محيط دراعك وهو مشدود' },
+    { id: 'hips', ar: 'الورك', downGood: true, hint: 'أوسع نقطة حوالين وركك' },
+    { id: 'thigh', ar: 'الفخذ', downGood: false, hint: 'محيط الفخذ من أوسع نقطة' },
+    { id: 'shoulders', ar: 'الأكتاف', downGood: false, hint: 'حوالين كتفيك من أوسع نقطة' },
+  ];
+
+  const saveMeasurement = async () => {
+    const parsed = parseFloat(measValue);
+    if (!measValue || Number.isNaN(parsed) || parsed <= 0 || parsed >= 400) {
+      toast.error(ar ? 'أدخل قياس صحيح بالسنتيمتر' : 'Enter a valid measurement in cm');
+      return;
+    }
+    if (!user?.id) return;
+    setSavingMeas(true);
+    const { error } = await supabase.from('measurements').insert({
+      user_id: user.id,
+      kind: measKind,
+      value_cm: parsed,
+      measured_at: new Date().toISOString().slice(0, 10),
+    });
+    setSavingMeas(false);
+    if (error) {
+      toast.error(ar ? 'حصل خطأ، جرب تاني' : 'Something went wrong, try again');
+      return;
+    }
+    toast.success(ar ? 'تم تسجيل القياس' : 'Measurement logged');
+    setMeasValue('');
+    const { data } = await supabase
+      .from('measurements')
+      .select('*')
+      .eq('user_id', user.id)
+      .order('measured_at', { ascending: false })
+      .order('created_at', { ascending: false })
+      .limit(120);
+    if (data) setMeasurements(data);
   };
 
   const logWeight = async () => {
@@ -711,6 +773,101 @@ export default function DashboardPage() {
                       change={i < weightLog.length - 1 ? entry.weight - weightLog[i + 1].weight : 0}
                     />
                   ))
+                )}
+              </GlassCard>
+            </Reveal>
+
+            {/* MEASUREMENTS */}
+            <Reveal delay={0.12}>
+              <GlassCard style={{ padding: '24px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
+                  <Ruler size={15} color="var(--volt)" />
+                  <h2 style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '1.05rem' }}>
+                    {ar ? 'قياساتك' : 'MEASUREMENTS'}
+                  </h2>
+                </div>
+                <p style={{ color: 'var(--ash)', fontSize: '0.72rem', fontFamily: 'var(--font-body)', lineHeight: 1.8, margin: '0 0 14px' }}>
+                  {ar
+                    ? 'سجّل مقاسات جسمك بالسنتي بشريط قياس، وقيس كل أسبوعين وشوف التغيّر.'
+                    : 'Log your body measurements in cm with a tape, every two weeks.'}
+                </p>
+
+                <div style={{ display: 'flex', gap: 8, marginBottom: 14 }}>
+                  <select
+                    value={measKind}
+                    onChange={(e) => setMeasKind(e.target.value)}
+                    className="input"
+                    style={{ padding: '9px 12px', fontSize: '0.875rem', background: 'var(--carbon)', color: 'var(--chalk)' }}
+                  >
+                    {MEAS_KINDS.map((k) => (
+                      <option key={k.id} value={k.id}>{ar ? k.ar : k.id}</option>
+                    ))}
+                  </select>
+                  <input
+                    className="input"
+                    type="number"
+                    step="0.5"
+                    placeholder={ar ? 'سم' : 'cm'}
+                    value={measValue}
+                    onChange={(e) => setMeasValue(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && saveMeasurement()}
+                    style={{ width: 80, padding: '9px 12px', fontSize: '0.875rem' }}
+                  />
+                  <motion.button
+                    type="button"
+                    onClick={saveMeasurement}
+                    disabled={savingMeas}
+                    whileTap={{ scale: 0.96 }}
+                    className="btn btn-primary"
+                    style={{ padding: '9px 14px', fontSize: '0.8rem' }}
+                  >
+                    <Plus size={14} /> {ar ? 'سجل' : 'LOG'}
+                  </motion.button>
+                </div>
+                <p style={{ color: 'var(--ash-light)', fontSize: '0.7rem', fontFamily: 'var(--font-body)', margin: '-6px 0 14px' }}>
+                  {ar
+                    ? `${MEAS_KINDS.find((k) => k.id === measKind)?.ar}: ${MEAS_KINDS.find((k) => k.id === measKind)?.hint}`
+                    : MEAS_KINDS.find((k) => k.id === measKind)?.hint}
+                </p>
+
+                {Object.keys(latestByKind).length === 0 ? (
+                  <p style={{ color: 'var(--ash)', fontSize: '0.78rem', textAlign: 'center', padding: '16px 0' }}>
+                    {ar ? 'سجّل أول قياس وابدأ تتابع التغير!' : 'Log your first measurement and start tracking!'}
+                  </p>
+                ) : (
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(96px, 1fr))', gap: 10 }}>
+                    {MEAS_KINDS.filter((k) => latestByKind[k.id]).map((k) => {
+                      const [latest, prev] = latestByKind[k.id];
+                      const change = prev ? Number((latest.value_cm - prev.value_cm).toFixed(1)) : null;
+                      const good = change != null && change !== 0 && (k.downGood ? change < 0 : change > 0);
+                      return (
+                        <div
+                          key={k.id}
+                          style={{
+                            background: 'rgba(255, 255, 255, 0.04)',
+                            border: '1px solid var(--glass-border)',
+                            borderRadius: 12,
+                            padding: '12px 8px',
+                            textAlign: 'center',
+                          }}
+                        >
+                          <div style={{ fontSize: '0.68rem', color: 'var(--ash-light)', fontFamily: 'var(--font-body)' }}>{ar ? k.ar : k.id}</div>
+                          <div style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1.2rem', color: 'var(--chalk)', margin: '4px 0' }}>
+                            {latest.value_cm}
+                          </div>
+                          {change != null && change !== 0 ? (
+                            <div style={{ fontSize: '0.68rem', color: good ? '#4ade80' : '#f87171', fontFamily: 'var(--font-body)' }}>
+                              {change > 0 ? `▲ ${change}` : `▼ ${Math.abs(change)}`} {ar ? 'سم' : 'cm'}
+                            </div>
+                          ) : (
+                            <div style={{ fontSize: '0.68rem', color: 'var(--ash)', fontFamily: 'var(--font-body)' }}>
+                              {change === 0 ? (ar ? 'ثابت' : 'same') : '—'}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
                 )}
               </GlassCard>
             </Reveal>
