@@ -203,8 +203,17 @@ export default function HomePage() {
 
   useEffect(() => {
     let active = true;
-    supabase.from('users').select('id', { count: 'exact', head: true }).then(({ count }) => {
-      if (active) setStats(s => ({ ...s, members: count || 0 }));
+    // عدد الأعضاء من دالة members_count (القراءة المباشرة من users مقفولة بالـ RLS)؛
+    // fallback للطريقة القديمة لو الدالة لسه مش متسطبة.
+    supabase.rpc('members_count').then(({ data, error }) => {
+      if (!active) return;
+      if (!error && typeof data === 'number') {
+        setStats(s => ({ ...s, members: data }));
+      } else {
+        supabase.from('users').select('id', { count: 'exact', head: true }).then(({ count }) => {
+          if (active) setStats(s => ({ ...s, members: count || 0 }));
+        });
+      }
     });
     supabase.from('programs').select('title_ar,title_en,days_per_week,level').limit(3).then(({ data }) => {
       if (active && data?.length) setPrograms(data);
