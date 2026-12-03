@@ -357,7 +357,7 @@ export default function DashboardPage() {
   }, {});
 
   const MEAS_KINDS = [
-    { id: 'waist', ar: 'الخصر', downGood: true, hint: 'محيط وسطك عند السرة' },
+    { id: 'waist', ar: 'محيط البطن', downGood: true, hint: 'وسطك عند السرة' },
     { id: 'chest', ar: 'الصدر', downGood: false, hint: 'أوسع نقطة حوالين صدرك' },
     { id: 'arm', ar: 'الدراع', downGood: false, hint: 'محيط دراعك وهو مشدود' },
     { id: 'hips', ar: 'الورك', downGood: true, hint: 'أوسع نقطة حوالين وركك' },
