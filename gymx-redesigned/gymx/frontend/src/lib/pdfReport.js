@@ -282,10 +282,25 @@ function kpiRow(data) {
   const box = (label, value, sub, accent) => {
     const b = card({ padding: '10px 13px' });
     b.appendChild(el('div', { fontFamily: AR, fontSize: '10px', color: GRAY }, label));
-    b.appendChild(el('div', {
-      fontFamily: NUM, fontSize: '21px', fontWeight: '800', color: accent || INK, marginTop: '4px',
-      direction: 'ltr', textAlign: 'right', letterSpacing: '-0.3px',
-    }, value));
+    // مهم: ممنوع letter-spacing على أي نص عربي — html2canvas بيرسم الحروف
+    // واحدة واحدة لما يكون فيه letter-spacing، وده بيفصل الحروف ("ك ج م").
+    // الرقم والوحدة في سبان منفصلين عشان الوحدة تطلع مظبوطة وبمقاس أنسب.
+    const valueRow = el('div', {
+      display: 'flex', alignItems: 'baseline', gap: '4px', marginTop: '4px',
+      direction: 'rtl', whiteSpace: 'nowrap',
+    });
+    const unitMatch = /^(.*?)\s*(كجم)$/.exec(String(value));
+    if (unitMatch) {
+      valueRow.appendChild(el('span', {
+        fontFamily: NUM, fontSize: '21px', fontWeight: '800', color: accent || INK, direction: 'ltr',
+      }, unitMatch[1]));
+      valueRow.appendChild(el('span', { fontFamily: AR, fontSize: '12px', fontWeight: '600', color: GRAY }, 'كجم'));
+    } else {
+      valueRow.appendChild(el('span', {
+        fontFamily: AR, fontSize: '18px', fontWeight: '800', color: accent || INK,
+      }, value));
+    }
+    b.appendChild(valueRow);
     b.appendChild(el('div', { fontFamily: AR, fontSize: '9.5px', color: MUTED, marginTop: '2px', minHeight: '13px' }, sub || ''));
     return b;
   };
