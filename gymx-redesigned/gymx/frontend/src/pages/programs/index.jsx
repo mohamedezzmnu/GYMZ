@@ -12,7 +12,7 @@ import { useAuth } from '../../context/AuthContext';
 import { EXERCISES } from '../../data/exercises';
 import { PROGRAMS } from '../../data/programs';
 import { getExerciseVideo } from '../../data/exerciseVideos';
-import SecureVideo from '../../components/SecureVideo';
+import SecureVideo, { warmExerciseVideo } from '../../components/SecureVideo';
 
 // ══════════════════════════════════════════
 // ربط أسماء تمارين البرامج بصور التمارين (id من EXERCISES)
@@ -176,6 +176,18 @@ function ProgramCard({ program, index, highlighted = false, myProgramTitle = nul
   const router = useRouter();
   // فيديو التمرين بيظهر للمشتركين بس، ولو التمرين ليه فيديو في المكتبة
   const previewVideo = premium && previewExercise ? getExerciseVideo(previewExercise.id) : null;
+
+  // يسخّن روابط فيديوهات اليوم المفتوح عشان المعاينة تفتح والفيديو جاهز
+  useEffect(() => {
+    if (!open || !premium) return;
+    const dayExercises = program.days_detail?.[activeDay]?.exercises || [];
+    dayExercises.forEach((ex) => {
+      const exImg = getExerciseImage(ex.name);
+      if (!exImg) return;
+      const v = getExerciseVideo(exImg.id);
+      if (v) warmExerciseVideo(v.video);
+    });
+  }, [open, activeDay, premium, program]);
 
   const isMyProgram = myProgramTitle === (program.subtitle || program.title);
   const hasOtherProgram = Boolean(myProgramTitle) && !isMyProgram;
@@ -505,6 +517,7 @@ function ProgramCard({ program, index, highlighted = false, myProgramTitle = nul
                               whileHover={{ scale: 1.04 }}
                               whileTap={{ scale: 0.95 }}
                               transition={{ duration: 0.12 }}
+                              onPointerEnter={() => { if (premium) { const v = getExerciseVideo(exImg.id); if (v) warmExerciseVideo(v.video); } }}
                               onClick={() => setPreviewExercise({ ...exImg, enTitle })}
                               style={{
                                 display: 'flex',
@@ -734,7 +747,7 @@ function ProgramCard({ program, index, highlighted = false, myProgramTitle = nul
                     loop
                     muted
                     playsInline
-                    preload="metadata"
+                    preload="auto"
                     aria-label={previewVideo.name}
                     style={{
                       flex: '1 1 240px',

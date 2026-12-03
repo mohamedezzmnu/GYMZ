@@ -40,6 +40,11 @@ async function getSignedUrl(src) {
   return data.signedUrl;
 }
 
+// يسخّن الرابط الموقّع قبل الضغط (hover/touch) عشان الفيديو يفتح على طول.
+export function warmExerciseVideo(src) {
+  if (src) getSignedUrl(src).catch(() => {});
+}
+
 export default function SecureVideo({ src, poster, style, ...rest }) {
   const [url, setUrl] = useState(null);
   useEffect(() => {
