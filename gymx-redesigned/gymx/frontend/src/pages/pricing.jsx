@@ -99,6 +99,7 @@ function Row({ children }) {
 
 export default function PricingPage() {
   const { lang } = useLang();
+  const { user, premium } = useAuth();
   const ar = lang === 'ar';
   const label = { fontSize: '0.65rem', fontFamily: 'var(--font-mono)', color: 'var(--volt-bright)', letterSpacing: ar ? 0 : '0.08em', marginBottom: 10 };
   return (
@@ -120,25 +121,51 @@ export default function PricingPage() {
             </ul>
           </div>
 
-          <div className="glass-card" style={{ padding: 24, border: '1px solid rgba(255, 90, 31, 0.45)' }}>
-            <div style={label}>{ar ? 'الاشتراك السنوي' : 'YEARLY SUBSCRIPTION'}</div>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 6 }}>
-              <span style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '2.6rem', color: 'var(--volt)' }}>250</span>
-              <span style={{ color: 'var(--ash-light)' }}>{ar ? 'جنيه في السنة' : 'EGP per year'}</span>
+          {premium ? (
+            // المشترك ميشوفش أسعار ولا أزرار اشتراك/تسجيل — يشوف حالة اشتراكه بس
+            <div className="glass-card" style={{ padding: 24, border: '1px solid rgba(74, 222, 128, 0.35)' }}>
+              <div style={{ ...label, color: '#4ade80' }}>{ar ? 'اشتراكك' : 'YOUR SUBSCRIPTION'}</div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+                <Check size={20} color="#4ade80" />
+                <span style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1.4rem', color: 'var(--chalk)' }}>
+                  {ar ? 'اشتراكك فعّال' : 'Subscription active'}
+                </span>
+              </div>
+              <ul style={{ listStyle: 'none', margin: '0 0 16px', padding: 0 }}>
+                {(ar ? PAID_AR : PAID_EN).map((t) => <Row key={t}>{t}</Row>)}
+              </ul>
+              <Link href="/nutrition" className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }}>
+                {ar ? 'افتح التغذية' : 'OPEN NUTRITION'}
+              </Link>
             </div>
-            {TRIAL_LIVE && <TrialBlock ar={ar} />}
-            <ul style={{ listStyle: 'none', margin: '0 0 16px', padding: 0 }}>
-              {(ar ? PAID_AR : PAID_EN).map((t) => <Row key={t}>{t}</Row>)}
-            </ul>
-            <p style={{ color: 'var(--ash-light)', fontSize: '0.85rem', lineHeight: 1.8, marginBottom: 20 }}>
-              {ar
-                ? 'الاشتراك سنوي. الدفع بفودافون كاش، ويتفعّل حسابك بعد ما نتأكد من التحويل.'
-                : 'The subscription is yearly. Payment is by Vodafone Cash, and your account is activated after we confirm the transfer.'}
-            </p>
-            <Link href="/register" className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }}>
-              {ar ? 'سجّل ببلاش' : 'START FREE'}
-            </Link>
-          </div>
+          ) : (
+            <div className="glass-card" style={{ padding: 24, border: '1px solid rgba(255, 90, 31, 0.45)' }}>
+              <div style={label}>{ar ? 'الاشتراك السنوي' : 'YEARLY SUBSCRIPTION'}</div>
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 6 }}>
+                <span style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '2.6rem', color: 'var(--volt)' }}>250</span>
+                <span style={{ color: 'var(--ash-light)' }}>{ar ? 'جنيه في السنة' : 'EGP per year'}</span>
+              </div>
+              {TRIAL_LIVE && <TrialBlock ar={ar} />}
+              <ul style={{ listStyle: 'none', margin: '0 0 16px', padding: 0 }}>
+                {(ar ? PAID_AR : PAID_EN).map((t) => <Row key={t}>{t}</Row>)}
+              </ul>
+              <p style={{ color: 'var(--ash-light)', fontSize: '0.85rem', lineHeight: 1.8, marginBottom: 20 }}>
+                {ar
+                  ? 'الاشتراك سنوي. الدفع بفودافون كاش، ويتفعّل حسابك بعد ما نتأكد من التحويل.'
+                  : 'The subscription is yearly. Payment is by Vodafone Cash, and your account is activated after we confirm the transfer.'}
+              </p>
+              {user ? (
+                // مسجل دخول ومش مشترك: زرار اشتراك يوديه لصفحة فيها بوابة الدفع، مش صفحة تسجيل
+                <Link href="/nutrition" className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }}>
+                  {ar ? 'اشترك دلوقتي' : 'SUBSCRIBE NOW'}
+                </Link>
+              ) : (
+                <Link href="/register" className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }}>
+                  {ar ? 'سجّل ببلاش' : 'START FREE'}
+                </Link>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </>
