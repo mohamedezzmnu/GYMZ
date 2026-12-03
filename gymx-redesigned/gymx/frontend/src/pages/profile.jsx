@@ -722,21 +722,10 @@ function InlineDeleteAccountSection({ user, onDeleted }) {
 
     setDeleting(true);
     try {
-      const { data: sessionData } = await supabase.auth.getSession();
-      const token = sessionData?.session?.access_token;
-
-      const res = await fetch('/api/account/delete', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({ userId: user?.id }),
-      });
-
-      const payload = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(payload?.error || 'تعذر إتمام حذف الحساب');
+      // دالة delete_own_account في Supabase بتمسح حساب المستخدم الحالي وكل بياناته
+      const { data, error } = await supabase.rpc('delete_own_account');
+      if (error || data !== 'ok') {
+        throw new Error('تعذر إتمام حذف الحساب');
       }
 
       toast.success('تم حذف الحساب بنجاح');
