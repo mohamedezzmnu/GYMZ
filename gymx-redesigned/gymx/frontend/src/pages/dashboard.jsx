@@ -533,9 +533,11 @@ export default function DashboardPage() {
                 <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '0.95rem' }}>
                   {ar ? 'أيام الأسبوع' : 'THIS WEEK'}
                 </span>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.62rem', fontWeight: 700, color: 'var(--volt)' }}>
-                  {streak} {ar ? 'أيام متتالية' : 'DAY STREAK'}
-                </span>
+                {streak > 0 && (
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.62rem', fontWeight: 700, color: 'var(--volt)' }}>
+                    {streak} {ar ? 'أيام متتالية' : 'DAY STREAK'}
+                  </span>
+                )}
               </div>
               <div style={{ display: 'flex', gap: 8, justifyContent: 'space-between' }}>
                 {weekDays.map((d, i) => (
@@ -1000,13 +1002,13 @@ export default function DashboardPage() {
                             {ar ? 'التقدم' : 'PROGRESS'}
                           </span>
                           <span style={{ fontSize: '0.6rem', fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--volt)' }}>
-                            {p.progress || 20}%
+                            {p.progress || 0}%
                           </span>
                         </div>
                         <div className="progress-bar">
                           <motion.div
                             initial={{ width: 0 }}
-                            animate={{ width: `${p.progress || 20}%` }}
+                            animate={{ width: `${p.progress || 0}%` }}
                             transition={{ duration: 0.8, delay: 0.25 }}
                             className="progress-fill"
                           />
