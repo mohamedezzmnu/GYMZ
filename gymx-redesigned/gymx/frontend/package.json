@@ -27,7 +27,8 @@
     "react-hot-toast": "^2.4.1",
     "react-intersection-observer": "^9.5.3",
     "swr": "^2.2.4",
-    "three": "^0.184.0"
+    "three": "^0.184.0",
+    "vaul": "^1.1.2"
   },
   "devDependencies": {
     "@types/node": "^20",

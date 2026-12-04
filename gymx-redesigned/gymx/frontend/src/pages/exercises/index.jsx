@@ -4,10 +4,11 @@ import Link from 'next/link';
 import { motion, useInView, AnimatePresence } from 'motion/react';
 import {
   Search, ChevronRight, X, Crown, Play, SlidersHorizontal,
-  ChevronDown, ChevronUp, Check, Dumbbell, Cable, PersonStanding,
+  ChevronDown, ChevronUp, Check, Dumbbell, Cable, PersonStanding, ZoomIn,
   Settings, Gauge, TrendingUp, Rocket,
 } from 'lucide-react';
 import Head from 'next/head';
+import { Drawer } from 'vaul';
 import { useAuth } from '../../context/AuthContext';
 import { EXERCISES } from '../../data/exercises';
 import { normalizeArabic } from '../../utils/arabic';
@@ -143,7 +144,25 @@ function EquipIcon({ equipment, size = 12 }) {
   return <Icon size={size} aria-hidden="true" style={{ display: 'inline-block', verticalAlign: '-0.15em' }} />;
 }
 
-// ── Modal ─────────────────────────────────────────────────
+// ── Bottom sheets (Vaul) ─────────────────────────────────
+const sheetOverlayStyle = {
+  position: 'fixed', inset: 0, zIndex: 999,
+  background: 'rgba(0, 0, 0, 0.82)',
+  backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)',
+};
+const sheetContentStyle = {
+  position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 1000,
+  display: 'flex', flexDirection: 'column', overflow: 'hidden',
+  maxHeight: '92vh', margin: '0 auto', maxWidth: 560,
+  background: 'rgba(14, 14, 14, 0.97)',
+  border: '1px solid var(--glass-border)', borderBottom: 'none',
+  borderRadius: '20px 20px 0 0', outline: 'none',
+};
+const sheetHandleStyle = {
+  width: 48, height: 5, borderRadius: 99, flexShrink: 0,
+  background: 'rgba(255, 255, 255, 0.18)', margin: '10px auto 2px',
+};
+
 function MuscleCard({ file }) {
   const src = '/muscles/' + file;
   const common = { width: '100%', display: 'block', borderRadius: 10, border: '1px solid var(--glass-border)', marginTop: 10 };
@@ -157,23 +176,45 @@ function MuscleRow({ name, primary }) {
   const [open, setOpen] = useState(false);
   const info = MUSCLE_INFO[name] || { ar: name, cards: [] };
   const hasCard = info.cards.length > 0;
+  const rowStyle = {
+    width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+    direction: 'rtl', padding: '12px 14px', borderRadius: 10, fontFamily: 'var(--font-body)',
+    fontSize: '0.92rem', color: 'var(--chalk)', cursor: hasCard ? 'pointer' : 'default',
+    background: primary ? 'var(--volt-dim)' : 'rgba(255, 255, 255, 0.03)',
+    border: primary ? '1px solid rgba(255, 90, 31, 0.35)' : '1px solid var(--glass-border)',
+  };
+  if (!hasCard) {
+    return (
+      <div style={{ marginBottom: 8 }}>
+        <div style={rowStyle}><span>{info.ar}</span></div>
+      </div>
+    );
+  }
   return (
     <div style={{ marginBottom: 8 }}>
-      <button
-        type="button"
-        onClick={() => hasCard && setOpen((o) => !o)}
-        style={{
-          width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          direction: 'rtl', padding: '12px 14px', borderRadius: 10, fontFamily: 'var(--font-body)',
-          fontSize: '0.92rem', color: 'var(--chalk)', cursor: hasCard ? 'pointer' : 'default',
-          background: primary ? 'var(--volt-dim)' : 'rgba(255, 255, 255, 0.03)',
-          border: primary ? '1px solid rgba(255, 90, 31, 0.35)' : '1px solid var(--glass-border)',
-        }}
-      >
-        <span>{info.ar}</span>
-        {hasCard && (open ? <ChevronUp size={16} color="var(--volt)" /> : <ChevronDown size={16} color="var(--ash-light)" />)}
-      </button>
-      {open && info.cards.map((f) => <MuscleCard key={f} file={f} />)}
+      <Drawer.NestedRoot open={open} onOpenChange={setOpen}>
+        <Drawer.Trigger asChild>
+          <button type="button" style={rowStyle}>
+            <span>{info.ar}</span>
+            <ZoomIn size={16} color="var(--volt)" />
+          </button>
+        </Drawer.Trigger>
+        <Drawer.Portal>
+          <Drawer.Overlay style={sheetOverlayStyle} />
+          <Drawer.Content style={{ ...sheetContentStyle, maxHeight: '72vh' }}>
+            <Drawer.Handle style={sheetHandleStyle} />
+            <div style={{ overflowY: 'auto', overscrollBehavior: 'contain', padding: '6px 20px 28px', direction: 'rtl' }}>
+              <div style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1.15rem', color: 'var(--chalk)', marginBottom: 2 }}>
+                {info.ar}
+              </div>
+              <div style={{ fontSize: '0.65rem', fontFamily: 'var(--font-mono)', color: 'var(--volt-bright)', letterSpacing: '0.02em', marginBottom: 6 }}>
+                العضلة بالتفصيل
+              </div>
+              {info.cards.map((f) => <MuscleCard key={f} file={f} />)}
+            </div>
+          </Drawer.Content>
+        </Drawer.Portal>
+      </Drawer.NestedRoot>
     </div>
   );
 }
@@ -200,63 +241,30 @@ function MusclesPanel({ exercise }) {
   );
 }
 
-function ExerciseModal({ exercise, onClose }) {
-  const diff = DIFF_META[exercise.difficulty] || DIFF_META.beginner;
+function ExerciseSheet({ exercise, onClose }) {
   const [tab, setTab] = useState('instructions');
+  const lastRef = useRef(exercise);
+  if (exercise) lastRef.current = exercise;
+  const ex = exercise || lastRef.current;
+  const diff = (ex && DIFF_META[ex.difficulty]) || DIFF_META.beginner;
 
   useEffect(() => {
-    const handleKey = (e) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', handleKey);
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', handleKey);
-      document.body.style.overflow = '';
-    };
-  }, [onClose]);
+    if (exercise) setTab('instructions');
+  }, [exercise]);
 
   return (
-    <AnimatePresence>
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        onClick={onClose}
-        style={{
-          position: 'fixed',
-          inset: 0,
-          zIndex: 999,
-          background: 'rgba(0, 0, 0, 0.82)',
-          backdropFilter: 'blur(8px)',
-          WebkitBackdropFilter: 'blur(8px)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: 20,
-        }}
-      >
-        <motion.div
-          initial={{ opacity: 0, scale: 0.94, y: 16 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.94, y: 16 }}
-          transition={{ duration: 0.22 }}
-          onClick={(e) => e.stopPropagation()}
-          className="glass-card"
-          style={{
-            width: '100%',
-            maxWidth: 560,
-            background: 'rgba(14, 14, 14, 0.94)',
-            overflow: 'hidden',
-            maxHeight: '90vh',
-            overflowY: 'auto',
-          }}
-        >
+    <Drawer.Root open={!!exercise} onOpenChange={(o) => { if (!o) onClose(); }}>
+      <Drawer.Portal>
+        <Drawer.Overlay style={sheetOverlayStyle} />
+        <Drawer.Content style={sheetContentStyle}>
+          <Drawer.Handle style={sheetHandleStyle} />
+          {ex && (
+          <div style={{ overflowY: 'auto', overscrollBehavior: 'contain' }}>
           {/* صورة كبيرة */}
-          <div style={{ position: 'relative', height: 260 }}>
+          <div style={{ position: 'relative', height: 220 }}>
             <img
-              src={exercise.img}
-              alt={exercise.name}
+              src={ex.img}
+              alt={ex.name}
               style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
               onError={(e) => { e.currentTarget.style.display = 'none'; }}
             />
@@ -300,16 +308,16 @@ function ExerciseModal({ exercise, onClose }) {
           </div>
 
           {/* محتوى */}
-          <div style={{ padding: '24px 28px 32px' }}>
+          <div style={{ padding: '20px 24px 36px' }}>
             <div style={{ fontSize: '0.65rem', fontFamily: 'var(--font-mono)', color: 'var(--volt)', letterSpacing: '0.02em', marginBottom: 8 }}>
-              {MUSCLE_AR[exercise.muscle_group]} — <EquipIcon equipment={exercise.equipment} size={11} /> {EQUIP_AR[exercise.equipment]}
+              {MUSCLE_AR[ex.muscle_group]} — <EquipIcon equipment={ex.equipment} size={11} /> {EQUIP_AR[ex.equipment]}
             </div>
 
             <div style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1.6rem', letterSpacing: '0.02em', color: 'var(--chalk)', lineHeight: 1.15, marginBottom: 6 }}>
-              {exercise.name}
+              {ex.name}
             </div>
             <div style={{ fontSize: '1rem', color: 'var(--ash-light)', marginBottom: 24, direction: 'rtl', fontFamily: 'var(--font-body)' }}>
-              {exercise.name_ar}
+              {ex.name_ar}
             </div>
 
             <div style={{ height: 1, background: 'var(--glass-border)', marginBottom: 24 }} />
@@ -332,14 +340,14 @@ function ExerciseModal({ exercise, onClose }) {
               ))}
             </div>
 
-            {tab === 'muscles' ? <MusclesPanel exercise={exercise} /> : (
+            {tab === 'muscles' ? <MusclesPanel exercise={ex} /> : (
               <>
-              {exercise.why && (
+              {ex.why && (
                 <div style={{ marginBottom: 20, direction: 'rtl', fontFamily: 'var(--font-body)' }}>
                   <div style={{ fontSize: '0.65rem', fontFamily: 'var(--font-mono)', color: 'var(--volt-bright)', letterSpacing: '0.02em', marginBottom: 10 }}>ليه بينفع</div>
-                  <div style={{ fontSize: '0.92rem', color: 'var(--ash-light)', lineHeight: 1.85 }}>{exercise.why}</div>
+                  <div style={{ fontSize: '0.92rem', color: 'var(--ash-light)', lineHeight: 1.85 }}>{ex.why}</div>
                   <ol style={{ margin: '16px 0 0', padding: '0 20px 0 0', fontSize: '0.92rem', color: 'var(--chalk)', lineHeight: 1.9 }}>
-                    {exercise.cues.map((c, i) => <li key={i} style={{ marginBottom: 6 }}>{c}</li>)}
+                    {ex.cues.map((c, i) => <li key={i} style={{ marginBottom: 6 }}>{c}</li>)}
                   </ol>
                 </div>
               )}
@@ -360,15 +368,17 @@ function ExerciseModal({ exercise, onClose }) {
                   padding: '16px 18px',
                 }}
               >
-                {exercise.tips}
+                {ex.tips}
               </div>
             </div>
               </>
             )}
           </div>
-        </motion.div>
-      </motion.div>
-    </AnimatePresence>
+          </div>
+          )}
+        </Drawer.Content>
+      </Drawer.Portal>
+    </Drawer.Root>
   );
 }
 
@@ -757,7 +767,7 @@ export default function ExercisesPage() {
         <title>التمارين — GYMZ</title>
       </Head>
 
-      {selected && <ExerciseModal exercise={selected} onClose={() => setSelected(null)} />}
+      <ExerciseSheet exercise={selected} onClose={() => setSelected(null)} />
 
       {/* Header */}
       <section style={{ padding: '56px 0 36px', borderBottom: '1px solid var(--glass-border)', position: 'relative' }}>
