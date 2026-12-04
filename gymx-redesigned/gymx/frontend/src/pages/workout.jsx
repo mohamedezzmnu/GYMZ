@@ -10,15 +10,13 @@ import { WorkoutSkeleton } from '../components/ui/Skeleton';
 import { motion, AnimatePresence, useInView } from 'motion/react';
 import {
   CheckCircle2, Circle, Dumbbell, Scale, Flame,
-  ChevronDown, ChevronUp, Plus, Save, Check,
+  ChevronDown, ChevronUp, Plus, Save,
   Calendar, ArrowRight, Clock, Trash2,
 } from 'lucide-react';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import toast from 'react-hot-toast';
-import { useForm } from 'react-hook-form';
-import { FieldError, numberRule } from '../components/ui/FieldError';
 import { supabase } from '../lib/supabaseClient';
 import { useAuth } from '../context/AuthContext';
 import { PROGRAMS } from '../data/programs';
@@ -508,11 +506,8 @@ export default function WorkoutPage() {
   const [userPrograms, setUserPrograms]   = useState([]);
   const [sessions, setSessions]           = useState([]);
   const [weightLog, setWeightLog]         = useState([]);
-  const weightForm = useForm({ mode: 'onTouched', defaultValues: { v: '' } });
   const [openDay, setOpenDay]             = useState(null);
   const [savingDay, setSavingDay]         = useState(null);
-  const [loggingWeight, setLoggingWeight] = useState(false);
-  const [weightSavedTick, setWeightSavedTick] = useState(false);
   const [activeProgram] = useState(0);
   const [loading, setLoading]             = useState(true);
   const [deletingProgram, setDeletingProgram] = useState(false);
@@ -571,27 +566,6 @@ export default function WorkoutPage() {
     setSavingDay(null);
   };
 
-  const logWeight = weightForm.handleSubmit(async ({ v }) => {
-    if (!user?.id) return;
-    const parsed = parseFloat(v);
-    setLoggingWeight(true);
-    const { error } = await supabase.from('weight_log').insert({
-      user_id:   user.id,
-      weight:    parsed,
-      logged_at: new Date().toISOString(),
-    });
-    if (error) {
-      toast.error('حصل خطأ');
-    } else {
-      toast.success('اتسجل الوزن');
-      weightForm.reset({ v: '' });
-      setWeightSavedTick(true);
-      setTimeout(() => setWeightSavedTick(false), 1600);
-      await fetchAll();
-    }
-    setLoggingWeight(false);
-  });
-
   // برنامج واحد بس — المسح بيرجعك لحالة "مفيش برنامج"
   const deleteProgram = async () => {
     const prog = userPrograms[0];
@@ -615,7 +589,6 @@ export default function WorkoutPage() {
   const todaySessions = sessions.filter((s) => new Date(s.created_at).toDateString() === todayStr);
   const currentWeight = weightLog[0]?.weight;
   const prevWeight = weightLog[1]?.weight;
-  const weightDiff = currentWeight && prevWeight ? (currentWeight - prevWeight).toFixed(1) : null;
 
   const savedTodayLabels = new Set(todaySessions.map((s) => s.day_label));
 
@@ -623,7 +596,6 @@ export default function WorkoutPage() {
   const activeProgramName = activeProgObj?.program_title || '';
   const programDays = getProgramDays(activeProgramName);
 
-  const last7 = [...weightLog].reverse().slice(-7);
 
   if (authLoading || loading) {
     return <WorkoutSkeleton />;
@@ -833,134 +805,6 @@ export default function WorkoutPage() {
                     </GlassCard>
                   ))}
                 </div>
-              </Reveal>
-
-              {/* تسجيل الوزن */}
-              <Reveal delay={0.1}>
-                <GlassCard className="section-tight" style={{ padding: '20px' }} accent="var(--volt)">
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14, direction: 'rtl' }}>
-                    <div
-                      style={{
-                        width: 34,
-                        height: 34,
-                        borderRadius: 10,
-                        background: 'var(--volt-dim)',
-                        border: '1px solid rgba(255, 90, 31, 0.28)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <Scale size={16} color="var(--volt)" />
-                    </div>
-                    <div>
-                      <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '0.95rem', color: 'var(--chalk)' }}>
-                        سجل وزنك
-                      </div>
-                      {weightDiff !== null && (
-                        <div
-                          style={{
-                            fontFamily: 'var(--font-mono)',
-                            fontSize: '0.62rem',
-                            color: 'var(--volt-bright)',
-                            marginTop: 2,
-                          }}
-                        >
-                          {+weightDiff < 0 ? '↓' : '↑'} {Math.abs(weightDiff)} kg عن آخر مرة
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  <div style={{ display: 'flex', gap: 8, direction: 'rtl' }}>
-                    <input
-                      className={`input${weightForm.formState.errors.v ? ' is-invalid' : ''}`}
-                      type="number"
-                      step="0.1"
-                      inputMode="decimal"
-                      aria-invalid={!!weightForm.formState.errors.v}
-                      placeholder="الوزن بالكيلو"
-                      {...weightForm.register('v', numberRule({ min: 30, max: 300, required: 'اكتب وزنك بالكيلو', range: 'الوزن لازم يكون بين 30 و 300 كجم' }))}
-                      onKeyDown={(e) => e.key === 'Enter' && logWeight(e)}
-                      style={{
-                        flex: 1,
-                        padding: '10px 14px',
-                        fontFamily: 'var(--font-display)',
-                        fontWeight: 700,
-                        fontSize: '0.95rem',
-                      }}
-                    />
-                    <motion.button
-                      type="button"
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.96 }}
-                      onClick={logWeight}
-                      disabled={loggingWeight}
-                      className="btn btn-primary"
-                      style={{
-                        padding: '10px 16px',
-                        fontSize: '0.85rem',
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      <AnimatePresence mode="wait" initial={false}>
-                        {weightSavedTick ? (
-                          <motion.span
-                            key="saved"
-                            initial={{ scale: 0.4, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            exit={{ scale: 0.6, opacity: 0 }}
-                            transition={{ type: 'spring', stiffness: 500, damping: 22 }}
-                            style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
-                          >
-                            <Check size={15} strokeWidth={3} />
-                            تم
-                          </motion.span>
-                        ) : (
-                          <motion.span
-                            key="idle"
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                            transition={{ duration: 0.12 }}
-                            style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
-                          >
-                            <Plus size={15} />
-                            سجل
-                          </motion.span>
-                        )}
-                      </AnimatePresence>
-                    </motion.button>
-                  </div>
-                  <FieldError error={weightForm.formState.errors.v} />
-
-                  {last7.length > 1 && (
-                    <div style={{ marginTop: 14, display: 'flex', gap: 6, alignItems: 'flex-end', direction: 'ltr', height: 40 }}>
-                      {last7.map((w, i) => {
-                        const min = Math.min(...last7.map((x) => Number(x.weight)));
-                        const max = Math.max(...last7.map((x) => Number(x.weight)));
-                        const range = max - min || 1;
-                        const h = 10 + ((Number(w.weight) - min) / range) * 28;
-                        return (
-                          <div key={w.id || i} title={`${w.weight}kg`} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3 }}>
-                            <div
-                              style={{
-                                width: '100%',
-                                height: h,
-                                borderRadius: 4,
-                                background: i === last7.length - 1 ? 'var(--volt)' : 'rgba(255, 90, 31, 0.25)',
-                                transition: 'all 0.3s',
-                              }}
-                            />
-                            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.5rem', color: 'var(--ash)' }}>
-                              {new Date(w.logged_at).getDate()}
-                            </span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </GlassCard>
               </Reveal>
 
               {/* برنامجك — برنامج واحد بس */}
