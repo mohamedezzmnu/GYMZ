@@ -1217,7 +1217,7 @@ export default function ProfilePage() {
                         color: 'var(--volt-bright)',
                       }}
                     >
-                      MEMBER
+                      عضو
                     </span>
                   </div>
                   <p style={{ color: 'var(--ash-light)', fontSize: '0.875rem', display: 'flex', alignItems: 'center', gap: 6, margin: 0 }}>

@@ -1054,7 +1054,7 @@ export default function DashboardPage() {
                             {new Date(s.created_at).toLocaleDateString(dateLocale, { month: 'short', day: 'numeric' })}
                           </div>
                         </div>
-                        {s.duration_min && (
+                        {s.duration_min > 0 && (
                           <span style={{ fontSize: '0.62rem', fontFamily: 'var(--font-mono)', color: 'var(--ash-light)', flexShrink: 0 }}>
                             {s.duration_min}{ar ? 'د' : 'm'}
                           </span>

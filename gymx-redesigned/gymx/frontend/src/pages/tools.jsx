@@ -243,7 +243,7 @@ function MacroCalc() {
               ))}
             </div>
             <div style={{ marginTop:12, padding:'10px 14px', background:'rgba(255,255,255,0.03)', border:'1px solid rgba(255,255,255,0.07)', borderRadius:'var(--radius-sm)', fontSize:'0.75rem', color:'var(--ash-light)', direction:'rtl', lineHeight:1.7 }}>
-              <Lightbulb size={13} style={{ verticalAlign:'-2px', marginInlineEnd:5, color:'var(--volt)' }} /><strong style={{ color:'var(--chalk)' }}>نصيحة:</strong> اتأكد إن بروتينك على الأقل {Math.round((+calories * 0.25) / 4)}g يومياً للحفاظ على العضل.
+              <Lightbulb size={13} style={{ verticalAlign:'-2px', marginInlineEnd:5, color:'var(--volt)' }} /><strong style={{ color:'var(--chalk)' }}>نصيحة:</strong> اتأكد إن بروتينك على الأقل <bdi>{Math.round((+calories * 0.25) / 4)} جم</bdi> يومياً للحفاظ على العضل.
             </div>
           </motion.div>
         )}
