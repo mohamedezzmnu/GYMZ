@@ -84,7 +84,10 @@ export function AuthProvider({ children }) {
       setLoading(false);
     });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+    // مهم: الـ callback ده بيتنده وسط signInWithPassword وهو ماسك lock الـ auth.
+    // لو عملنا فيه await لأي استعلام supabase هيستنى نفس الـ lock والدخول يعلّق.
+    // الحل المعتمد من supabase: نخرج من الـ callback الأول ونكمل بعده (setTimeout).
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_OUT') {
         removeLegacyNutritionCache();
         setUser(null);
@@ -92,12 +95,17 @@ export function AuthProvider({ children }) {
         setLoading(false);
         return;
       }
-      if (session?.user) {
-        const built = await buildUser(session.user);
-        setUser(built);
-        await checkPremium(built?.email);
-      }
-      setLoading(false);
+      setTimeout(async () => {
+        try {
+          if (session?.user) {
+            const built = await buildUser(session.user);
+            setUser(built);
+            await checkPremium(built?.email);
+          }
+        } finally {
+          setLoading(false);
+        }
+      }, 0);
     });
 
     return () => subscription.unsubscribe();
