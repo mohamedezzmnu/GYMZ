@@ -118,31 +118,60 @@ function isValidBarcode(str = '') {
   return digits.length >= 8 && digits.length <= 14;
 }
 
+// تأكد إن رقم الباركود (EAN/UPC) سليم بالـ check digit — بيمنع رسالة "مش موجود" على رقم غلط
+function hasValidChecksum(str = '') {
+  const d = str.replace(/\D/g, '');
+  if (![8, 12, 13, 14].includes(d.length)) return true; // أطوال تانية منفحصهاش
+  const nums = d.split('').map(Number);
+  const check = nums.pop();
+  const sum = nums.reverse().reduce((acc, n, i) => acc + n * (i % 2 === 0 ? 3 : 1), 0);
+  return (10 - (sum % 10)) % 10 === check;
+}
+
+// بترجع: { kind: 'found', food } | { kind: 'partial', draft } | { kind: 'notfound' } | { kind: 'error' }
 async function lookupOpenFoodFacts(barcode) {
   try {
     const res = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(barcode)}.json`);
-    if (!res.ok) return null;
+    if (res.status === 404) return { kind: 'notfound' };
+    if (!res.ok) return { kind: 'error' };
     const data = await res.json();
-    if (data?.status !== 1 || !data.product) return null;
+    if (data?.status !== 1 || !data.product) return { kind: 'notfound' };
 
     const p = data.product;
     const n = p.nutriments || {};
+    const round1 = (v) => Math.round(v * 10) / 10;
+    const name = (p.product_name_ar || p.product_name || p.generic_name_ar || p.generic_name || '').trim();
     let cal = n['energy-kcal_100g'];
     if (cal == null && n['energy_100g'] != null) cal = n['energy_100g'] / 4.184;
-    if (cal == null) return null;
+
+    if (cal == null) {
+      // المنتج موجود من غير سعرات — نملا اللي موجود ونسيب المستخدم يكمل
+      return {
+        kind: 'partial',
+        draft: {
+          name,
+          protein: n['proteins_100g'] != null ? String(round1(n['proteins_100g'])) : '',
+          carbs: n['carbohydrates_100g'] != null ? String(round1(n['carbohydrates_100g'])) : '',
+          fat: n['fat_100g'] != null ? String(round1(n['fat_100g'])) : '',
+        },
+      };
+    }
 
     return {
-      barcode,
-      name: (p.product_name_ar || p.product_name || p.generic_name_ar || p.generic_name || '').trim() || 'منتج بدون اسم',
-      cal: Math.round(cal),
-      protein: Math.round((n['proteins_100g'] ?? 0) * 10) / 10,
-      carbs: Math.round((n['carbohydrates_100g'] ?? 0) * 10) / 10,
-      fat: Math.round((n['fat_100g'] ?? 0) * 10) / 10,
-      serving: '100 جرام',
-      source: 'openfoodfacts',
+      kind: 'found',
+      food: {
+        barcode,
+        name: name || 'منتج بدون اسم',
+        cal: Math.round(cal),
+        protein: round1(n['proteins_100g'] ?? 0),
+        carbs: round1(n['carbohydrates_100g'] ?? 0),
+        fat: round1(n['fat_100g'] ?? 0),
+        serving: '100 جرام',
+        source: 'openfoodfacts',
+      },
     };
   } catch {
-    return null;
+    return { kind: 'error' };
   }
 }
 
@@ -1196,13 +1225,14 @@ function BarcodeSearch({ userId }) {
   const [manual, setManual]         = useState({ name: '', cal: '', protein: '', carbs: '', fat: '', serving: '100 جرام' });
   const [scannerOpen, setScannerOpen] = useState(false);
   const [fromCamera, setFromCamera] = useState(false);
+  const [lookupNote, setLookupNote] = useState('');
   const shakeControls = useAnimation();
 
   const resetManual = () => setManual({ name: '', cal: '', protein: '', carbs: '', fat: '', serving: '100 جرام' });
 
   const handleSearch = useCallback(async (codeOverride) => {
     const clean = (codeOverride ?? barcode).replace(/\D/g, '');
-    if (!isValidBarcode(clean)) {
+    if (!isValidBarcode(clean) || !hasValidChecksum(clean)) {
       setStatus('error');
       setResult(null);
       shakeControls.start({ x: [0, -9, 9, -6, 6, -3, 3, 0], transition: { duration: 0.45 } });
@@ -1212,10 +1242,11 @@ function BarcodeSearch({ userId }) {
     setStatus('loading');
     setResult(null);
     setManualErr('');
+    setLookupNote('');
 
     const off = await lookupOpenFoodFacts(clean);
-    if (off) {
-      setResult(off);
+    if (off.kind === 'found') {
+      setResult(off.food);
       setStatus('found');
       return;
     }
@@ -1228,6 +1259,12 @@ function BarcodeSearch({ userId }) {
     }
 
     resetManual();
+    if (off.kind === 'partial') {
+      setManual((m) => ({ ...m, ...off.draft }));
+      setLookupNote('لقينا المنتج بس من غير سعرات — كمّل الأرقام من العلبة.');
+    } else if (off.kind === 'error') {
+      setLookupNote('مقدرناش نوصل لقاعدة البيانات (النت أو الخدمة واقفة). جرب تاني بعد شوية، أو اكتب بيانات المنتج بإيدك.');
+    }
     setStatus('manual');
   }, [barcode, shakeControls]);
 
@@ -1400,7 +1437,7 @@ function BarcodeSearch({ userId }) {
               gap: 8,
             }}
           >
-            <AlertTriangle size={14} /> رقم الباركود مش صح — لازم يكون بين 8 و14 رقم.
+            <AlertTriangle size={14} /> الباركود مش صح — لازم يكون بين 8 و14 رقم وسليم. راجع الرقم أو اعمل مسح تاني.
           </motion.div>
         )}
 
@@ -1499,7 +1536,7 @@ function BarcodeSearch({ userId }) {
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4, fontSize: '0.78rem', color: 'var(--ash-light)' }}>
               <Barcode size={13} color="var(--ash-light)" />
-              المنتج مش موجود — اكتب بياناته من علبة المنتج وهنحفظها عشان تفيد غيرك بعدين.
+              {lookupNote || 'المنتج مش موجود — اكتب بياناته من علبة المنتج وهنحفظها عشان تفيد غيرك بعدين.'}
             </div>
 
             {status === 'error-save' && (
