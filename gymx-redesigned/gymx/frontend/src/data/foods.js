@@ -7,6 +7,7 @@ export const PROTEIN_OPTIONS = [
   { name: '100جم صدر فراخ مشوي', protein: 31, carbs: 0, fat: 3.6, cal: 165 },
   { name: '150جم تونة معلبة في الماء', protein: 33, carbs: 0, fat: 1.5, cal: 147 },
   { name: '5 بيضات مسلوقة', protein: 30, carbs: 2, fat: 25, cal: 350 },
+  { name: '150جم جبنة قريش', protein: 24, carbs: 4, fat: 1, cal: 121 },
   { name: '100جم لحمة بتلو مشوية', protein: 26, carbs: 0, fat: 12, cal: 217 },
   { name: '150جم كبدة دجاج', protein: 30, carbs: 2, fat: 8, cal: 198 },
   { name: '120جم سمك بلطي مشوي', protein: 27, carbs: 0, fat: 4, cal: 144 },
