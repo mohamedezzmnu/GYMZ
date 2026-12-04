@@ -6,6 +6,7 @@
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { WorkoutSkeleton } from '../components/ui/Skeleton';
 import { motion, AnimatePresence, useInView } from 'motion/react';
 import {
   CheckCircle2, Circle, Dumbbell, Scale, Flame,
@@ -615,15 +616,11 @@ export default function WorkoutPage() {
 
   const last7 = [...weightLog].reverse().slice(-7);
 
-  if (!user || loading) {
-    return (
-      <div style={{ minHeight: '100vh', background: 'var(--bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 1, ease: 'linear' }}>
-          <Dumbbell size={30} color="var(--volt)" />
-        </motion.div>
-      </div>
-    );
+  if (authLoading || loading) {
+    return <WorkoutSkeleton />;
   }
+
+  if (!user) return null;
 
   return (
     <>

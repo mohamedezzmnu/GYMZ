@@ -397,10 +397,12 @@ function ExerciseCard({ exercise, index, onOpen }) {
       >
         {/* صورة */}
         <div style={{ position: 'relative', height: 180, overflow: 'hidden', flexShrink: 0, background: 'rgba(255, 255, 255, 0.03)' }}>
+          {/* بلوك shimmer لحد ما صورة التمرين تحمّل */}
+          <div className="sk" style={{ position: 'absolute', inset: 0, borderRadius: 0 }} />
           <img
             src={exercise.img}
             alt={exercise.name}
-            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', transition: 'transform 350ms ease' }}
+            style={{ position: 'relative', width: '100%', height: '100%', objectFit: 'cover', display: 'block', transition: 'transform 350ms ease' }}
             onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.04)'; }}
             onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1)'; }}
             onError={(e) => { e.currentTarget.style.display = 'none'; }}

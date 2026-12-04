@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { DashboardSkeleton } from '../components/ui/Skeleton';
 import { motion, useInView } from 'motion/react';
 import {
   Dumbbell, Flame, Target, ChevronRight, Plus, BarChart2,
@@ -219,6 +220,7 @@ export default function DashboardPage() {
   const ar = lang === 'ar';
   const router = useRouter();
 
+  const [dataLoading, setDataLoading] = useState(true);
   const [programs, setPrograms] = useState([]);
   const [sessions, setSessions] = useState([]);
   const [weightLog, setWeightLog] = useState([]);
@@ -245,12 +247,15 @@ export default function DashboardPage() {
     }
 
     let active = true;
+    let pending = 5;
+    const markLoaded = () => { pending -= 1; if (pending <= 0 && active) setDataLoading(false); };
 
     supabase
       .from('user_programs')
       .select('*')
       .eq('user_id', user.id)
       .then(({ data }) => {
+        markLoaded();
         if (active && data) setPrograms(data);
       });
 
@@ -261,6 +266,7 @@ export default function DashboardPage() {
       .order('created_at', { ascending: false })
       .limit(90)
       .then(({ data }) => {
+        markLoaded();
         if (!active || !data) return;
         setSessions(data);
 
@@ -300,6 +306,7 @@ export default function DashboardPage() {
       .order('logged_at', { ascending: false })
       .limit(10)
       .then(({ data }) => {
+        markLoaded();
         if (active && data) setWeightLog(data);
       });
 
@@ -309,6 +316,7 @@ export default function DashboardPage() {
       .eq('id', user.id)
       .single()
       .then(({ data }) => {
+        markLoaded();
         if (active && data?.goal_weight) setGoalWeight(data.goal_weight);
       });
 
@@ -320,6 +328,7 @@ export default function DashboardPage() {
       .order('created_at', { ascending: false })
       .limit(120)
       .then(({ data }) => {
+        markLoaded();
         if (active && data) setMeasurements(data);
       });
 
@@ -462,6 +471,7 @@ export default function DashboardPage() {
     { href: '/tools', label: ar ? 'الحاسبات' : 'Calculators', Icon: Calculator },
   ];
 
+  if (authLoading || dataLoading) return <DashboardSkeleton />;
   if (!user) return null;
 
   return (

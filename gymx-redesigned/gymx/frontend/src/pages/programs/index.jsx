@@ -1,5 +1,6 @@
 import { useRef, useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/router';
+import { Sk } from '../../components/ui/Skeleton';
 import { motion, useInView, AnimatePresence } from 'motion/react';
 import {
   ChevronDown, Calendar, Users, Target, Zap, CheckCircle2,
@@ -163,7 +164,7 @@ const DAY_STRUCTURE = [
 // ══════════════════════════════════════════
 // Components
 // ══════════════════════════════════════════
-function ProgramCard({ program, index, highlighted = false, myProgramTitle = null, onChoose, onDelete, busy = false, confirmingSwitch = false, confirmingDelete = false }) {
+function ProgramCard({ program, index, highlighted = false, myProgramTitle = null, programLoading = false, onChoose, onDelete, busy = false, confirmingSwitch = false, confirmingDelete = false }) {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-40px' });
   const [open, setOpen] = useState(highlighted);
@@ -577,7 +578,7 @@ function ProgramCard({ program, index, highlighted = false, myProgramTitle = nul
               </motion.div>
 
               {/* Banner لو مسجل في برنامج تاني */}
-              {hasOtherProgram && (
+              {!programLoading && hasOtherProgram && (
                 <motion.div
                   initial={{ opacity: 0, y: -6 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -633,6 +634,8 @@ function ProgramCard({ program, index, highlighted = false, myProgramTitle = nul
                   <>
                     <AlertTriangle size={15} /> متأكد؟ دوس تاني للتأكيد
                   </>
+                ) : programLoading ? (
+                  <Sk w={72} h={11} />
                 ) : (
                   <>
                     <Zap size={15} /> {myProgramTitle ? 'بدّل البرنامج' : 'ابدأ البرنامج'}
@@ -885,6 +888,7 @@ export default function ProgramsPage() {
   const filterProgram = router.query.program || null;
   // برنامج واحد بس في أي وقت — بنقرا الصف النشط
   const [myProgram, setMyProgram] = useState(null);
+  const [programLoading, setProgramLoading] = useState(true);
   const [programBusy, setProgramBusy] = useState(false);
   // تأكيد بخطوتين جوه الصفحة بدل confirm() الأصلي، لأن متصفحات التطبيقات (تليجرام/واتساب)
   // ممكن تمنع الـ popup فميحصلش أي حاجة لما اليوزر يدوس بدّل.
@@ -895,6 +899,7 @@ export default function ProgramsPage() {
   const loadMyProgram = useCallback(async () => {
     if (!user?.id) {
       setMyProgram(null);
+      setProgramLoading(false);
       return;
     }
     const { data } = await supabase
@@ -905,6 +910,7 @@ export default function ProgramsPage() {
       .order('started_at', { ascending: false })
       .limit(1);
     setMyProgram((data && data[0]) || null);
+    setProgramLoading(false);
   }, [user?.id]);
 
   useEffect(() => {
@@ -1036,6 +1042,7 @@ export default function ProgramsPage() {
               index={i}
               highlighted={Boolean(filterProgram)}
               myProgramTitle={myProgramTitle}
+              programLoading={programLoading}
               onChoose={chooseProgram}
               onDelete={deleteProgram}
               busy={programBusy}
