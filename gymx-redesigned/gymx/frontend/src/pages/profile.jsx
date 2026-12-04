@@ -1351,9 +1351,9 @@ export default function ProfilePage() {
                     </div>
                   ) : (
                     enrolledPrograms.map((prog) => {
-                      const primaryTitle = prog.program_title || prog.program_title_ar;
+                      const primaryTitle = prog.program_title_ar || prog.program_title;
                       const secondaryTitle = prog.program_title && prog.program_title_ar && prog.program_title !== prog.program_title_ar
-                        ? prog.program_title_ar
+                        ? prog.program_title
                         : null;
                       return (
                         <div
@@ -1371,7 +1371,7 @@ export default function ProfilePage() {
                                 {primaryTitle}
                               </p>
                               {secondaryTitle && (
-                                <p style={{ fontSize: '0.75rem', color: 'var(--volt-bright)', marginTop: 2, marginBottom: 0 }}>
+                                <p dir="ltr" style={{ fontSize: '0.75rem', color: 'var(--volt-bright)', marginTop: 2, marginBottom: 0, textAlign: 'right' }}>
                                   {secondaryTitle}
                                 </p>
                               )}
