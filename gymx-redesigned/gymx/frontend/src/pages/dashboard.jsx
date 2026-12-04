@@ -2,7 +2,8 @@ import { useState, useEffect, useRef } from 'react';
 import { DashboardSkeleton } from '../components/ui/Skeleton';
 import { useForm } from 'react-hook-form';
 import { FieldError, numberRule } from '../components/ui/FieldError';
-import { motion, useInView } from 'motion/react';
+import { motion, AnimatePresence, useInView } from 'motion/react';
+import CountUp from '../components/ui/CountUp';
 import {
   Dumbbell, Flame, Target, ChevronRight, Plus, BarChart2,
   Clock, CheckCircle, Zap, Scale, ClipboardList, Utensils, Calculator, Check, Ruler,
@@ -51,7 +52,7 @@ function GlassCard({ children, style = {}, accentColor }) {
   );
 }
 
-function StatBox({ icon: Icon, label, value, sub, accent = 'var(--volt)', delay = 0 }) {
+function StatBox({ icon: Icon, label, value, sub, accent = 'var(--volt)', delay = 0, count, decimals = 0, suffix = '' }) {
   return (
     <Reveal delay={delay}>
       <GlassCard accentColor={accent} style={{ padding: '20px 22px' }}>
@@ -95,7 +96,14 @@ function StatBox({ icon: Icon, label, value, sub, accent = 'var(--volt)', delay 
             lineHeight: 1,
           }}
         >
-          {value}
+          {typeof count === 'number' && Number.isFinite(count) ? (
+            <>
+              <CountUp value={count} decimals={decimals} />
+              {suffix}
+            </>
+          ) : (
+            value
+          )}
         </div>
         <div
           style={{
@@ -227,6 +235,7 @@ export default function DashboardPage() {
   const [sessions, setSessions] = useState([]);
   const [weightLog, setWeightLog] = useState([]);
   const weightForm = useForm({ mode: 'onTouched', defaultValues: { v: '' } });
+  const [weightSaved, setWeightSaved] = useState(false);
   const [loadingWeight, setLoadingWeight] = useState(false);
   const [measurements, setMeasurements] = useState([]);
   const [measKind, setMeasKind] = useState('waist');
@@ -426,6 +435,8 @@ export default function DashboardPage() {
     if (data) setWeightLog(data);
     weightForm.reset({ v: '' });
     setLoadingWeight(false);
+    setWeightSaved(true);
+    setTimeout(() => setWeightSaved(false), 1600);
     toast.success(ar ? 'تم تسجيل الوزن' : 'Weight logged');
   });
 
@@ -575,16 +586,20 @@ export default function DashboardPage() {
               sub={trainedToday ? (ar ? '+1 اليوم' : '+1 today') : null}
               accent="var(--volt)"
               delay={0.05}
+              count={streak || undefined}
+              suffix={ar ? ' يوم' : ' d'}
             />
-            <StatBox icon={Dumbbell} label={ar ? 'جلسات الشهر' : 'SESSIONS/MO'} value={totalSessions || '—'} accent="var(--volt-bright)" delay={0.1} />
+            <StatBox icon={Dumbbell} label={ar ? 'جلسات الشهر' : 'SESSIONS/MO'} value={totalSessions || '—'} accent="var(--volt-bright)" delay={0.1} count={totalSessions || undefined} />
             <StatBox
               icon={Scale}
               label={ar ? 'الوزن الحالي' : 'CURRENT WEIGHT'}
               value={currentWeight !== '—' ? `${currentWeight}` : '—'}
               accent="var(--chalk)"
               delay={0.15}
+              count={currentWeight !== '—' ? Number(currentWeight) : undefined}
+              decimals={1}
             />
-            <StatBox icon={Target} label={ar ? 'برامج نشطة' : 'ACTIVE PROGRAMS'} value={programs.length || '—'} accent="var(--volt)" delay={0.2} />
+            <StatBox icon={Target} label={ar ? 'برامج نشطة' : 'ACTIVE PROGRAMS'} value={programs.length || '—'} accent="var(--volt)" delay={0.2} count={programs.length || undefined} />
           </div>
 
           {/* LAST WORKOUT */}
@@ -659,7 +674,31 @@ export default function DashboardPage() {
                     className="btn btn-primary"
                     style={{ padding: '9px 14px', fontSize: '0.8rem' }}
                   >
-                    <Plus size={14} /> {ar ? 'سجل' : 'LOG'}
+                    <AnimatePresence mode="wait" initial={false}>
+                      {weightSaved ? (
+                        <motion.span
+                          key="saved"
+                          initial={{ scale: 0.4, opacity: 0 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          exit={{ scale: 0.6, opacity: 0 }}
+                          transition={{ type: 'spring', stiffness: 500, damping: 22 }}
+                          style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                        >
+                          <Check size={14} strokeWidth={3} /> {ar ? 'تم' : 'DONE'}
+                        </motion.span>
+                      ) : (
+                        <motion.span
+                          key="idle"
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.12 }}
+                          style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                        >
+                          <Plus size={14} /> {ar ? 'سجل' : 'LOG'}
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
                   </motion.button>
                 </div>
                 <FieldError error={weightForm.formState.errors.v} />
@@ -776,12 +815,18 @@ export default function DashboardPage() {
                   </p>
                 ) : (
                   weightLog.slice(0, 5).map((entry, i) => (
-                    <WeightEntry
+                    <motion.div
                       key={entry.id || i}
-                      date={new Date(entry.logged_at).toLocaleDateString(dateLocale, { month: 'short', day: 'numeric' })}
-                      weight={entry.weight}
-                      change={i < weightLog.length - 1 ? entry.weight - weightLog[i + 1].weight : 0}
-                    />
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.35, delay: i * 0.06, ease: [0.25, 0.46, 0.45, 0.94] }}
+                    >
+                      <WeightEntry
+                        date={new Date(entry.logged_at).toLocaleDateString(dateLocale, { month: 'short', day: 'numeric' })}
+                        weight={entry.weight}
+                        change={i < weightLog.length - 1 ? entry.weight - weightLog[i + 1].weight : 0}
+                      />
+                    </motion.div>
                   ))
                 )}
               </GlassCard>

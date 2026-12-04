@@ -10,7 +10,7 @@ import { WorkoutSkeleton } from '../components/ui/Skeleton';
 import { motion, AnimatePresence, useInView } from 'motion/react';
 import {
   CheckCircle2, Circle, Dumbbell, Scale, Flame,
-  ChevronDown, ChevronUp, Plus, Save,
+  ChevronDown, ChevronUp, Plus, Save, Check,
   Calendar, ArrowRight, Clock, Trash2,
 } from 'lucide-react';
 import Head from 'next/head';
@@ -255,9 +255,7 @@ function ExerciseRow({ index, exercise, checked, onToggle, delay, isLast }) {
         </div>
       </div>
 
-      <motion.div
-        animate={{ scale: checked ? [1, 1.15, 1] : 1 }}
-        transition={{ duration: 0.2 }}
+      <div
         style={{
           width: 40,
           height: 40,
@@ -268,9 +266,19 @@ function ExerciseRow({ index, exercise, checked, onToggle, delay, isLast }) {
         }}
       >
         {checked
-          ? <CheckCircle2 size={22} color="var(--volt)" />
+          ? (
+            <motion.span
+              key="done"
+              initial={{ scale: 0.3, rotate: -40, opacity: 0 }}
+              animate={{ scale: 1, rotate: 0, opacity: 1 }}
+              transition={{ type: 'spring', stiffness: 600, damping: 18 }}
+              style={{ display: 'flex' }}
+            >
+              <CheckCircle2 size={22} color="var(--volt)" />
+            </motion.span>
+          )
           : <Circle size={22} color="var(--ash)" strokeWidth={1.6} />}
-      </motion.div>
+      </div>
     </motion.div>
   );
 }
@@ -504,6 +512,7 @@ export default function WorkoutPage() {
   const [openDay, setOpenDay]             = useState(null);
   const [savingDay, setSavingDay]         = useState(null);
   const [loggingWeight, setLoggingWeight] = useState(false);
+  const [weightSavedTick, setWeightSavedTick] = useState(false);
   const [activeProgram] = useState(0);
   const [loading, setLoading]             = useState(true);
   const [deletingProgram, setDeletingProgram] = useState(false);
@@ -576,6 +585,8 @@ export default function WorkoutPage() {
     } else {
       toast.success('اتسجل الوزن');
       weightForm.reset({ v: '' });
+      setWeightSavedTick(true);
+      setTimeout(() => setWeightSavedTick(false), 1600);
       await fetchAll();
     }
     setLoggingWeight(false);
@@ -892,8 +903,33 @@ export default function WorkoutPage() {
                         whiteSpace: 'nowrap',
                       }}
                     >
-                      <Plus size={15} />
-                      سجل
+                      <AnimatePresence mode="wait" initial={false}>
+                        {weightSavedTick ? (
+                          <motion.span
+                            key="saved"
+                            initial={{ scale: 0.4, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            exit={{ scale: 0.6, opacity: 0 }}
+                            transition={{ type: 'spring', stiffness: 500, damping: 22 }}
+                            style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                          >
+                            <Check size={15} strokeWidth={3} />
+                            تم
+                          </motion.span>
+                        ) : (
+                          <motion.span
+                            key="idle"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.12 }}
+                            style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                          >
+                            <Plus size={15} />
+                            سجل
+                          </motion.span>
+                        )}
+                      </AnimatePresence>
                     </motion.button>
                   </div>
                   <FieldError error={weightForm.formState.errors.v} />
