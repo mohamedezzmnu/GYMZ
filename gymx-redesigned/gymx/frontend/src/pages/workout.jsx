@@ -6,6 +6,7 @@
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { useConfirm } from '../components/ui/ConfirmDialog';
 import { WorkoutSkeleton } from '../components/ui/Skeleton';
 import { motion, AnimatePresence, useInView } from 'motion/react';
 import {
@@ -500,6 +501,7 @@ function DayCard({ dayIndex, dayLabel, exercises, isOpen, onToggle, onSave, isSa
 // الصفحة الرئيسية
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 export default function WorkoutPage() {
+  const { confirm: askConfirm, dialog: confirmDialog } = useConfirm();
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
 
@@ -570,7 +572,7 @@ export default function WorkoutPage() {
   const deleteProgram = async () => {
     const prog = userPrograms[0];
     if (!user?.id || !prog) return;
-    if (!confirm(`هتمسح ${prog.program_title}. سجل تمارينك هيفضل زي ما هو. تمام؟`)) return;
+    if (!(await askConfirm(`هتمسح ${prog.program_title}. سجل تمارينك هيفضل زي ما هو. تمام؟`))) return;
     setDeletingProgram(true);
     await supabase.from('user_programs').delete().eq('id', prog.id).eq('user_id', user.id);
     const { data: left } = await supabase.from('user_programs').select('id').eq('id', prog.id);
@@ -605,6 +607,7 @@ export default function WorkoutPage() {
 
   return (
     <>
+      {confirmDialog}
       <Head>
         <title>سجل الجلسة — GYMZ</title>
       </Head>

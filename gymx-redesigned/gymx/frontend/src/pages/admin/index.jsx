@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { useConfirm } from '../../components/ui/ConfirmDialog';
 import { motion, useInView } from 'motion/react';
 import {
   Users, Dumbbell, LayoutGrid, ShieldAlert,
@@ -83,6 +84,7 @@ function RoleBadge({ role }) {
 
 // ── main ──────────────────────────────────────────────────
 export default function AdminPage() {
+  const { confirm: askConfirm, dialog: confirmDialog } = useConfirm();
   const { user, loading } = useAuth();
   const router = useRouter();
 
@@ -251,7 +253,7 @@ export default function AdminPage() {
   // ── delete user ──────────────────────────────────────────
   async function deleteUser(uid) {
     if (uid === user.id) { toast.error('مش تقدر تحذف نفسك'); return; }
-    if (!confirm('متأكد إنك عايز تحذف اليوزر ده؟')) return;
+    if (!(await askConfirm('متأكد إنك عايز تحذف اليوزر ده؟'))) return;
     setDeletingId(uid);
     const { error } = await supabase.rpc('delete_user_permanently', { user_id: uid });
     if (error) { toast.error('فشل الحذف — تحقق من الـ RLS policies'); }
@@ -381,7 +383,7 @@ export default function AdminPage() {
   }
 
   async function deleteFoodEntry(barcode) {
-    if (!confirm('متأكد إنك عايز تحذف المنتج ده؟')) return;
+    if (!(await askConfirm('متأكد إنك عايز تحذف المنتج ده؟'))) return;
     setDeletingFoodBarcode(barcode);
     const { error } = await supabase.from('community_foods').delete().eq('barcode', barcode);
     if (error) toast.error('فشل الحذف');
@@ -410,6 +412,7 @@ export default function AdminPage() {
 
   return (
     <>
+      {confirmDialog}
       <Head><title>Admin — GYMZ</title></Head>
 
       {/* ambient bg */}

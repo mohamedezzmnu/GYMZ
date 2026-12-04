@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { useConfirm } from '../components/ui/ConfirmDialog';
 import { motion, useInView, AnimatePresence } from 'motion/react';
 import {
   Mail, Calendar, Target, Dumbbell, TrendingUp,
@@ -981,6 +982,7 @@ function ImportDataSection({ user }) {
 // PROFILE PAGE
 // ═══════════════════════════════════════════════════════════
 export default function ProfilePage() {
+  const { confirm: askConfirm, dialog: confirmDialog } = useConfirm();
   const { user, logout, loading: authLoading } = useAuth();
   const router = useRouter();
   const [enrolledPrograms, setEnrolledPrograms] = useState([]);
@@ -998,7 +1000,7 @@ export default function ProfilePage() {
   const leaveProgram = async (prog) => {
     if (!user?.id || !prog) return;
     const title = prog.program_title || prog.program_title_ar || 'البرنامج';
-    if (!confirm(`هتمسح ${title}. سجل تمارينك هيفضل زي ما هو. تمام؟`)) return;
+    if (!(await askConfirm(`هتمسح ${title}. سجل تمارينك هيفضل زي ما هو. تمام؟`))) return;
     await supabase.from('user_programs').delete().eq('id', prog.id).eq('user_id', user.id);
     const { data: left } = await supabase.from('user_programs').select('id').eq('id', prog.id);
     if (left && left.length > 0) {
@@ -1139,6 +1141,7 @@ export default function ProfilePage() {
 
   return (
     <>
+      {confirmDialog}
       <Head>
         <title>حسابي — GYMZ</title>
       </Head>
