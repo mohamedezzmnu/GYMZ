@@ -927,3 +927,27 @@ input, textarea, select {
 .card-hover { transition: transform 0.15s cubic-bezier(.2,.9,.3,1.2), border-color var(--transition-base), background var(--transition-base); }
 .card-hover:active { transform: scale(0.98); }
 @media (prefers-reduced-motion: reduce) { .card-hover:active { transform: none; } }
+
+/* ── Skeleton loading placeholders ───────────────────────── */
+.sk {
+  position: relative;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.075);
+}
+.sk::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
+  animation: sk-sweep 1.35s ease-in-out infinite;
+}
+.sk-card {
+  border: 1px solid rgba(150, 150, 150, 0.10);
+}
+@keyframes sk-sweep {
+  100% { transform: translateX(100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk::after { animation: none; }
+}
