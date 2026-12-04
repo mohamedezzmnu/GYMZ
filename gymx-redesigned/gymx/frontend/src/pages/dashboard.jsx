@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { DashboardSkeleton } from '../components/ui/Skeleton';
+import { useForm } from 'react-hook-form';
+import { FieldError, numberRule } from '../components/ui/FieldError';
 import { motion, useInView } from 'motion/react';
 import {
   Dumbbell, Flame, Target, ChevronRight, Plus, BarChart2,
@@ -224,16 +226,16 @@ export default function DashboardPage() {
   const [programs, setPrograms] = useState([]);
   const [sessions, setSessions] = useState([]);
   const [weightLog, setWeightLog] = useState([]);
-  const [newWeight, setNewWeight] = useState('');
+  const weightForm = useForm({ mode: 'onTouched', defaultValues: { v: '' } });
   const [loadingWeight, setLoadingWeight] = useState(false);
   const [measurements, setMeasurements] = useState([]);
   const [measKind, setMeasKind] = useState('waist');
-  const [measValue, setMeasValue] = useState('');
+  const measForm = useForm({ mode: 'onTouched', defaultValues: { v: '' } });
   const [savingMeas, setSavingMeas] = useState(false);
   const [weekDays, setWeekDays] = useState([]);
   const [streak, setStreak] = useState(0);
   const [goalWeight, setGoalWeight] = useState(null);
-  const [goalInput, setGoalInput] = useState('');
+  const goalForm = useForm({ mode: 'onTouched', defaultValues: { v: '' } });
   const [editingGoal, setEditingGoal] = useState(false);
   const [savingGoal, setSavingGoal] = useState(false);
 
@@ -338,12 +340,8 @@ export default function DashboardPage() {
   }, [user, authLoading, ar, router]);
 
   // حفظ هدف الوزن عن طريق دالة set_goal_weight في Supabase (بتعدّل goal_weight بس)
-  const saveGoal = async () => {
-    const parsed = parseFloat(goalInput);
-    if (!goalInput || Number.isNaN(parsed) || parsed < 20 || parsed > 400) {
-      toast.error(ar ? 'أدخل هدف صحيح بالكيلو' : 'Enter a valid goal in kg');
-      return;
-    }
+  const saveGoal = goalForm.handleSubmit(async ({ v }) => {
+    const parsed = parseFloat(v);
     if (!user?.id) return;
     setSavingGoal(true);
     const { data, error } = await supabase.rpc('set_goal_weight', { goal: parsed });
@@ -353,10 +351,10 @@ export default function DashboardPage() {
       return;
     }
     setGoalWeight(parsed);
-    setGoalInput('');
+    goalForm.reset({ v: '' });
     setEditingGoal(false);
     toast.success(ar ? 'تم حفظ هدفك' : 'Goal saved');
-  };
+  });
 
   // أحدث قراءتين لكل نوع قياس (الأحدث الأول)
   const latestByKind = measurements.reduce((acc, m) => {
@@ -374,12 +372,8 @@ export default function DashboardPage() {
     { id: 'shoulders', ar: 'الأكتاف', downGood: false, hint: 'حوالين كتفيك من أوسع نقطة' },
   ];
 
-  const saveMeasurement = async () => {
-    const parsed = parseFloat(measValue);
-    if (!measValue || Number.isNaN(parsed) || parsed <= 0 || parsed >= 400) {
-      toast.error(ar ? 'أدخل قياس صحيح بالسنتيمتر' : 'Enter a valid measurement in cm');
-      return;
-    }
+  const saveMeasurement = measForm.handleSubmit(async ({ v }) => {
+    const parsed = parseFloat(v);
     if (!user?.id) return;
     setSavingMeas(true);
     const { error } = await supabase.from('measurements').insert({
@@ -394,7 +388,7 @@ export default function DashboardPage() {
       return;
     }
     toast.success(ar ? 'تم تسجيل القياس' : 'Measurement logged');
-    setMeasValue('');
+    measForm.reset({ v: '' });
     const { data } = await supabase
       .from('measurements')
       .select('*')
@@ -403,14 +397,10 @@ export default function DashboardPage() {
       .order('created_at', { ascending: false })
       .limit(120);
     if (data) setMeasurements(data);
-  };
+  });
 
-  const logWeight = async () => {
-    const parsed = parseFloat(newWeight);
-    if (!newWeight || Number.isNaN(parsed) || parsed <= 0) {
-      toast.error(ar ? 'أدخل وزن صحيح' : 'Enter a valid weight');
-      return;
-    }
+  const logWeight = weightForm.handleSubmit(async ({ v }) => {
+    const parsed = parseFloat(v);
     if (!user?.id) return;
 
     setLoadingWeight(true);
@@ -434,10 +424,10 @@ export default function DashboardPage() {
       .limit(10);
 
     if (data) setWeightLog(data);
-    setNewWeight('');
+    weightForm.reset({ v: '' });
     setLoadingWeight(false);
     toast.success(ar ? 'تم تسجيل الوزن' : 'Weight logged');
-  };
+  });
 
   const now = new Date();
   const thisMonth = now.getMonth();
@@ -649,13 +639,16 @@ export default function DashboardPage() {
 
                 <div style={{ display: 'flex', gap: 8, marginBottom: 4 }}>
                   <input
-                    className="input"
+                    className={`input${weightForm.formState.errors.v ? ' is-invalid' : ''}`}
                     type="number"
                     step="0.1"
+                    inputMode="decimal"
+                    aria-invalid={!!weightForm.formState.errors.v}
                     placeholder={ar ? 'وزنك اليوم (kg)' : "Today's weight (kg)"}
-                    value={newWeight}
-                    onChange={(e) => setNewWeight(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && logWeight()}
+                    {...weightForm.register('v', numberRule({ min: 30, max: 300,
+                      required: ar ? 'اكتب وزنك بالكيلو' : 'Enter your weight in kg',
+                      range: ar ? 'الوزن لازم يكون بين 30 و 300 كجم' : 'Weight must be between 30 and 300 kg' }))}
+                    onKeyDown={(e) => e.key === 'Enter' && logWeight(e)}
                     style={{ flex: 1, padding: '9px 12px', fontSize: '0.875rem' }}
                   />
                   <motion.button
@@ -669,6 +662,7 @@ export default function DashboardPage() {
                     <Plus size={14} /> {ar ? 'سجل' : 'LOG'}
                   </motion.button>
                 </div>
+                <FieldError error={weightForm.formState.errors.v} />
 
                 {currentWeight !== '—' && (
                   <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, margin: '10px 0 0' }}>
@@ -700,15 +694,19 @@ export default function DashboardPage() {
                       {ar ? '+ حدّد هدفك بالكيلو عشان تتابع تقدمك' : '+ Set your goal weight'}
                     </button>
                   ) : (
-                    <div style={{ display: 'flex', gap: 8, margin: '8px 0 14px' }}>
+                    <div style={{ margin: '8px 0 14px' }}>
+                    <div style={{ display: 'flex', gap: 8 }}>
                       <input
-                        className="input"
+                        className={`input${goalForm.formState.errors.v ? ' is-invalid' : ''}`}
                         type="number"
                         step="0.5"
+                        inputMode="decimal"
+                        aria-invalid={!!goalForm.formState.errors.v}
                         placeholder={ar ? 'هدفك (كجم)' : 'Goal (kg)'}
-                        value={goalInput}
-                        onChange={(e) => setGoalInput(e.target.value)}
-                        onKeyDown={(e) => e.key === 'Enter' && saveGoal()}
+                        {...goalForm.register('v', numberRule({ min: 20, max: 400,
+                          required: ar ? 'اكتب هدفك بالكيلو' : 'Enter your goal in kg',
+                          range: ar ? 'الهدف لازم يكون بين 20 و 400 كجم' : 'Goal must be between 20 and 400 kg' }))}
+                        onKeyDown={(e) => e.key === 'Enter' && saveGoal(e)}
                         style={{ flex: 1, padding: '9px 12px', fontSize: '0.875rem' }}
                       />
                       <button
@@ -723,13 +721,15 @@ export default function DashboardPage() {
                       {goalWeight && (
                         <button
                           type="button"
-                          onClick={() => { setEditingGoal(false); setGoalInput(''); }}
+                          onClick={() => { setEditingGoal(false); goalForm.reset({ v: '' }); }}
                           className="btn btn-outline"
                           style={{ padding: '9px 12px', fontSize: '0.8rem' }}
                         >
                           {ar ? 'إلغاء' : 'CANCEL'}
                         </button>
                       )}
+                    </div>
+                    <FieldError error={goalForm.formState.errors.v} />
                     </div>
                   )
                 ) : null)}
@@ -814,13 +814,16 @@ export default function DashboardPage() {
                     ))}
                   </select>
                   <input
-                    className="input"
+                    className={`input${measForm.formState.errors.v ? ' is-invalid' : ''}`}
                     type="number"
                     step="0.5"
+                    inputMode="decimal"
+                    aria-invalid={!!measForm.formState.errors.v}
                     placeholder={ar ? 'سم' : 'cm'}
-                    value={measValue}
-                    onChange={(e) => setMeasValue(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && saveMeasurement()}
+                    {...measForm.register('v', numberRule({ min: 1, max: 399,
+                      required: ar ? 'اكتب القياس بالسنتيمتر' : 'Enter the measurement in cm',
+                      range: ar ? 'القياس لازم يكون بين 1 و 399 سم' : 'Measurement must be between 1 and 399 cm' }))}
+                    onKeyDown={(e) => e.key === 'Enter' && saveMeasurement(e)}
                     style={{ width: 80, padding: '9px 12px', fontSize: '0.875rem' }}
                   />
                   <motion.button
@@ -834,7 +837,8 @@ export default function DashboardPage() {
                     <Plus size={14} /> {ar ? 'سجل' : 'LOG'}
                   </motion.button>
                 </div>
-                <p style={{ color: 'var(--ash-light)', fontSize: '0.7rem', fontFamily: 'var(--font-body)', margin: '-6px 0 14px' }}>
+                <FieldError error={measForm.formState.errors.v} />
+                <p style={{ color: 'var(--ash-light)', fontSize: '0.7rem', fontFamily: 'var(--font-body)', margin: '6px 0 14px' }}>
                   {ar
                     ? `${MEAS_KINDS.find((k) => k.id === measKind)?.ar}: ${MEAS_KINDS.find((k) => k.id === measKind)?.hint}`
                     : MEAS_KINDS.find((k) => k.id === measKind)?.hint}

@@ -951,3 +951,11 @@ input, textarea, select {
 @media (prefers-reduced-motion: reduce) {
   .sk::after { animation: none; }
 }
+
+/* حقل فيه خطأ تحقق */
+.input.is-invalid,
+.input.is-invalid:hover,
+.input.is-invalid:focus {
+  border-color: #ff8a5c;
+  box-shadow: 0 0 0 3px rgba(255, 138, 92, 0.16);
+}

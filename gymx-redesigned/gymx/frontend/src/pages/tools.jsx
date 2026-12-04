@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import { FieldError, numberRule } from '../components/ui/FieldError';
 import { motion, AnimatePresence } from 'motion/react';
 import { Calculator, Zap, Target, Scale, Activity, Flame, Dumbbell, Lightbulb } from 'lucide-react';
 import Head from 'next/head';
@@ -7,11 +9,23 @@ import { calculateCalorieEstimate, CALORIE_SCOPE, SCOPE_CONFIRMATION } from '../
 // ── TDEE Calculator ────────────────────────────────────────
 function TDEECalc() {
   // قيم مبدئية حقيقية (نفس الـ placeholders) عشان أول ضغطة تحسب تشتغل على طول
-  const [form, setForm] = useState({ age:'25', weight:'80', height:'175', gender:'male', activity:'moderate' });
+  const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm({
+    mode: 'onTouched',
+    defaultValues: { age:'25', weight:'80', height:'175', gender:'male', activity:'moderate', scopeAccepted: false },
+  });
+  const form = watch();
   const [result, setResult] = useState(null);
-
   const [error, setError] = useState('');
-  const [scopeAccepted, setScopeAccepted] = useState(false);
+  // أي تغيير في الحقول بيمسح النتيجة القديمة
+  useEffect(() => {
+    const sub = watch(() => { setResult(null); setError(''); });
+    return () => sub.unsubscribe();
+  }, [watch]);
+  const rules = {
+    age: { validate: (v) => { const n = Number(v); if (v === '' || !Number.isInteger(n)) return 'اكتب سن صحيح من 18 إلى 100 سنة.'; return n >= 18 && n <= 100 ? true : 'اكتب سن صحيح من 18 إلى 100 سنة. الأداة للبالغين فقط.'; } },
+    weight: numberRule({ min: 30, max: 250, required: 'اكتب وزنك بالكيلو.', range: 'اكتب وزن من 30 إلى 250 كجم. خارج النطاق ده تحتاج تقييم مختص.' }),
+    height: numberRule({ min: 100, max: 250, required: 'اكتب طولك بالسنتيمتر.', range: 'اكتب طول من 100 إلى 250 سم. اتأكد من الوحدة.' }),
+  };
   const activityLevels = [
     { value:'sedentary', label:'خامل (بدون رياضة)' },
     { value:'light', label:'خفيف (1-3 أيام/أسبوع)' },
@@ -19,13 +33,11 @@ function TDEECalc() {
     { value:'active', label:'نشيط (6-7 أيام/أسبوع)' },
     { value:'veryActive', label:'نشيط جداً (شغل جسدي)' },
   ];
-  const updateForm = (next) => { setForm(next); setResult(null); setError(''); };
-  const calculate = () => {
+  const calculate = handleSubmit((vals) => {
     setResult(null);
-    if (!scopeAccepted) { setError('راجع شروط الاستخدام التقديري ووافق عليها الأول.'); return; }
-    try { setResult(calculateCalorieEstimate(form)); setError(''); }
+    try { setResult(calculateCalorieEstimate(vals)); setError(''); }
     catch (e) { setError(e.message); }
-  };
+  });
 
   return (
     <div>
@@ -37,9 +49,11 @@ function TDEECalc() {
         ].map(({ key, label, ph, type }) => (
           <div key={key} style={key === 'height' ? { gridColumn:'1/-1' } : {}}>
             <label htmlFor={`tdee-${key}`} style={labelStyle}>{label}</label>
-            <input id={`tdee-${key}`} min={key === 'age' ? 18 : key === 'weight' ? 30 : 100} max={key === 'age' ? 100 : 250} step={key === 'age' ? 1 : 'any'} type={type} placeholder={ph} value={form[key]}
-              onChange={e => updateForm({ ...form, [key]: e.target.value })}
-              style={inputStyle} />
+            <input id={`tdee-${key}`} step={key === 'age' ? 1 : 'any'} type={type} inputMode="decimal" placeholder={ph}
+              aria-invalid={!!errors[key]}
+              {...register(key, rules[key])}
+              style={errors[key] ? { ...inputStyle, borderColor:'#ff8a5c', boxShadow:'0 0 0 3px rgba(255,138,92,0.16)' } : inputStyle} />
+            <FieldError error={errors[key]} />
           </div>
         ))}
       </div>
@@ -48,7 +62,7 @@ function TDEECalc() {
         <label style={labelStyle}>الجنس</label>
         <div style={{ display:'flex', gap:8 }}>
           {[{ v:'male', l:'ذكر' },{ v:'female', l:'أنثى' }].map(({ v, l }) => (
-            <motion.button key={v} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.9 }} transition={{ duration: 0.12 }} onClick={() => updateForm({ ...form, gender: v })}
+            <motion.button key={v} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.9 }} transition={{ duration: 0.12 }} onClick={() => setValue('gender', v, { shouldDirty: true })}
               style={{ ...toggleStyle, ...(form.gender === v ? toggleActive : {}) }}>{l}</motion.button>
           ))}
         </div>
@@ -56,15 +70,16 @@ function TDEECalc() {
 
       <div style={{ marginBottom:16 }}>
         <label htmlFor="tdee-activity" style={labelStyle}>مستوى النشاط</label>
-        <select id="tdee-activity" value={form.activity} onChange={e => updateForm({ ...form, activity: e.target.value })} style={inputStyle}>
+        <select id="tdee-activity" {...register('activity')} style={inputStyle}>
           {activityLevels.map(a => <option key={a.value} value={a.value}>{a.label}</option>)}
         </select>
       </div>
 
       <p style={{ fontSize: '0.78rem', lineHeight: 1.8, color: 'var(--ash-light)' }}>{CALORIE_SCOPE}</p>
       <label style={{ display: 'flex', gap: 8, fontSize: '0.78rem', lineHeight: 1.8, margin: '12px 0' }}>
-        <input type="checkbox" checked={scopeAccepted} onChange={e => { setScopeAccepted(e.target.checked); setResult(null); }} />{SCOPE_CONFIRMATION}
+        <input type="checkbox" aria-invalid={!!errors.scopeAccepted} {...register('scopeAccepted', { validate: (v) => v || 'راجع شروط الاستخدام التقديري ووافق عليها الأول.' })} />{SCOPE_CONFIRMATION}
       </label>
+      <FieldError error={errors.scopeAccepted} />
       {error && <p role="alert" style={{ color: '#f87171', lineHeight: 1.8 }}>{error}</p>}
       <motion.button onClick={calculate} whileTap={{ scale: 0.9 }} transition={{ duration: 0.12 }} style={calcBtn}>
         احسب احتياجك من الأكل

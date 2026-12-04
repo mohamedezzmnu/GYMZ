@@ -17,6 +17,8 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import toast from 'react-hot-toast';
+import { useForm } from 'react-hook-form';
+import { FieldError, numberRule } from '../components/ui/FieldError';
 import { supabase } from '../lib/supabaseClient';
 import { useAuth } from '../context/AuthContext';
 import { PROGRAMS } from '../data/programs';
@@ -498,7 +500,7 @@ export default function WorkoutPage() {
   const [userPrograms, setUserPrograms]   = useState([]);
   const [sessions, setSessions]           = useState([]);
   const [weightLog, setWeightLog]         = useState([]);
-  const [newWeight, setNewWeight]         = useState('');
+  const weightForm = useForm({ mode: 'onTouched', defaultValues: { v: '' } });
   const [openDay, setOpenDay]             = useState(null);
   const [savingDay, setSavingDay]         = useState(null);
   const [loggingWeight, setLoggingWeight] = useState(false);
@@ -560,13 +562,9 @@ export default function WorkoutPage() {
     setSavingDay(null);
   };
 
-  const logWeight = async () => {
+  const logWeight = weightForm.handleSubmit(async ({ v }) => {
     if (!user?.id) return;
-    const parsed = parseFloat(newWeight);
-    if (!newWeight || Number.isNaN(parsed) || parsed < 30 || parsed > 300) {
-      toast.error('أدخل وزن صحيح');
-      return;
-    }
+    const parsed = parseFloat(v);
     setLoggingWeight(true);
     const { error } = await supabase.from('weight_log').insert({
       user_id:   user.id,
@@ -577,11 +575,11 @@ export default function WorkoutPage() {
       toast.error('حصل خطأ');
     } else {
       toast.success('اتسجل الوزن');
-      setNewWeight('');
+      weightForm.reset({ v: '' });
       await fetchAll();
     }
     setLoggingWeight(false);
-  };
+  });
 
   // برنامج واحد بس — المسح بيرجعك لحالة "مفيش برنامج"
   const deleteProgram = async () => {
@@ -865,13 +863,14 @@ export default function WorkoutPage() {
 
                   <div style={{ display: 'flex', gap: 8, direction: 'rtl' }}>
                     <input
-                      className="input"
+                      className={`input${weightForm.formState.errors.v ? ' is-invalid' : ''}`}
                       type="number"
                       step="0.1"
+                      inputMode="decimal"
+                      aria-invalid={!!weightForm.formState.errors.v}
                       placeholder="الوزن بالكيلو"
-                      value={newWeight}
-                      onChange={(e) => setNewWeight(e.target.value)}
-                      onKeyDown={(e) => e.key === 'Enter' && logWeight()}
+                      {...weightForm.register('v', numberRule({ min: 30, max: 300, required: 'اكتب وزنك بالكيلو', range: 'الوزن لازم يكون بين 30 و 300 كجم' }))}
+                      onKeyDown={(e) => e.key === 'Enter' && logWeight(e)}
                       style={{
                         flex: 1,
                         padding: '10px 14px',
@@ -897,6 +896,7 @@ export default function WorkoutPage() {
                       سجل
                     </motion.button>
                   </div>
+                  <FieldError error={weightForm.formState.errors.v} />
 
                   {last7.length > 1 && (
                     <div style={{ marginTop: 14, display: 'flex', gap: 6, alignItems: 'flex-end', direction: 'ltr', height: 40 }}>
