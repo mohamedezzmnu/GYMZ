@@ -102,7 +102,7 @@ export default function PremiumGate({
         }}
       >
         <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 2, background: `linear-gradient(90deg,${accent},transparent)` }} />
-        <div style={{ width: 56, height: 56, borderRadius: 12, background: 'rgba(250,204,21,0.1)', border: `1px solid ${accent}55`, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 20 }}>
+        <div style={{ width: 56, height: 56, borderRadius: 12, background: 'rgba(255,255,255,0.04)', border: `1px solid ${accent}55`, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 20 }}>
           <Crown size={26} color={accent} />
         </div>
         <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.8rem', letterSpacing: '0.04em', color: 'var(--chalk)', marginBottom: 8 }}>
@@ -113,7 +113,7 @@ export default function PremiumGate({
         </p>
 
         {/* طريقة الدفع */}
-        <div style={{ padding: 16, background: 'rgba(250,204,21,0.07)', border: `1px solid ${accent}33`, borderRadius: 'var(--radius-sm)', marginBottom: 16 }}>
+        <div style={{ padding: 16, background: 'rgba(255,255,255,0.035)', border: `1px solid ${accent}33`, borderRadius: 'var(--radius-sm)', marginBottom: 16 }}>
           <div style={{ fontSize: '0.62rem', fontFamily: 'var(--font-mono)', color: 'var(--ash-light)', letterSpacing: '0.02em', marginBottom: 8 }}>
             ابعت على فودافون كاش
           </div>
@@ -178,12 +178,12 @@ export default function PremiumGate({
           rel="noopener noreferrer"
           style={{
             display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-            padding: '12px', background: 'rgba(37,211,102,0.1)', border: '1px solid rgba(37,211,102,0.3)',
-            borderRadius: 'var(--radius-sm)', marginBottom: 12, textDecoration: 'none', color: '#25D166',
+            padding: '12px', background: 'rgba(255,255,255,0.04)', border: '1px solid var(--glass-border)',
+            borderRadius: 'var(--radius-sm)', marginBottom: 12, textDecoration: 'none', color: 'var(--chalk)',
             fontFamily: 'var(--font-display)', fontSize: '0.95rem', letterSpacing: '0.04em',
           }}
         >
-          <MessageCircle size={16} /> ابعت السكرين شوت على واتساب
+          <MessageCircle size={16} color={accent} /> ابعت السكرين شوت على واتساب
         </a>
 
         {(error || rejected) && (

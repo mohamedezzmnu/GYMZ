@@ -351,31 +351,34 @@ export default function ToolsPage() {
     <>
       <Head><title>الحاسبات — GYMZ</title></Head>
       <div style={{ minHeight:'100vh', paddingTop:88, paddingBottom:60, position:'relative' }}>
-        <div style={{ maxWidth:680, margin:'0 auto', padding:'0 20px', position:'relative', zIndex:1 }}>
+        <div style={{ maxWidth:1080, margin:'0 auto', padding:'0 20px', position:'relative', zIndex:1 }}>
 
           {/* header */}
           <motion.div initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }} transition={{ duration:0.3 }} style={{ marginBottom:32 }}>
             <div className="mono" style={{ color:'var(--ash)', marginBottom:8 }}>أدوات ومساعدات</div>
             <h1 style={{ fontFamily:'var(--font-display)', fontWeight: 600, fontSize:'clamp(2rem,4.5vw,3rem)', letterSpacing:'-0.03em', lineHeight:1.05 }}>
-              الحاسبات <span style={{ color:'var(--accent)' }}>الرياضية</span>
+              الحاسبات <span className="accent-word" style={{ color:'var(--accent)' }}>الرياضية</span>
             </h1>
             <p style={{ color:'var(--ash-light)', marginTop:12, fontSize:'0.9rem', direction:'rtl' }}>
               احسب سعراتك اليومية، أقصى وزن تقدر ترفعه، وتوزيع أكلك — كل حاجة في مكان واحد.
             </p>
           </motion.div>
 
+          {/* على الديسكتوب: قايمة الحاسبات على الجنب والكارت جنبها */}
+          <div className="calc-layout">
           {/* tabs */}
-          <div style={{ display:'flex', gap:6, marginBottom:24, background:'var(--carbon)', border:'1px solid var(--glass-border)', borderRadius:'var(--radius-md)', padding:6 }}>
+          <div className="calc-tabs">
             {TABS.map(({ id, label, icon: Icon, desc }) => (
-              <motion.button key={id} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.9 }} transition={{ duration: 0.12 }} onClick={() => setActiveTab(id)} style={{ flex:1, padding:'10px 8px', background: activeTab === id ? 'var(--iron)' : 'transparent', border: 'none', borderRadius:'var(--radius-sm)', cursor:'pointer', transition:'background 120ms', display:'flex', flexDirection:'column', alignItems:'center', gap:4 }}>
+              <motion.button key={id} whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.98 }} transition={{ duration: 0.12 }} onClick={() => setActiveTab(id)} style={{ width:'100%', padding:'12px 14px', background: activeTab === id ? 'var(--iron)' : 'transparent', border: 'none', borderRadius:'var(--radius-sm)', cursor:'pointer', transition:'background 120ms', display:'flex', flexDirection:'row', alignItems:'center', justifyContent:'flex-start', gap:10, textAlign:'start' }}>
                 <Icon size={16} color={activeTab === id ? 'var(--accent)' : 'var(--ash)'} />
-                <span style={{ fontFamily:'var(--font-body)', fontWeight: 600, fontSize:'0.85rem', color: activeTab === id ? 'var(--chalk)' : 'var(--ash)' }}>{label}</span>
+                <span style={{ fontFamily:'var(--font-body)', fontWeight: 600, fontSize:'0.9rem', color: activeTab === id ? 'var(--chalk)' : 'var(--ash)' }}>{label}</span>
                 <span style={{ fontSize:'0.55rem', fontFamily:'var(--font-mono)', color:'var(--ash)', display:'none' }} className="tab-desc">{desc}</span>
               </motion.button>
             ))}
           </div>
 
           {/* active calc */}
+          <div className="calc-body">
           <AnimatePresence mode="wait">
             <motion.div key={activeTab}
               initial={{ opacity:0, y:8 }} animate={{ opacity:1, y:0 }} exit={{ opacity:0, y:-8 }} transition={{ duration:0.18 }}
@@ -394,6 +397,8 @@ export default function ToolsPage() {
               {ActiveComponent && <ActiveComponent />}
             </motion.div>
           </AnimatePresence>
+          </div>
+          </div>
 
         </div>
       </div>

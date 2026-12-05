@@ -26,6 +26,7 @@ import Head from 'next/head';
 import { useAuth } from '../../context/AuthContext';
 import { useRouter } from 'next/router';
 import PremiumGate from '../../components/PremiumGate';
+import { VideosSkeleton } from '../../components/ui/Skeleton';
 import SecureVideo from '../../components/SecureVideo';
 import VIDEO_EXERCISES from '../../data/videoLibrary';
 
@@ -598,12 +599,7 @@ export default function ExerciseVideosPage() {
   useEffect(() => { setPage(1); }, [debouncedSearch, bodyPart, equipment, difficulty]);
 
   if (authLoading) {
-    return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <Loader size={28} color="#facc15" style={{ animation: 'spin 1s linear infinite' }} />
-        <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
-      </div>
-    );
+    return <VideosSkeleton />;
   }
 
   if (!premium) {

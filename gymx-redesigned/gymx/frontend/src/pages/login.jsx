@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { motion } from 'motion/react';
 import toast from 'react-hot-toast';
-import { Eye, EyeOff, ArrowRight } from 'lucide-react';
+import { Eye, EyeOff, ArrowLeft, ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLang } from '../context/LangContext';
 import AuthLayout from '../components/layout/AuthLayout';
@@ -135,7 +135,7 @@ export default function LoginPage() {
         >
           {loading
             ? (ar ? 'جاري تسجيل الدخول...' : 'Signing in...')
-            : <>{ar ? 'تسجيل الدخول' : 'SIGN IN'} <ArrowRight size={16} /></>}
+            : <>{ar ? 'تسجيل الدخول' : 'SIGN IN'} {ar ? <ArrowLeft size={16} /> : <ArrowRight size={16} />}</>}
         </motion.button>
 
         <p style={{ textAlign: 'center', color: 'var(--ash)', fontSize: '0.875rem' }}>

@@ -17,10 +17,11 @@ import { EXERCISE_MUSCLES, MUSCLE_INFO } from '../../data/exerciseMuscles';
 const MUSCLE_GROUPS = ['Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Legs', 'Glutes', 'Abs', 'Calves', 'Forearms'];
 const EQUIPMENT_TYPES = ['Barbell', 'Dumbbells', 'Cable Machine', 'Bodyweight', 'Machine'];
 
+// خلفية غامقة ورا البادج عشان يبان فوق صورة التمرين
 const DIFF_META = {
-  beginner:     { bg: 'rgba(255, 255, 255, 0.05)', border: 'var(--glass-border)', text: 'var(--ash-light)', label: 'مبتدئ' },
-  intermediate: { bg: 'rgba(255, 90, 31, 0.10)',   border: 'rgba(255, 90, 31, 0.30)', text: 'var(--volt-bright)', label: 'متوسط' },
-  advanced:     { bg: 'rgba(255, 90, 31, 0.18)',   border: 'rgba(255, 90, 31, 0.50)', text: 'var(--volt)',        label: 'متقدم' },
+  beginner:     { bg: 'rgba(10, 10, 10, 0.74)', border: 'rgba(255, 255, 255, 0.22)', text: 'var(--chalk)',       label: 'مبتدئ' },
+  intermediate: { bg: 'rgba(10, 10, 10, 0.74)', border: 'rgba(255, 90, 31, 0.55)',   text: 'var(--volt-bright)', label: 'متوسط' },
+  advanced:     { bg: 'rgba(10, 10, 10, 0.78)', border: 'rgba(255, 90, 31, 0.85)',   text: 'var(--volt-bright)', label: 'متقدم' },
 };
 
 const MUSCLE_AR = {
@@ -259,7 +260,7 @@ function ExerciseSheet({ exercise, onClose }) {
         <Drawer.Content style={sheetContentStyle}>
           <Drawer.Handle style={sheetHandleStyle} />
           {ex && (
-          <div style={{ overflowY: 'auto', overscrollBehavior: 'contain' }}>
+          <div style={{ overflowY: 'auto', overscrollBehavior: 'contain', scrollbarWidth: 'thin' }}>
           {/* صورة كبيرة */}
           <div style={{ position: 'relative', height: 220 }}>
             <img
@@ -308,7 +309,7 @@ function ExerciseSheet({ exercise, onClose }) {
           </div>
 
           {/* محتوى */}
-          <div style={{ padding: '20px 24px 36px' }}>
+          <div style={{ padding: '20px 24px 88px' }}>
             <div style={{ fontSize: '0.65rem', fontFamily: 'var(--font-mono)', color: 'var(--volt)', letterSpacing: '0.02em', marginBottom: 8 }}>
               {MUSCLE_AR[ex.muscle_group]} — <EquipIcon equipment={ex.equipment} size={11} /> {EQUIP_AR[ex.equipment]}
             </div>
@@ -376,6 +377,15 @@ function ExerciseSheet({ exercise, onClose }) {
           </div>
           </div>
           )}
+          {/* تلاشي تحت عشان يبان إن فيه باقي بيتسكرول */}
+          <div
+            aria-hidden="true"
+            style={{
+              position: 'absolute', left: 0, right: 0, bottom: 0, height: 56,
+              background: 'linear-gradient(to top, rgba(14,14,14,0.99), rgba(14,14,14,0))',
+              pointerEvents: 'none',
+            }}
+          />
         </Drawer.Content>
       </Drawer.Portal>
     </Drawer.Root>
@@ -387,6 +397,12 @@ function ExerciseCard({ exercise, index, onOpen }) {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-40px' });
   const diff = DIFF_META[exercise.difficulty] || DIFF_META.beginner;
+  const [imgLoaded, setImgLoaded] = useState(false);
+  const imgRef = useRef(null);
+  useEffect(() => {
+    if (imgRef.current?.complete) setImgLoaded(true);
+  }, []);
+  const MuscleMark = MUSCLE_ICON[exercise.muscle_group];
 
   return (
     <motion.div
@@ -414,12 +430,30 @@ function ExerciseCard({ exercise, index, onOpen }) {
           aria-label={`عرض تفاصيل ${exercise.name_ar || exercise.name}`}
           style={{ position: 'relative', height: 180, overflow: 'hidden', flexShrink: 0, background: 'rgba(255, 255, 255, 0.03)', cursor: 'pointer' }}
         >
-          {/* بلوك shimmer لحد ما صورة التمرين تحمّل */}
-          <div className="sk" style={{ position: 'absolute', inset: 0, borderRadius: 0 }} />
+          {/* بلوك shimmer + أيقونة العضلة لحد ما صورة التمرين تحمّل */}
+          <div
+            className="sk"
+            style={{ position: 'absolute', inset: 0, borderRadius: 0, opacity: imgLoaded ? 0 : 1, transition: 'opacity 300ms ease' }}
+          />
+          {!imgLoaded && MuscleMark && (
+            <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
+              <MuscleMark size={44} color="rgba(255, 255, 255, 0.16)" />
+            </div>
+          )}
           <img
+            ref={imgRef}
             src={exercise.img}
             alt={exercise.name}
-            style={{ position: 'relative', width: '100%', height: '100%', objectFit: 'cover', display: 'block', transition: 'transform 350ms ease' }}
+            onLoad={() => setImgLoaded(true)}
+            style={{
+              position: 'relative',
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              display: 'block',
+              opacity: imgLoaded ? 1 : 0,
+              transition: 'transform 350ms ease, opacity 300ms ease',
+            }}
             onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.04)'; }}
             onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1)'; }}
             onError={(e) => { e.currentTarget.style.display = 'none'; }}
@@ -788,14 +822,14 @@ export default function ExercisesPage() {
       {/* Header */}
       <section style={{ padding: '56px 0 36px', borderBottom: '1px solid var(--glass-border)', position: 'relative' }}>
         <div className="bg-grid" />
-        <div className="container" style={{ position: 'relative', zIndex: 1 }}>
+        <div  style={{ position: 'relative', zIndex: 1 }}>
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
               <div className="rule-orange" />
               <span className="label-tag">مكتبة التمارين</span>
             </div>
             <h1 className="display-lg" style={{ lineHeight: 1, marginBottom: 0 }}>
-              كل <span style={{ color: 'var(--volt)' }}>التمارين</span>
+              كل <span className="accent-word" style={{ color: 'var(--volt)' }}>التمارين</span>
             </h1>
           </motion.div>
 
@@ -878,7 +912,7 @@ export default function ExercisesPage() {
           WebkitBackdropFilter: 'blur(14px)',
         }}
       >
-        <div className="container">
+        <div >
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
             <div style={{ position: 'relative', flex: '1 1 200px' }}>
               <Search size={15} style={{ position: 'absolute', left: 13, top: '50%', transform: 'translateY(-50%)', color: 'var(--ash)' }} />
@@ -951,7 +985,7 @@ export default function ExercisesPage() {
 
       {/* Grid */}
       <section style={{ padding: '32px 0 80px' }}>
-        <div className="container">
+        <div >
           <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.68rem', color: 'var(--ash)', marginBottom: 20, letterSpacing: '0.02em' }}>
             {filtered.length} تمرين
           </div>

@@ -203,7 +203,8 @@ export default function Navbar() {
   ];
 
   const userName    = user?.name || user?.email?.split('@')[0] || '';
-  const userInitial = userName.charAt(0).toUpperCase();
+  // نفس شكل أفاتار البروفايل: أول حرفين في دايرة
+  const userInitial = userName.replace(/\s+/g, ' ').trim().slice(0, 2).toUpperCase();
 
   return (
     <>
@@ -545,17 +546,17 @@ export default function Navbar() {
               >
                 <div
                   style={{
-                    width: 24,
-                    height: 24,
+                    width: 26,
+                    height: 26,
                     background: 'var(--volt)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     fontFamily: 'var(--font-display)',
                     fontWeight: 800,
-                    fontSize: '0.88rem',
+                    fontSize: '0.72rem',
                     color: '#fff',
-                    borderRadius: 'var(--radius-sm)',
+                    borderRadius: '50%',
                   }}
                 >
                   {userInitial}

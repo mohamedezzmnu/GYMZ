@@ -75,3 +75,63 @@ export function WorkoutSkeleton() {
     </Shell>
   );
 }
+
+// ── صفحات عامة: شكل الصفحة بدل السبينر الصغير على شاشة سودة ──
+function PageShell({ children }) {
+  return (
+    <div style={{ minHeight: '100vh', background: 'var(--bg)', paddingTop: 80, paddingBottom: 60 }} aria-busy="true" aria-live="polite">
+      <div style={{ maxWidth: 960, margin: '0 auto', padding: '0 20px' }}>
+        <span className="sr-only">جارٍ التحميل…</span>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export function NutritionSkeleton() {
+  return (
+    <PageShell>
+      <Sk w={110} h={12} />
+      <Sk w="46%" h={30} r={10} style={{ marginTop: 14 }} />
+      <Sk w="62%" h={12} style={{ marginTop: 12 }} />
+      <SkCard h={72} r={16} style={{ marginTop: 24 }} />
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 18, marginTop: 18 }}>
+        <SkCard h={260} r={18} />
+        <SkCard h={260} r={18} />
+        <SkCard h={260} r={18} />
+      </div>
+    </PageShell>
+  );
+}
+
+export function VideosSkeleton() {
+  return (
+    <PageShell>
+      <Sk w={120} h={12} />
+      <Sk w="40%" h={30} r={10} style={{ marginTop: 14 }} />
+      <SkCard h={56} r={14} style={{ marginTop: 22 }} />
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 16, marginTop: 18 }}>
+        {[0, 1, 2, 3, 4, 5].map((i) => <SkCard key={i} h={190} r={16} />)}
+      </div>
+    </PageShell>
+  );
+}
+
+export function ProfileSkeleton() {
+  return (
+    <PageShell>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
+        <Sk w={72} h={72} r={36} />
+        <div style={{ flex: 1 }}>
+          <Sk w="38%" h={24} r={8} />
+          <Sk w="52%" h={12} style={{ marginTop: 10 }} />
+        </div>
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 14, marginTop: 24 }}>
+        {[0, 1, 2, 3].map((i) => <SkCard key={i} h={92} r={14} />)}
+      </div>
+      <SkCard h={150} r={18} style={{ marginTop: 18 }} />
+      <SkCard h={240} r={18} style={{ marginTop: 18 }} />
+    </PageShell>
+  );
+}

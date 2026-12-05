@@ -90,7 +90,7 @@ export default function App({ Component, pageProps }) {
             <span style={{ width: 5, height: 5, borderRadius: '50%', background: 'var(--accent)', display: 'inline-block' }} />
           </div>
           <FooterLinks />
-          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', color: 'var(--ash)' }}>
+          <div style={{ fontFamily: 'var(--font-body)', fontSize: '0.78rem', color: 'var(--ash)' }}>
             © 2026 MZ Studio. جميع الحقوق محفوظة
           </div>
         </footer>

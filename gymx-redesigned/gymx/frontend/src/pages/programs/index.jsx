@@ -403,7 +403,7 @@ function ProgramCard({ program, index, highlighted = false, myProgramTitle = nul
                 margin: '0 0 14px 0',
                 direction: 'rtl',
                 fontFamily: 'var(--font-body)',
-                maxWidth: 600,
+                maxWidth: '100%',
               }}
             >
               {program.description}
@@ -1014,7 +1014,7 @@ export default function ProgramsPage() {
               <span className="label-tag">Training programs</span>
             </div>
             <h1 className="display-lg" style={{ marginBottom: 16 }}>
-              اختار <span style={{ color: 'var(--volt)' }}>برنامجك</span>
+              اختار <span className="accent-word" style={{ color: 'var(--volt)' }}>برنامجك</span>
             </h1>
             <p style={{ fontSize: '1rem', color: 'var(--ash-light)', maxWidth: 560, lineHeight: 1.8, direction: 'rtl', fontFamily: 'var(--font-body)' }}>
               4 برامج تمرين جاهزة — كل واحد ليه أسلوبه وناسه. اختار اللي يناسب مستواك ووقتك وابدأ.
@@ -1034,7 +1034,7 @@ export default function ProgramsPage() {
 
       {/* Programs */}
       <section style={{ padding: '40px 0' }}>
-        <div className="container">
+        <div className="container" style={{ maxWidth: 980 }}>
           {visiblePrograms.map((p, i) => (
             <ProgramCard
               key={p.id}
@@ -1068,7 +1068,7 @@ export default function ProgramsPage() {
               <span className="label-tag">هيكل أي يوم تمرين</span>
             </div>
             <h2 className="display-md" style={{ margin: 0 }}>
-              الترتيب <span style={{ color: 'var(--volt)' }}>الصح</span>
+              الترتيب <span className="accent-word" style={{ color: 'var(--volt)' }}>الصح</span>
             </h2>
           </motion.div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
