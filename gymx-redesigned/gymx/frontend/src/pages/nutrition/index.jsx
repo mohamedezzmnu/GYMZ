@@ -1,5 +1,6 @@
 // src/pages/nutrition/index.jsx
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, useAnimation } from 'motion/react';
 import {
   RefreshCw, ChevronDown, ChevronUp, Loader, Calculator, Droplets,
@@ -964,76 +965,199 @@ function FoodSearch() {
 }
 
 // ── مسح الباركود بالكاميرا ─────────────────────────────────
-function BarcodeScannerModal({ onDetected, onClose }) {
+function BarcodeScannerModal({ onDetected, onClose, onManual }) {
   const videoRef = useRef(null);
-  const controlsRef = useRef(null);
+  const frameRef = useRef(null);
+  const canvasRef = useRef(null);
+  const streamRef = useRef(null);
+  const rafRef = useRef(null);
   const detectedRef = useRef(false);
+  const onDetectedRef = useRef(onDetected);
   const [scanState, setScanState] = useState('starting');
+  const [slow, setSlow] = useState(false);
+  const [showManual, setShowManual] = useState(false);
+  const [torch, setTorch] = useState({ available: false, on: false });
+
+  useEffect(() => { onDetectedRef.current = onDetected; }, [onDetected]);
 
   useEffect(() => {
     let alive = true;
+    let timerSlow = null;
+    let timerManual = null;
+
+    const stopAll = () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+      const stream = streamRef.current;
+      if (stream) stream.getTracks().forEach(t => t.stop());
+      streamRef.current = null;
+    };
 
     (async () => {
       try {
-        const { BrowserMultiFormatReader } = await import('@zxing/browser');
-        const reader = new BrowserMultiFormatReader();
+        const [zxingBrowser, zxing] = await Promise.all([
+          import('@zxing/browser'),
+          import('@zxing/library'),
+        ]);
+        if (!alive) return;
 
-        const controls = await reader.decodeFromConstraints(
-          {
-            video: {
-              facingMode: { ideal: 'environment' },
-              width: { ideal: 1920 },
-              height: { ideal: 1080 },
-            },
+        const { HTMLCanvasElementLuminanceSource } = zxingBrowser;
+        const { MultiFormatReader, BinaryBitmap, HybridBinarizer, DecodeHintType, BarcodeFormat } = zxing;
+
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: 'environment' },
+            width: { ideal: 1280 },
+            height: { ideal: 720 },
+            focusMode: { ideal: 'continuous' },
           },
-          videoRef.current,
-          (result) => {
-            if (!alive || !result || detectedRef.current) return;
-            const text = (result.getText() || '').replace(/\D/g, '');
-            if (text.length >= 8 && text.length <= 14) {
+          audio: false,
+        });
+        if (!alive) {
+          stream.getTracks().forEach(t => t.stop());
+          return;
+        }
+        streamRef.current = stream;
+
+        // autofocus مستمر لو الجهاز بيسمح — أهم حاجة عشان الباركود يبقى واضح
+        const track = stream.getVideoTracks()[0];
+        try {
+          await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
+        } catch {
+          // الجهاز مش بيدعم — نكمل عادي
+        }
+        try {
+          const caps = track.getCapabilities ? track.getCapabilities() : {};
+          if (caps && caps.torch) setTorch(t => ({ ...t, available: true }));
+        } catch {
+          // تجاهل
+        }
+
+        const video = videoRef.current;
+        video.srcObject = stream;
+        await video.play().catch(() => {});
+        if (!alive) return;
+
+        const hints = new Map();
+        hints.set(DecodeHintType.POSSIBLE_FORMATS, [
+          BarcodeFormat.EAN_13, BarcodeFormat.UPC_A, BarcodeFormat.EAN_8, BarcodeFormat.UPC_E,
+        ]);
+        hints.set(DecodeHintType.TRY_HARDER, true);
+        const reader = new MultiFormatReader();
+        reader.setHints(hints);
+
+        const canvas = canvasRef.current;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+        setScanState('scanning');
+
+        let lastAt = 0;
+        let tick = 0;
+        const loop = (now) => {
+          if (!alive) return;
+          rafRef.current = requestAnimationFrame(loop);
+          if (now - lastAt < 110) return; // ~9 محاولات في الثانية
+          lastAt = now;
+
+          const vw = video.videoWidth;
+          const vh = video.videoHeight;
+          if (!vw || !vh) return;
+
+          // نحسب المنطقة اللي جوه الكادر اللي على الشاشة (object-fit: contain)
+          const vr = video.getBoundingClientRect();
+          const scale = Math.min(vr.width / vw, vr.height / vh) || 1;
+          const offX = (vr.width - vw * scale) / 2;
+          const offY = (vr.height - vh * scale) / 2;
+          const fr = frameRef.current ? frameRef.current.getBoundingClientRect() : null;
+          let sx = 0, sy = 0, sw = vw, sh = vh;
+          if (fr && scale > 0) {
+            sx = Math.max(0, (fr.left - vr.left - offX) / scale);
+            sy = Math.max(0, (fr.top - vr.top - offY) / scale);
+            sw = Math.min(vw - sx, fr.width / scale);
+            sh = Math.min(vh - sy, fr.height / scale);
+          }
+          if (sw < 40 || sh < 20) { sx = 0; sy = 0; sw = vw; sh = vh; }
+
+          tick += 1;
+          const useFull = tick % 4 === 0; // كل رابع محاولة على الصورة كلها
+          const cx = useFull ? 0 : sx;
+          const cy = useFull ? 0 : sy;
+          const cw = useFull ? vw : sw;
+          const ch = useFull ? vh : sh;
+
+          canvas.width = Math.max(1, Math.round(cw));
+          canvas.height = Math.max(1, Math.round(ch));
+          try {
+            ctx.drawImage(video, cx, cy, cw, ch, 0, 0, canvas.width, canvas.height);
+            const source = new HTMLCanvasElementLuminanceSource(canvas);
+            const bitmap = new BinaryBitmap(new HybridBinarizer(source));
+            const result = reader.decode(bitmap);
+            const text = (result && result.getText ? result.getText() : '').replace(/\D/g, '');
+            if (text.length >= 8 && text.length <= 14 && !detectedRef.current) {
               detectedRef.current = true;
               setScanState('success');
               if (typeof navigator !== 'undefined' && navigator.vibrate) {
                 navigator.vibrate([40, 30, 60]);
               }
-              controlsRef.current?.stop();
+              stopAll();
               setTimeout(() => {
-                if (alive) onDetected(text);
+                if (alive && onDetectedRef.current) onDetectedRef.current(text);
               }, 400);
             }
+          } catch {
+            // مفيش باركود في الفريم ده — نكمل
           }
-        );
+        };
+        rafRef.current = requestAnimationFrame(loop);
 
-        if (!alive) {
-          controls.stop();
-          return;
-        }
-        controlsRef.current = controls;
-        setScanState('scanning');
+        timerSlow = setTimeout(() => { if (alive) setSlow(true); }, 4000);
+        timerManual = setTimeout(() => { if (alive) setShowManual(true); }, 8000);
       } catch (err) {
         if (!alive) return;
-        setScanState(
-          err?.name === 'NotAllowedError' || err?.name === 'PermissionDeniedError' ? 'denied' : 'error'
-        );
+        const name = err && err.name;
+        if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError') {
+          setScanState('denied');
+        } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError' || name === 'OverconstrainedError') {
+          setScanState('notfound');
+        } else {
+          setScanState('error');
+        }
       }
     })();
 
     return () => {
       alive = false;
-      controlsRef.current?.stop();
+      if (timerSlow) clearTimeout(timerSlow);
+      if (timerManual) clearTimeout(timerManual);
+      stopAll();
     };
-  }, [onDetected]);
+  }, []);
+
+  const toggleTorch = async () => {
+    const stream = streamRef.current;
+    if (!stream) return;
+    const track = stream.getVideoTracks()[0];
+    if (!track) return;
+    const next = !torch.on;
+    try {
+      await track.applyConstraints({ advanced: [{ torch: next }] });
+      setTorch(t => ({ ...t, on: next }));
+    } catch {
+      // الجهاز رفض — نسيب الزرار زي ما هو
+    }
+  };
 
   const statusText = {
     starting: 'بنفتح الكاميرا...',
-    scanning: 'وجّه الكاميرا على الباركود',
+    scanning: slow ? 'قرّب الكاميرا شوية على الباركود' : 'وجّه الكاميرا على الباركود',
     success: 'تمام! اتقرا الباركود',
     denied: 'محتاجين إذن الكاميرا عشان نقدر نمسح',
     notfound: 'مقدرناش نلاقي كاميرا على الجهاز ده',
     error: 'حصلت مشكلة في فتح الكاميرا',
   }[scanState];
 
-  return (
+  if (typeof document === 'undefined') return null;
+  return createPortal(
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -1091,130 +1215,184 @@ function BarcodeScannerModal({ onDetected, onClose }) {
           <X size={16} />
         </button>
 
-        <div style={{ position: 'relative', width: '100%', aspectRatio: '3 / 4', background: '#000', overflow: 'hidden' }}>
-          <video
-            ref={videoRef}
-            muted
-            playsInline
+        {torch.available && (scanState === 'scanning' || scanState === 'success') && (
+          <button
+            type="button"
+            onClick={toggleTorch}
+            aria-label="فلاش"
             style={{
-              width: '100%',
-              height: '100%',
-              objectFit: 'cover',
-              display: scanState === 'scanning' || scanState === 'success' ? 'block' : 'none',
+              position: 'absolute',
+              top: 10,
+              right: 10,
+              zIndex: 3,
+              width: 32,
+              height: 32,
+              borderRadius: '50%',
+              background: torch.on ? 'var(--volt)' : 'rgba(8, 8, 8, 0.65)',
+              border: '1px solid var(--glass-border)',
+              color: torch.on ? '#0a0a0a' : 'var(--chalk)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
             }}
-          />
+          >
+            <Zap size={16} />
+          </button>
+        )}
 
-          {scanState === 'starting' && (
-            <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Loader size={26} color="var(--volt)" style={{ animation: 'spin 1s linear infinite' }} />
-            </div>
-          )}
+        {/* نسبة ثابتة بالـ padding بدل aspect-ratio — بتشتغل على كل المتصفحات */}
+        <div style={{ position: 'relative', width: '100%', paddingTop: '133.33%', background: '#000', overflow: 'hidden' }}>
+          <div style={{ position: 'absolute', inset: 0 }}>
+            <video
+              ref={videoRef}
+              muted
+              playsInline
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'contain',
+                display: scanState === 'scanning' || scanState === 'success' ? 'block' : 'none',
+              }}
+            />
+            <canvas ref={canvasRef} style={{ display: 'none' }} />
 
-          {(scanState === 'denied' || scanState === 'notfound' || scanState === 'error') && (
-            <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10, padding: 24, textAlign: 'center' }}>
-              <AlertTriangle size={28} color="#f87171" />
-              <span style={{ color: '#f87171', fontSize: '0.82rem', lineHeight: 1.7 }}>{statusText}</span>
-              {scanState === 'denied' && (
-                <span style={{ color: 'var(--ash-light)', fontSize: '0.7rem', lineHeight: 1.7 }}>
-                  فعّل إذن الكاميرا من إعدادات المتصفح وجرب تاني.
-                </span>
-              )}
-            </div>
-          )}
+            {scanState === 'starting' && (
+              <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Loader size={26} color="var(--volt)" style={{ animation: 'spin 1s linear infinite' }} />
+              </div>
+            )}
 
-          {(scanState === 'scanning' || scanState === 'success') && (
-            <>
-              <div
-                style={{
-                  position: 'absolute',
-                  inset: 0,
-                  boxShadow: 'inset 0 0 0 2000px rgba(0,0,0,0.28)',
-                  maskImage: 'radial-gradient(ellipse 46% 26% at 50% 50%, transparent 60%, black 61%)',
-                  pointerEvents: 'none',
-                }}
-              />
-
-              <div
-                style={{
-                  position: 'absolute',
-                  top: '37%',
-                  left: '10%',
-                  right: '10%',
-                  height: '26%',
-                  border: `2px solid ${scanState === 'success' ? '#4ade80' : 'var(--volt)'}`,
-                  borderRadius: 10,
-                  transition: 'border-color 0.25s ease',
-                  pointerEvents: 'none',
-                }}
-              >
-                {['top-left', 'top-right', 'bottom-left', 'bottom-right'].map(corner => {
-                  const [v, h] = corner.split('-');
-                  return (
-                    <div
-                      key={corner}
-                      style={{
-                        position: 'absolute',
-                        width: 18,
-                        height: 18,
-                        [v]: -2,
-                        [h]: -2,
-                        borderTop: v === 'top' ? `3px solid ${scanState === 'success' ? '#4ade80' : 'var(--volt)'}` : 'none',
-                        borderBottom: v === 'bottom' ? `3px solid ${scanState === 'success' ? '#4ade80' : 'var(--volt)'}` : 'none',
-                        borderLeft: h === 'left' ? `3px solid ${scanState === 'success' ? '#4ade80' : 'var(--volt)'}` : 'none',
-                        borderRight: h === 'right' ? `3px solid ${scanState === 'success' ? '#4ade80' : 'var(--volt)'}` : 'none',
-                        borderRadius: 4,
-                      }}
-                    />
-                  );
-                })}
-
-                {scanState === 'scanning' && (
-                  <motion.div
-                    initial={{ top: '6%' }}
-                    animate={{ top: ['6%', '90%', '6%'] }}
-                    transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-                    style={{
-                      position: 'absolute',
-                      left: '4%',
-                      right: '4%',
-                      height: 2,
-                      background: 'linear-gradient(90deg, transparent, var(--volt), transparent)',
-                      boxShadow: '0 0 8px 1px var(--volt-glow)',
-                    }}
-                  />
-                )}
-
-                {scanState === 'success' && (
-                  <motion.div
-                    initial={{ scale: 0, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={{ type: 'spring', stiffness: 320, damping: 18 }}
-                    style={{
-                      position: 'absolute',
-                      inset: 0,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      background: 'rgba(74,222,128,0.15)',
-                      borderRadius: 8,
-                    }}
-                  >
-                    <Check size={34} color="#4ade80" />
-                  </motion.div>
+            {(scanState === 'denied' || scanState === 'notfound' || scanState === 'error') && (
+              <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10, padding: 24, textAlign: 'center' }}>
+                <AlertTriangle size={28} color="#f87171" />
+                <span style={{ color: '#f87171', fontSize: '0.82rem', lineHeight: 1.7 }}>{statusText}</span>
+                {scanState === 'denied' && (
+                  <span style={{ color: 'var(--ash-light)', fontSize: '0.7rem', lineHeight: 1.7 }}>
+                    فعّل إذن الكاميرا من إعدادات المتصفح وجرب تاني.
+                  </span>
                 )}
               </div>
-            </>
-          )}
+            )}
+
+            {(scanState === 'scanning' || scanState === 'success') && (
+              <>
+                <div
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    boxShadow: 'inset 0 0 0 2000px rgba(0,0,0,0.28)',
+                    maskImage: 'radial-gradient(ellipse 46% 26% at 50% 50%, transparent 60%, black 61%)',
+                    WebkitMaskImage: 'radial-gradient(ellipse 46% 26% at 50% 50%, transparent 60%, black 61%)',
+                    pointerEvents: 'none',
+                  }}
+                />
+
+                <div
+                  ref={frameRef}
+                  style={{
+                    position: 'absolute',
+                    top: '37%',
+                    left: '10%',
+                    right: '10%',
+                    height: '26%',
+                    border: `2px solid ${scanState === 'success' ? '#4ade80' : 'var(--volt)'}`,
+                    borderRadius: 10,
+                    transition: 'border-color 0.25s ease',
+                    pointerEvents: 'none',
+                  }}
+                >
+                  {['top-left', 'top-right', 'bottom-left', 'bottom-right'].map(corner => {
+                    const [v, h] = corner.split('-');
+                    return (
+                      <div
+                        key={corner}
+                        style={{
+                          position: 'absolute',
+                          width: 18,
+                          height: 18,
+                          [v]: -2,
+                          [h]: -2,
+                          borderTop: v === 'top' ? `3px solid ${scanState === 'success' ? '#4ade80' : 'var(--volt)'}` : 'none',
+                          borderBottom: v === 'bottom' ? `3px solid ${scanState === 'success' ? '#4ade80' : 'var(--volt)'}` : 'none',
+                          borderLeft: h === 'left' ? `3px solid ${scanState === 'success' ? '#4ade80' : 'var(--volt)'}` : 'none',
+                          borderRight: h === 'right' ? `3px solid ${scanState === 'success' ? '#4ade80' : 'var(--volt)'}` : 'none',
+                          borderRadius: 4,
+                        }}
+                      />
+                    );
+                  })}
+
+                  {scanState === 'scanning' && (
+                    <motion.div
+                      initial={{ top: '6%' }}
+                      animate={{ top: ['6%', '90%', '6%'] }}
+                      transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+                      style={{
+                        position: 'absolute',
+                        left: '4%',
+                        right: '4%',
+                        height: 2,
+                        background: 'linear-gradient(90deg, transparent, var(--volt), transparent)',
+                        boxShadow: '0 0 8px 1px var(--volt-glow)',
+                      }}
+                    />
+                  )}
+
+                  {scanState === 'success' && (
+                    <motion.div
+                      initial={{ scale: 0, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      transition={{ type: 'spring', stiffness: 320, damping: 18 }}
+                      style={{
+                        position: 'absolute',
+                        inset: 0,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        background: 'rgba(74,222,128,0.15)',
+                        borderRadius: 8,
+                      }}
+                    >
+                      <Check size={34} color="#4ade80" />
+                    </motion.div>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
         </div>
 
-        <div style={{ padding: '14px 18px', display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'center' }}>
-          <ScanLine size={14} color={scanState === 'success' ? '#4ade80' : 'var(--volt)'} />
-          <span style={{ fontSize: '0.8rem', color: scanState === 'success' ? '#4ade80' : 'var(--chalk)' }}>
-            {statusText}
-          </span>
+        <div style={{ padding: '14px 18px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'center' }}>
+            <ScanLine size={14} color={scanState === 'success' ? '#4ade80' : 'var(--volt)'} />
+            <span style={{ fontSize: '0.8rem', color: scanState === 'success' ? '#4ade80' : 'var(--chalk)' }}>
+              {statusText}
+            </span>
+          </div>
+
+          {showManual && scanState === 'scanning' && (
+            <button
+              type="button"
+              onClick={onManual}
+              style={{
+                marginTop: 2,
+                padding: '8px 14px',
+                borderRadius: 'var(--radius-sm)',
+                border: '1px solid var(--glass-border)',
+                background: 'rgba(255,255,255,0.04)',
+                color: 'var(--ash-light)',
+                fontSize: '0.76rem',
+                cursor: 'pointer',
+              }}
+            >
+              مش قادر يقرا؟ اكتب الرقم بنفسك
+            </button>
+          )}
         </div>
       </motion.div>
-    </motion.div>
+    </motion.div>,
+    document.body
   );
 }
 
@@ -1312,6 +1490,18 @@ function BarcodeSearch({ userId }) {
     handleSearch(code);
   }, [handleSearch]);
 
+  // لو الكاميرا عيّت: نقفل السكانر ونروح لحقل الكتابة اليدوية
+  const handleManualEntry = useCallback(() => {
+    setScannerOpen(false);
+    setTimeout(() => {
+      const el = document.getElementById('barcode-manual-input');
+      if (el) {
+        el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        el.focus();
+      }
+    }, 260);
+  }, []);
+
   const sourceLabel = result?.source === 'openfoodfacts'
     ? { text: 'المصدر: Open Food Facts', color: '#38bdf8' }
     : { text: 'مضاف من مستخدمين — راجع الأرقام من العلبة لو مش متأكد', color: '#a78bfa' };
@@ -1333,6 +1523,7 @@ function BarcodeSearch({ userId }) {
       <div style={{ display: 'flex', gap: 8 }}>
         <motion.div animate={shakeControls} style={{ flex: 1 }}>
           <input
+            id="barcode-manual-input"
             type="text"
             inputMode="numeric"
             value={barcode}
@@ -1414,6 +1605,7 @@ function BarcodeSearch({ userId }) {
           <BarcodeScannerModal
             onDetected={handleDetected}
             onClose={() => setScannerOpen(false)}
+            onManual={handleManualEntry}
           />
         )}
       </AnimatePresence>
