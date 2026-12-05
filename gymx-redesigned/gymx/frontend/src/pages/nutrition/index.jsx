@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import Head from 'next/head';
 import { useAuth } from '../../context/AuthContext';
+import { NutritionSkeleton } from '../../components/ui/Skeleton';
 import { useRouter } from 'next/router';
 import { supabase } from '../../lib/supabaseClient';
 import { PROTEIN_OPTIONS, CARB_OPTIONS, FAT_OPTIONS, EGYPTIAN_DISHES } from '../../data/foods';
@@ -2053,12 +2054,7 @@ function NutritionForUser() {
   }, [isPremium, autoLoaded, user?.id]);
 
   if (authLoading || checking) {
-    return (
-      <div style={{ minHeight: '100vh', background: 'var(--bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <Loader size={28} color="var(--volt)" style={{ animation: 'spin 1s linear infinite' }} />
-        <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
-      </div>
-    );
+    return <NutritionSkeleton />;
   }
 
   if (!isPremium) {

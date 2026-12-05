@@ -882,6 +882,46 @@ input, textarea, select {
   text-transform: none;
 }
 
+/* حاوية المحتوى: كانت مستخدمة في الصفحات بس مش معرّفة، فالكروت كانت
+   بتتمدد على عرض الشاشة كله والكلام يتكدس في جنب */
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 20px;
+  box-sizing: border-box;
+}
+
+
+/* صفحة الحاسبات: قايمة على الجنب في الديسكتوب وصف في الموبايل */
+.calc-layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.calc-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--carbon);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  padding: 6px;
+}
+.calc-body { min-width: 0; }
+@media (max-width: 760px) {
+  .calc-layout { grid-template-columns: minmax(0, 1fr); }
+  .calc-tabs { flex-direction: row; overflow-x: auto; }
+  .calc-tabs > button { flex: 1 1 0; min-width: 0; justify-content: center; }
+}
+
+/* مسافة بين الكلمة البيضا والكلمة البرتقان في العناوين المقسومة
+   (من غيرها الكلمتين بيلزقوا في بعض) */
+.accent-word {
+  margin-inline-start: 0.16em;
+}
+
 /* =============================================
    REDUCED MOTION
    ============================================= */

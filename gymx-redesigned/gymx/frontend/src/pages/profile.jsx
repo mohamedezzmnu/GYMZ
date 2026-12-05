@@ -15,6 +15,7 @@ import { supabase } from '../lib/supabaseClient';
 import { downloadMyData, importMyDataFile } from '../lib/dataTransfer';
 import { generatePdfReport } from '../lib/pdfReport';
 import { useAuth } from '../context/AuthContext';
+import { ProfileSkeleton } from '../components/ui/Skeleton';
 
 // ── helper ──────────────────────────────────────────────────
 function Reveal({ children, delay = 0 }) {
@@ -188,7 +189,8 @@ function AchievementCelebration({ achievement, onClose }) {
 
 // ── Calendar Heatmap للاستمرارية (زي GitHub) ──────────────────
 function CalendarHeatmap({ sessions }) {
-  const days = 84;
+  // سنة كاملة (52 أسبوع) عشان الخريطة تملأ الكارت بدل ما تتكدس في ركن
+  const days = 364;
   const dateSet = new Set(sessions.map((s) => new Date(s.created_at).toDateString()));
   const cells = [];
   const today = new Date();
@@ -201,17 +203,18 @@ function CalendarHeatmap({ sessions }) {
   for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
 
   return (
-    <div dir="ltr" style={{ display: 'flex', gap: 3, overflowX: 'auto', padding: '2px 0' }}>
+    <div dir="ltr" style={{ display: 'flex', gap: 3, width: '100%', overflowX: 'auto', padding: '2px 0' }}>
       {weeks.map((week, wi) => (
-        <div key={wi} style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+        <div key={wi} style={{ display: 'flex', flexDirection: 'column', gap: 3, flex: '1 0 auto' }}>
           {week.map((cell, di) => (
             <div
               key={di}
               title={cell.date.toLocaleDateString('ar-EG')}
               style={{
-                width: 11,
-                height: 11,
-                borderRadius: 3,
+                width: '100%',
+                minWidth: 9,
+                aspectRatio: '1',
+                borderRadius: 2,
                 background: cell.active ? 'var(--volt)' : 'rgba(255, 255, 255, 0.05)',
                 border: cell.active ? '1px solid rgba(255, 90, 31, 0.7)' : '1px solid var(--glass-border)',
               }}
@@ -1098,12 +1101,7 @@ export default function ProfilePage() {
   };
 
   if (authLoading) {
-    return (
-      <div style={{ minHeight: '100vh', background: 'var(--bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <Loader size={28} color="var(--volt)" style={{ animation: 'spin 1s linear infinite' }} />
-        <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
-      </div>
-    );
+    return <ProfileSkeleton />;
   }
 
   if (!user) {
@@ -1261,8 +1259,9 @@ export default function ProfilePage() {
                 {
                   label: 'هدفك',
                   value: onboarding
-                    ? { burn: 'حرق دهون', muscle: 'بناء عضل', fitness: 'لياقة', health: 'صحة' }[onboarding.goal] || '—'
-                    : '—',
+                    ? { burn: 'حرق دهون', muscle: 'بناء عضل', fitness: 'لياقة', health: 'صحة' }[onboarding.goal] || 'مش محدد'
+                    : 'مش محدد',
+                  small: !onboarding?.goal,
                 },
               ].map((s, i) => (
                 <div
@@ -1272,7 +1271,7 @@ export default function ProfilePage() {
                     borderInlineStart: i > 0 ? '1px solid var(--glass-border)' : 'none',
                   }}
                 >
-                  <p style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1.9rem', letterSpacing: '0.01em', color: 'var(--chalk)', lineHeight: 1, margin: 0 }}>
+                  <p style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: s.small ? '1.05rem' : '1.9rem', letterSpacing: '0.01em', color: s.small ? 'var(--ash-light)' : 'var(--chalk)', lineHeight: 1, margin: 0 }}>
                     {s.value}
                   </p>
                   <p style={{ fontSize: '0.66rem', fontFamily: 'var(--font-mono)', color: 'var(--ash)', letterSpacing: '0.06em', marginTop: 8, marginBottom: 0, textTransform: 'uppercase' }}>
@@ -1289,7 +1288,7 @@ export default function ProfilePage() {
               <GlassCard hover={false} style={{ padding: '20px 22px', marginBottom: 24 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
                   <p style={{ fontSize: '0.7rem', fontFamily: 'var(--font-mono)', color: 'var(--ash-light)', letterSpacing: '0.02em', margin: 0 }}>
-                    خريطة الاستمرارية — آخر 12 أسبوع
+                    خريطة الاستمرارية — آخر 12 شهر
                   </p>
                   {realStats.streak > 0 && (
                     <p style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.65rem', fontFamily: 'var(--font-mono)', color: 'var(--volt)', letterSpacing: '0.02em', margin: 0 }}>

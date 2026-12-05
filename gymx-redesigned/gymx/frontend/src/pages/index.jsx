@@ -292,7 +292,7 @@ export default function HomePage() {
         ref={heroRef}
         style={{
           position: 'relative',
-          minHeight: '100vh',
+          minHeight: 'calc(100vh - 92px)',
           background: 'var(--bg)',
           overflow: 'hidden',
           display: 'flex',
@@ -300,6 +300,26 @@ export default function HomePage() {
         }}
       >
         <div className="bg-grid" />
+        {/* ووتر مارك كبير يملأ المساحة السودة من غير ما يزحم المحتوى */}
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            bottom: -30,
+            [ar ? 'left' : 'right']: -10,
+            fontFamily: 'var(--font-display)',
+            fontWeight: 800,
+            fontSize: 'clamp(140px, 22vw, 360px)',
+            lineHeight: 0.8,
+            letterSpacing: '-0.04em',
+            color: 'rgba(255, 255, 255, 0.022)',
+            userSelect: 'none',
+            pointerEvents: 'none',
+            zIndex: 1,
+          }}
+        >
+          GYMZ
+        </div>
         <div
           className="bg-glow-blur"
           style={{
@@ -354,7 +374,7 @@ export default function HomePage() {
             alignItems: 'center',
             position: 'relative',
             zIndex: 2,
-            padding: '84px 32px 36px',
+            padding: '40px 32px 32px',
           }}
         >
           <div
@@ -380,7 +400,11 @@ export default function HomePage() {
 
                 return (
                   <h1 style={{ overflow: 'hidden', margin: 0, padding: 0 }}>
-                    {lines.filter(Boolean).map((line, i) => (
+                    {lines.filter(Boolean).map((line, i) => {
+                      // العربي مبيستحملش الـ outline: الحروف بتتكسر وتبقى مش مقروءة
+                      const outlineLine = i === 2 && !ar;
+                      const accentLine = i === (ar ? 2 : 1);
+                      return (
                       <motion.div
                         key={i}
                         initial={{ y: '110%' }}
@@ -394,8 +418,8 @@ export default function HomePage() {
                             fontWeight: 800,
                             fontSize: user ? 'clamp(2.2rem, 5.5vw, 3.8rem)' : 'clamp(2.5rem, 6vw, 4.6rem)',
                             lineHeight: 1.08,
-                            color: i === 2 ? 'transparent' : i === 1 ? 'var(--volt)' : 'var(--chalk)',
-                            WebkitTextStroke: i === 2 ? '2px var(--volt)' : '0',
+                            color: outlineLine ? 'transparent' : accentLine ? 'var(--volt)' : 'var(--chalk)',
+                            WebkitTextStroke: outlineLine ? '2px var(--volt)' : '0',
                             letterSpacing: ar ? 0 : '-0.015em',
                             textTransform: ar ? 'none' : 'uppercase',
                             userSelect: 'none',
@@ -404,7 +428,8 @@ export default function HomePage() {
                           {line}
                         </div>
                       </motion.div>
-                    ))}
+                      );
+                    })}
                   </h1>
                 );
               })()}
@@ -472,7 +497,7 @@ export default function HomePage() {
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4, duration: 0.65 }}
-              style={{ flexShrink: 0, width: '100%', maxWidth: 320, margin: '24px auto 0' }}
+              style={{ flexShrink: 0, width: '100%', maxWidth: 360, margin: '24px auto 0' }}
             >
               <div
                 className="glass-card"
