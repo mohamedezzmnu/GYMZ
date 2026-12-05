@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { motion, useScroll, useTransform, useInView } from 'motion/react';
+import { motion, useScroll, useTransform, useInView, useMotionValue, useSpring, useReducedMotion } from 'motion/react';
 import Head from 'next/head';
 import Link from 'next/link';
 import {
@@ -225,6 +225,23 @@ export default function HomePage() {
 
   const heroRef = useRef(null);
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
+
+  // ── حركة الهيرو: سبوت لايت بيتبع المؤشر + هالة بتتنفس (Motion الموجود أصلاً)
+  //    كله transform/opacity بس، من غير re-render ومن غير مكتبات جديدة.
+  const reduceMotion = useReducedMotion();
+  const spotX = useMotionValue(-9999);
+  const spotY = useMotionValue(-9999);
+  const smoothX = useSpring(spotX, { stiffness: 42, damping: 22, mass: 0.7 });
+  const smoothY = useSpring(spotY, { stiffness: 42, damping: 22, mass: 0.7 });
+  const spotLeft = useTransform(smoothX, (v) => v - 340);
+  const spotTop = useTransform(smoothY, (v) => v - 340);
+  const onHeroPointer = (e) => {
+    if (reduceMotion) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    spotX.set(e.clientX - r.left);
+    spotY.set(e.clientY - r.top);
+  };
+  const onHeroPointerLeave = () => { spotX.set(-9999); spotY.set(-9999); };
   const heroOpacity = useTransform(scrollYProgress, [0, 0.6], [1, 0]);
   const heroY       = useTransform(scrollYProgress, [0, 1], ['0%', '15%']);
 
@@ -290,6 +307,8 @@ export default function HomePage() {
       ══════════════════════════════════════ */}
       <section
         ref={heroRef}
+        onPointerMove={onHeroPointer}
+        onPointerLeave={onHeroPointerLeave}
         style={{
           position: 'relative',
           minHeight: 'calc(100vh - 92px)',
@@ -300,6 +319,48 @@ export default function HomePage() {
         }}
       >
         <div className="bg-grid" />
+
+        {/* هالة برتقان بتتنفس على مهل ورا العنوان */}
+        <motion.div
+          aria-hidden="true"
+          initial={false}
+          animate={reduceMotion
+            ? { opacity: 0.5 }
+            : { x: [0, 42, -24, 0], y: [0, -28, 20, 0], scale: [1, 1.08, 0.97, 1], opacity: [0.5, 0.72, 0.55, 0.5] }}
+          transition={{ duration: 26, repeat: Infinity, ease: 'easeInOut' }}
+          style={{
+            position: 'absolute',
+            top: '8%',
+            [ar ? 'right' : 'left']: '2%',
+            width: 560,
+            height: 560,
+            borderRadius: '50%',
+            background: 'radial-gradient(circle, rgba(255,90,31,0.17) 0%, rgba(255,90,31,0.075) 38%, rgba(255,90,31,0.025) 58%, transparent 72%)',
+            pointerEvents: 'none',
+            zIndex: 0,
+            willChange: 'transform, opacity',
+          }}
+        />
+
+        {/* سبوت لايت خفيف بيتبع المؤشر على الديسكتوب */}
+        <motion.div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            left: 0,
+            top: 0,
+            width: 680,
+            height: 680,
+            borderRadius: '50%',
+            x: spotLeft,
+            y: spotTop,
+            background: 'radial-gradient(circle, rgba(255,90,31,0.13) 0%, rgba(255,90,31,0.055) 40%, transparent 66%)',
+            pointerEvents: 'none',
+            zIndex: 0,
+            willChange: 'transform',
+          }}
+        />
+
         {/* ووتر مارك كبير يملأ المساحة السودة من غير ما يزحم المحتوى */}
         <div
           aria-hidden="true"
@@ -363,6 +424,32 @@ export default function HomePage() {
             pointerEvents: 'none',
           }}
         />
+
+        {/* نور بيمشي على الخط الرأسي — حركة خفيفة بتلف كل 9 ثواني */}
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            right: ar ? 'auto' : '48%',
+            left: ar ? '48%' : 'auto',
+            top: 0,
+            bottom: 0,
+            width: 2,
+            overflow: 'hidden',
+            pointerEvents: 'none',
+            zIndex: 1,
+          }}
+        >
+          <motion.div
+            animate={reduceMotion ? { opacity: 0 } : { y: ['-30%', '130%'] }}
+            transition={{ duration: 9, repeat: Infinity, ease: 'linear', repeatDelay: 2 }}
+            style={{
+              width: '100%',
+              height: '18%',
+              background: 'linear-gradient(180deg, transparent, rgba(255,90,31,0.9), transparent)',
+            }}
+          />
+        </div>
 
         {/* CONTENT */}
         <motion.div
