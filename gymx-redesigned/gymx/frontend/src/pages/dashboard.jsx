@@ -12,9 +12,13 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useAuth } from '../context/AuthContext';
+import dynamic from 'next/dynamic';
 import { useLang } from '../context/LangContext';
 import { supabase } from '../lib/supabaseClient';
 import toast from 'react-hot-toast';
+
+// Recharts بيتحمّل في chunk لوحده على الداشبورد بس
+const WeightChart = dynamic(() => import('../components/WeightChart'), { ssr: false });
 
 function Reveal({ children, delay = 0 }) {
   const ref = useRef(null);
@@ -117,105 +121,6 @@ function StatBox({ icon: Icon, label, value, sub, accent = 'var(--volt)', delay 
         </div>
       </GlassCard>
     </Reveal>
-  );
-}
-
-function WeightChart({ data, goal }) {
-  if (!data || data.length < 2) return null;
-
-  const entries = data
-    .map((d) => ({ w: Number(d.weight), at: d.logged_at }))
-    .filter((d) => !Number.isNaN(d.w))
-    .reverse();
-  if (entries.length < 2) return null;
-
-  const weights = entries.map((e) => e.w);
-  const goalNum = goal != null && !Number.isNaN(Number(goal)) ? Number(goal) : null;
-  const nums = goalNum != null ? [...weights, goalNum] : weights;
-  const rawMin = Math.min(...nums);
-  const rawMax = Math.max(...nums);
-  // هامش ثابت حوالين القيم عشان الرسم يبان رسم مش كتلة مسطحة حتى لو الوزن ثابت
-  const pad = Math.max(0.8, (rawMax - rawMin) * 0.35);
-  const min = rawMin - pad;
-  const max = rawMax + pad;
-  const range = Math.max(max - min, 0.5);
-  const W = 400;
-  const H = 180;
-  const padX = 40;
-  const padY = 20;
-  const plotW = W - padX;
-  const plotH = H - padY * 2;
-
-  const px = (i) => padX + (i / Math.max(weights.length - 1, 1)) * plotW;
-  const py = (w) => padY + plotH - ((w - min) / range) * plotH;
-  const pts = weights.map((w, i) => `${px(i)},${py(w)}`);
-  const path = `M ${pts.join(' L ')}`;
-  const areaPath = `M ${padX},${H} L ${pts.join(' L ')} L ${px(weights.length - 1)},${H} Z`;
-  const goalY = goalNum != null ? py(goalNum) : null;
-  const fmtDate = (d) => new Date(d).toLocaleDateString('ar-EG', { month: 'short', day: 'numeric' });
-  const gridVals = [max, (max + min) / 2, min];
-
-  return (
-    <div style={{ marginTop: 10, marginBottom: 8 }} dir="ltr">
-      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 180, overflow: 'visible' }}>
-        <defs>
-          <linearGradient id="wg" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="var(--volt)" stopOpacity="0.20" />
-            <stop offset="100%" stopColor="var(--volt)" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-
-        {/* شبكة أفقية + أرقام الوزن عشان الرسم يبقى مقروء */}
-        {gridVals.map((v, i) => (
-          <g key={i}>
-            <line x1={padX} y1={py(v)} x2={W} y2={py(v)} stroke="rgba(255,255,255,0.07)" strokeWidth="1" strokeDasharray={i === 1 ? '3 4' : '0'} />
-            <text x={0} y={py(v) + 4} fill="var(--ash)" fontSize="10" fontFamily="var(--font-body)">
-              {Math.round(v * 10) / 10}
-            </text>
-          </g>
-        ))}
-
-        {goalY != null && (
-          <>
-            <line x1={padX} y1={goalY} x2={W} y2={goalY} stroke="#4ade80" strokeDasharray="6 5" strokeWidth="1.5" opacity="0.85" />
-            <text x={W} y={Math.min(goalY - 6, H - 4)} fill="#4ade80" fontSize="10" textAnchor="end" fontFamily="var(--font-body)">
-              {`هدفك ${goalNum}`}
-            </text>
-          </>
-        )}
-
-        <path d={areaPath} fill="url(#wg)" />
-        <path d={path} fill="none" stroke="var(--volt)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-        {weights.map((w, i) => (
-          <g key={i}>
-            <circle
-              cx={px(i)}
-              cy={py(w)}
-              r={i === weights.length - 1 ? 5 : 3.5}
-              fill="var(--volt)"
-              stroke={i === weights.length - 1 ? '#0a0a0a' : 'none'}
-              strokeWidth="2"
-            />
-            {(weights.length <= 4 || i === weights.length - 1) && (
-              <text
-                x={px(i)}
-                y={py(w) - 10}
-                fill="var(--chalk)"
-                fontSize="10"
-                textAnchor="middle"
-                fontFamily="var(--font-body)"
-              >
-                {w}
-              </text>
-            )}
-          </g>
-        ))}
-      </svg>
-      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.62rem', color: 'var(--ash)', fontFamily: 'var(--font-mono)', marginTop: 4 }}>
-        <span>{fmtDate(entries[0].at)}</span>
-        <span>{fmtDate(entries[entries.length - 1].at)}</span>
-      </div>
-    </div>
   );
 }
 
@@ -753,7 +658,9 @@ export default function DashboardPage() {
                   </div>
                 )}
 
-                <WeightChart data={weightLog} goal={goalWeight} />
+                {weightLog && weightLog.length >= 2 && (
+                  <WeightChart data={weightLog} goal={goalWeight} />
+                )}
 
                 {/* تحديد/تغيير هدف الوزن */}
                 {currentWeight !== '—' && (!goalWeight || editingGoal ? (
