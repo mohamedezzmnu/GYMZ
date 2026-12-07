@@ -2262,9 +2262,8 @@ function NutritionForUser() {
           description="الأنظمة الغذائية متاحة للمشتركين. اشترك دلوقتي عن طريق فودافون كاش ويتفعّلك الاشتراك."
           preview={
             <div style={{ marginBottom: 18 }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.62rem', color: '#facc15', letterSpacing: '0.06em' }}>معاينة من الخطة</span>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.6rem', color: 'var(--ash-light)' }}>٣ وجبات من الخطة</span>
+              <div style={{ marginBottom: 8 }}>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.62rem', color: '#facc15', letterSpacing: '0.06em' }}>معاينة</span>
               </div>
               {['فطار', 'أطباق رئيسية', 'حلويات'].map((cat) => {
                 const dish = EGYPTIAN_DISHES.find((d) => d.category === cat);

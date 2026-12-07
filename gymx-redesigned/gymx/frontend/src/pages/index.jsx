@@ -623,12 +623,6 @@ export default function HomePage() {
                     style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 35%', filter: 'grayscale(1) contrast(1.08) brightness(0.9)' }}
                   />
                   <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(8,8,8,0.96) 0%, rgba(8,8,8,0.35) 55%, rgba(8,8,8,0.05) 100%)' }} />
-                  <div style={{ position: 'absolute', bottom: 10, right: 12, left: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <Zap size={12} color="var(--volt)" />
-                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.6rem', color: 'var(--ash-light)', letterSpacing: ar ? 0 : '0.08em' }}>
-                      {ar ? 'من مكتبة التمارين' : 'FROM THE EXERCISE LIBRARY'}
-                    </span>
-                  </div>
                 </div>
                 <span className="label-tag" style={{ color: 'var(--volt)' }}>
                   {ar ? 'ابدأ من هنا' : 'YOUR TRAINING'}

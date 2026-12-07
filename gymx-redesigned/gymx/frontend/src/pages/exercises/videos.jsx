@@ -629,7 +629,7 @@ export default function ExerciseVideosPage() {
                 ))}
               </div>
               <p style={{ margin: '8px 0 0', fontSize: '0.68rem', color: 'var(--ash-light)', lineHeight: 1.7 }}>
-                الفيديو اللي فوق مجاني بالكامل. باقي {VIDEO_EXERCISES.length} فيديو بخطوات الأداء بيتفتحوا مع الاشتراك.
+                الفيديو اللي فوق مجاني بالكامل. باقي {VIDEO_EXERCISES.length} فيديو بيتفتحوا مع الاشتراك.
               </p>
             </div>
           }
