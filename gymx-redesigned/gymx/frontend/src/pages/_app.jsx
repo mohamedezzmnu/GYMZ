@@ -3,6 +3,7 @@ import Head from 'next/head';
 import { Toaster } from 'react-hot-toast';
 import { MotionConfig, motion } from 'motion/react';
 import { useRouter } from 'next/router';
+import { useEffect } from 'react';
 import { AuthProvider } from '../context/AuthContext';
 import { LangProvider, useLang } from '../context/LangContext';
 import Navbar from '../components/layout/Navbar';
@@ -44,6 +45,25 @@ function SkipLink() {
 
 export default function App({ Component, pageProps }) {
   const router = useRouter();
+
+  // الموبايل: نقفل انكسار الزجاج (التلوي) ونسيب الفروست واللمعة زي ما هما.
+  // القياس: الانكسار بياخد الفريم من 33ms لـ67ms وقت السكرول على موبايل بطيء.
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(max-width: 768px)');
+    const apply = () => {
+      if (mq.matches) document.documentElement.setAttribute('data-glisse-refraction', 'off');
+      else document.documentElement.removeAttribute('data-glisse-refraction');
+    };
+    apply();
+    if (mq.addEventListener) mq.addEventListener('change', apply);
+    else mq.addListener(apply);
+    return () => {
+      if (mq.removeEventListener) mq.removeEventListener('change', apply);
+      else mq.removeListener(apply);
+    };
+  }, []);
+
   return (
     <LangProvider>
       <Head>
