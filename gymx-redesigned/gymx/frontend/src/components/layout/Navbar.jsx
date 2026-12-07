@@ -12,6 +12,7 @@ import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../lib/supabaseClient';
 import toast from 'react-hot-toast';
 import { getInitials } from '../../lib/initials';
+import { Glass } from 'glisse';
 
 const MotionLink = motion(Link);
 
@@ -219,9 +220,7 @@ export default function Navbar() {
           zIndex: 100,
           width: '100%',
           height: 56,
-          background: 'rgba(8, 8, 8, 0.78)',
-          backdropFilter: 'blur(16px)',
-          WebkitBackdropFilter: 'blur(16px)',
+          background: 'transparent',
           borderBottom: '1px solid var(--glass-border)',
           display: 'flex',
           alignItems: 'center',
@@ -230,6 +229,7 @@ export default function Navbar() {
           direction: isRTL ? 'rtl' : 'ltr',
         }}
       >
+        <Glass variant="regular" style={{ position: 'absolute', inset: 0, zIndex: -1, borderRadius: 0, '--lg-glass': 'rgba(14, 14, 17, 0.55)', '--lg-rim-shine': '0.55', }} />
         {/* LOGO */}
         <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none', flexShrink: 0 }}>
           <span

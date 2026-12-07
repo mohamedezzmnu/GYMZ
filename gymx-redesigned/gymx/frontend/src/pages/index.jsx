@@ -1,3 +1,4 @@
+import { Glass } from 'glisse';
 import { useState, useRef, useEffect } from 'react';
 import { motion, useScroll, useTransform, useInView, useMotionValue, useSpring, useReducedMotion } from 'motion/react';
 import Head from 'next/head';
@@ -604,10 +605,27 @@ export default function HomePage() {
               <div
                 className="glass-card"
                 style={{
+                  position: 'relative',
+                  background: 'transparent',
+                  backdropFilter: 'none',
+                  WebkitBackdropFilter: 'none',
+                  border: 'none',
+                  boxShadow: 'none',
                   padding: '22px 22px 18px',
                   direction: ar ? 'rtl' : 'ltr',
                 }}
               >
+                <Glass
+                  variant="regular"
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    zIndex: -1,
+                    borderRadius: 'var(--radius-card)',
+                    border: '1px solid var(--glass-border)',
+                    '--lg-glass': 'rgba(14, 14, 17, 0.55)', '--lg-rim-shine': '0.55', 
+                  }}
+                />
                 <div
                   style={{
                     margin: '-22px -22px 18px',
@@ -810,20 +828,38 @@ export default function HomePage() {
             margin: '0 auto',
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-            gap: 1,
-            background: 'var(--glass-border)',
+            gap: 0,
+            position: 'relative',
             border: '1px solid var(--glass-border)',
             borderRadius: 'var(--radius-lg)',
             overflow: 'hidden',
           }}
         >
+          <Glass
+            variant="regular"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              zIndex: -1,
+              borderRadius: 'var(--radius-lg)',
+              border: '1px solid var(--glass-border)',
+              '--lg-glass': 'rgba(14, 14, 17, 0.55)', '--lg-rim-shine': '0.55', 
+            }}
+          />
           {[
             { n: EXERCISES.length, label: ar ? 'تمرين بصور وخطوات' : 'EXERCISES', suffix: '' },
             { n: PROGRAMS.length, label: ar ? 'برنامج تدريبي' : 'PROGRAMS', suffix: '' },
             { n: VIDEO_EXERCISES.length, label: ar ? 'فيديو شرح' : 'VIDEO GUIDES', suffix: '' },
             ...(stats.members > 0 ? [{ n: stats.members, label: ar ? 'عضو مسجّل' : 'MEMBERS', suffix: '' }] : []),
-          ].map((item) => (
-            <div key={item.label} style={{ background: 'var(--carbon)', padding: '26px 18px', textAlign: 'center' }}>
+          ].map((item, idx) => (
+            <div
+              key={item.label}
+              style={{
+                padding: '26px 18px',
+                textAlign: 'center',
+                borderInlineStart: idx === 0 ? 'none' : '1px solid var(--glass-border)',
+              }}
+            >
               <div style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '2rem', color: 'var(--chalk)', lineHeight: 1 }}>
                 <AnimatedCounter target={item.n} suffix={item.suffix} />
               </div>

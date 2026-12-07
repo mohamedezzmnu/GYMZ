@@ -7,6 +7,7 @@ import { AuthProvider } from '../context/AuthContext';
 import { LangProvider, useLang } from '../context/LangContext';
 import Navbar from '../components/layout/Navbar';
 import ErrorBoundary from '../components/layout/ErrorBoundary';
+import 'glisse/styles.css';
 import '../styles/globals.css';
 
 function ThemedToaster() {
