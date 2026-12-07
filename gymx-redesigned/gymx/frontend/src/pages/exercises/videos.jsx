@@ -611,6 +611,28 @@ export default function ExerciseVideosPage() {
           accent="#facc15"
           product="videos"
           description="مكتبة التمارين متاحة للمشتركين. اشترك دلوقتي عن طريق فودافون كاش واتفتحلك فوراً."
+          preview={
+            <div style={{ marginBottom: 18 }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.62rem', color: '#facc15', letterSpacing: '0.06em' }}>فيديو مجاني بالكامل</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.6rem', color: 'var(--ash-light)' }}>{VIDEO_EXERCISES[0].name}</span>
+              </div>
+              <div style={{ borderRadius: 10, overflow: 'hidden', border: '1px solid var(--glass-border)', background: '#000', marginBottom: 10 }}>
+                <video src={VIDEO_EXERCISES[0].video} controls playsInline preload="metadata" style={{ width: '100%', display: 'block', maxHeight: 210 }} />
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 6 }}>
+                {VIDEO_EXERCISES.slice(1, 7).map((v) => (
+                  <div key={v.id} style={{ position: 'relative', height: 74, borderRadius: 8, overflow: 'hidden', border: '1px solid var(--glass-border)', background: '#000' }}>
+                    <video src={`${v.video}#t=0.6`} preload="metadata" muted playsInline style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.5 }} />
+                    <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(8,8,8,0.45)', fontFamily: 'var(--font-mono)', fontSize: '0.55rem', color: '#facc15' }}>مقفول</div>
+                  </div>
+                ))}
+              </div>
+              <p style={{ margin: '8px 0 0', fontSize: '0.68rem', color: 'var(--ash-light)', lineHeight: 1.7 }}>
+                الفيديو اللي فوق مجاني بالكامل. باقي {VIDEO_EXERCISES.length} فيديو بخطوات الأداء بيتفتحوا مع الاشتراك.
+              </p>
+            </div>
+          }
         />
       </>
     );

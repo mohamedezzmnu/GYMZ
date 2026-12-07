@@ -2257,9 +2257,36 @@ function NutritionForUser() {
         </Head>
         <PremiumGate
           user={user}
-          accent="var(--volt)"
+          accent="#facc15"
           product="nutrition"
           description="الأنظمة الغذائية متاحة للمشتركين. اشترك دلوقتي عن طريق فودافون كاش ويتفعّلك الاشتراك."
+          preview={
+            <div style={{ marginBottom: 18 }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.62rem', color: '#facc15', letterSpacing: '0.06em' }}>معاينة من الخطة</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.6rem', color: 'var(--ash-light)' }}>٣ وجبات من الخطة</span>
+              </div>
+              {['فطار', 'أطباق رئيسية', 'حلويات'].map((cat) => {
+                const dish = EGYPTIAN_DISHES.find((d) => d.category === cat);
+                if (!dish) return null;
+                return (
+                  <div
+                    key={dish.name}
+                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '10px 12px', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--glass-border)', borderRadius: 8, marginBottom: 6 }}
+                  >
+                    <div>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--chalk)' }}>{dish.name}</div>
+                      <div style={{ fontSize: '0.6rem', fontFamily: 'var(--font-mono)', color: 'var(--ash)', marginTop: 2 }}>{dish.category}</div>
+                    </div>
+                    <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', color: '#facc15', flexShrink: 0 }}>{dish.cal} كالوري</div>
+                  </div>
+                );
+              })}
+              <p style={{ margin: '8px 0 0', fontSize: '0.68rem', color: 'var(--ash-light)', lineHeight: 1.7 }}>
+                دي ٣ وجبات بس من الخطة. بعد الاشتراك بتوصلك خطة اليوم كامل + تعديل الوجبات زي ما تحب.
+              </p>
+            </div>
+          }
         />
       </>
     );

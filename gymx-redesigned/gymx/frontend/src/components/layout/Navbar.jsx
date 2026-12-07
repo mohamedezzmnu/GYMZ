@@ -11,6 +11,7 @@ import { useLang } from '../../context/LangContext';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../lib/supabaseClient';
 import toast from 'react-hot-toast';
+import { getInitials } from '../../lib/initials';
 
 const MotionLink = motion(Link);
 
@@ -204,7 +205,7 @@ export default function Navbar() {
 
   const userName    = user?.name || user?.email?.split('@')[0] || '';
   // نفس شكل أفاتار البروفايل: أول حرفين في دايرة
-  const userInitial = userName.replace(/\s+/g, ' ').trim().slice(0, 2).toUpperCase();
+  const userInitial = getInitials(userName, 'GZ');
 
   return (
     <>

@@ -8,7 +8,7 @@ export default function AboutPage() {
       <Head><title>عن جيمز | GYMZ</title></Head>
       <div dir="rtl" style={{ position: 'relative', minHeight: 'calc(100vh - 92px)', padding: '56px 0 80px', fontFamily: 'var(--font-body)' }}>
       <div className="bg-grid" />
-      <div style={{ maxWidth: 1000, margin: '0 auto', padding: '0 24px', position: 'relative', zIndex: 1 }}>
+      <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 24px', position: 'relative', zIndex: 1 }}>
         <BackButton />
         <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '2rem', color: 'var(--chalk)', marginBottom: 24 }}>
           عن <span className="accent-word" style={{ color: 'var(--volt)' }}>جيمز</span>
