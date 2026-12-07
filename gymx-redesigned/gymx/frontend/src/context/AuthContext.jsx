@@ -2,6 +2,26 @@ import { createContext, useContext, useState, useEffect, useRef, useCallback } f
 import toast from 'react-hot-toast';
 import { supabase } from '../lib/supabaseClient';
 import { clearNutritionCache, removeLegacyNutritionCache } from '../utils/nutritionCache';
+import { readPremiumRow, isPremiumFrom } from '../lib/premiumLookup';
+
+// هل جداول الاشتراك فيها عمود user_id؟
+// بنفتكر النتيجة في المتصفح لمدة ساعة، عشان لو العمود لسه مش متضاف في القاعدة
+// ما نكررش الطلب اللي بيرجع 400 في كل صفحة، ولو اتضاف بعدين بنكتشفه خلال ساعة على الأكثر.
+const PREMIUM_UID_KEY = 'gymez:premium_uid';
+function readPremiumUidSupport() {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(PREMIUM_UID_KEY);
+    if (!raw) return null;
+    const [flag, ts] = raw.split(':');
+    if (!ts || Date.now() - Number(ts) > 3600000) return null;
+    return flag === '1';
+  } catch (e) { return null; }
+}
+function writePremiumUidSupport(ok) {
+  try { window.localStorage.setItem(PREMIUM_UID_KEY, `${ok ? '1' : '0'}:${Date.now()}`); } catch (e) {}
+}
+const premiumState = { supportsUserId: readPremiumUidSupport() };
 
 const AuthContext = createContext(null);
 
@@ -49,21 +69,19 @@ export function AuthProvider({ children }) {
     };
   }
 
-  const checkPremium = useCallback(async (email) => {
-    if (!email) { setPremium(false); return false; }
-    const mail = String(email).toLowerCase();
+  const checkPremium = useCallback(async (account) => {
+    const mail = account?.email ? String(account.email).toLowerCase() : null;
+    const uid = account?.id || null;
+    if (!mail && !uid) { setPremium(false); return false; }
     try {
       // التجربة المجانية: الصف ممكن يكون ليه expires_at. الصف من غيره (اشتراك مدفوع) بيفضل شغال.
-      // لو العمود لسه مش موجود في القاعدة بنرجع للاستعلام القديم عشان المشتركين ميتأثروش.
       const nowIso = new Date().toISOString();
-      const read = async (table) => {
-        const res = await supabase.from(table).select('id').eq('email', mail)
-          .or(`expires_at.is.null,expires_at.gt.${nowIso}`).limit(1);
-        if (res.error) return supabase.from(table).select('id').eq('email', mail).limit(1);
-        return res;
-      };
+      const before = premiumState.supportsUserId;
+      const read = (table) =>
+        readPremiumRow(supabase, table, { uid, mail, nowIso, state: premiumState });
       const [videos, nutrition] = await Promise.all([read('exercise_premium'), read('nutrition_premium')]);
-      const isPremium = !!((videos.data && videos.data.length) || (nutrition.data && nutrition.data.length));
+      if (premiumState.supportsUserId !== before) writePremiumUidSupport(premiumState.supportsUserId);
+      const isPremium = isPremiumFrom([videos, nutrition]);
       setPremium(isPremium);
       return isPremium;
     } catch (e) {
@@ -71,7 +89,7 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
-  const refreshPremium = useCallback(() => checkPremium(user?.email), [checkPremium, user?.email]);
+  const refreshPremium = useCallback(() => checkPremium(user), [checkPremium, user]);
 
   useEffect(() => {
     removeLegacyNutritionCache();
@@ -79,7 +97,7 @@ export function AuthProvider({ children }) {
       if (session?.user) {
         const built = await buildUser(session.user);
         setUser(built);
-        await checkPremium(built?.email);
+        await checkPremium(built);
       }
       setLoading(false);
     });
@@ -100,7 +118,7 @@ export function AuthProvider({ children }) {
           if (session?.user) {
             const built = await buildUser(session.user);
             setUser(built);
-            await checkPremium(built?.email);
+            await checkPremium(built);
           }
         } finally {
           setLoading(false);
@@ -133,7 +151,7 @@ export function AuthProvider({ children }) {
 
     const built = await buildUser(data.user);
     setUser(built);
-    await checkPremium(built?.email);
+    await checkPremium(built);
     return { ...built, needsEmailConfirmation: false };
   };
 
@@ -142,7 +160,7 @@ export function AuthProvider({ children }) {
     if (error) throw new Error(error.message);
     const built = await buildUser(data.user);
     setUser(built);
-    await checkPremium(built?.email);
+    await checkPremium(built);
     return built;
   };
 

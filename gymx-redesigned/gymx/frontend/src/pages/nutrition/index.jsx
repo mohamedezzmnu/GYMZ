@@ -192,6 +192,8 @@ async function lookupCommunityFood(barcode) {
 }
 
 async function saveCommunityFood(barcode, food, userId) {
+  // من غير user_id مفيش مالك للصف، وسياسة الأمان هترفض الإضافة
+  if (!userId) return false;
   try {
     const { error } = await supabase.from('community_foods').upsert({
       barcode,
@@ -201,10 +203,12 @@ async function saveCommunityFood(barcode, food, userId) {
       carbs: food.carbs,
       fat: food.fat,
       serving: food.serving || '100 جرام',
-      created_by: userId || null,
+      created_by: userId,
       updated_at: new Date().toISOString(),
     });
-    return !error;
+    if (!error) return true;
+    // الصف موجود بالفعل ومسجّل باسم مستخدم تاني — الأكل موجود في الداتابيز، مش مشكلة
+    return !!(await lookupCommunityFood(barcode));
   } catch {
     return false;
   }
