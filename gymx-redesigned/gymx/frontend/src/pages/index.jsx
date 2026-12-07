@@ -819,7 +819,7 @@ export default function HomePage() {
           {[
             { n: EXERCISES.length, label: ar ? 'تمرين بصور وخطوات' : 'EXERCISES', suffix: '' },
             { n: PROGRAMS.length, label: ar ? 'برنامج تدريبي' : 'PROGRAMS', suffix: '' },
-            { n: HOSTED_VIDEOS.length, label: ar ? 'فيديو شرح' : 'VIDEO GUIDES', suffix: '' },
+            { n: HOSTED_VIDEOS.length, label: ar ? 'فيديو متاح دلوقتي' : 'VIDEOS READY', suffix: '', note: ar ? 'والباقي بيضاف' : 'more coming' },
             ...(stats.members > 0 ? [{ n: stats.members, label: ar ? 'عضو مسجّل' : 'MEMBERS', suffix: '' }] : []),
           ].map((item) => (
             <div key={item.label} style={{ background: 'var(--carbon)', padding: '26px 18px', textAlign: 'center' }}>
@@ -829,6 +829,11 @@ export default function HomePage() {
               <div style={{ marginTop: 8, fontFamily: 'var(--font-mono)', fontSize: '0.62rem', color: 'var(--ash-light)', letterSpacing: ar ? 0 : '0.1em' }}>
                 {item.label}
               </div>
+              {item.note && (
+                <div style={{ marginTop: 4, fontFamily: 'var(--font-mono)', fontSize: '0.58rem', color: 'var(--ash)' }}>
+                  {item.note}
+                </div>
+              )}
             </div>
           ))}
         </div>

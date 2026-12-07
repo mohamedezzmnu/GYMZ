@@ -81,9 +81,20 @@ function TDEECalc() {
       </label>
       <FieldError error={errors.scopeAccepted} />
       {error && <p role="alert" style={{ color: '#f87171', lineHeight: 1.8 }}>{error}</p>}
-      <motion.button onClick={calculate} whileTap={{ scale: 0.9 }} transition={{ duration: 0.12 }} style={calcBtn}>
+      <motion.button
+        onClick={calculate}
+        disabled={!form.scopeAccepted}
+        whileTap={form.scopeAccepted ? { scale: 0.9 } : {}}
+        transition={{ duration: 0.12 }}
+        style={{ ...calcBtn, opacity: form.scopeAccepted ? 1 : 0.45, cursor: form.scopeAccepted ? 'pointer' : 'not-allowed' }}
+      >
         احسب احتياجك من الأكل
       </motion.button>
+      {!form.scopeAccepted && (
+        <p style={{ fontSize: '0.74rem', lineHeight: 1.8, color: 'var(--ash-light)', margin: '8px 0 0' }}>
+          علّم على مربع الموافقة فوق عشان الزر يشتغل.
+        </p>
+      )}
 
       <p style={{ fontSize: '0.72rem', lineHeight: 1.8, color: 'var(--ash-light)' }}>معادلة Mifflin-St Jeor × معامل النشاط. النزول 20٪ أقل، والزيادة 10٪ أعلى. دي بداية تقديرية مش ضمان نتيجة أو ملاءمة طبية.</p>
       <AnimatePresence>

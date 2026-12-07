@@ -15,6 +15,7 @@ import { useAuth } from '../context/AuthContext';
 import dynamic from 'next/dynamic';
 import { useLang } from '../context/LangContext';
 import { supabase } from '../lib/supabaseClient';
+import { programProgress } from '../lib/programProgress';
 import toast from 'react-hot-toast';
 
 // Recharts بيتحمّل في chunk لوحده على الداشبورد بس
@@ -390,7 +391,8 @@ export default function DashboardPage() {
   const trainedToday = sessions.some((s) => new Date(s.created_at).toDateString() === now.toDateString());
   const currentWeight = weightLog[0]?.weight ?? '—';
 
-  const startWeight = weightLog.length ? Math.max(...weightLog.map((w) => Number(w.weight))) : null;
+  // أساس واحد للتغيير: أول وزن مسجّل (الأقدم)، عشان الرقم اللي تحت يطابق "من أول تسجيل"
+  const startWeight = weightLog.length ? Number(weightLog[weightLog.length - 1].weight) : null;
   // التغير من البداية: موجب = نزل وزن، سالب = زاد
   const changeFromStart =
     startWeight != null && currentWeight !== '—' ? Number((startWeight - Number(currentWeight)).toFixed(1)) : null;
@@ -767,7 +769,7 @@ export default function DashboardPage() {
                       <WeightEntry
                         date={new Date(entry.logged_at).toLocaleDateString(dateLocale, { month: 'short', day: 'numeric' })}
                         weight={entry.weight}
-                        change={i < weightLog.length - 1 ? entry.weight - weightLog[i + 1].weight : 0}
+                        change={weightLog.length > 1 ? Number((Number(weightLog[weightLog.length - 1].weight) - Number(entry.weight)).toFixed(1)) : 0}
                       />
                     </motion.div>
                   ))
@@ -943,13 +945,13 @@ export default function DashboardPage() {
                             {ar ? 'التقدم' : 'PROGRESS'}
                           </span>
                           <span style={{ fontSize: '0.6rem', fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--volt)' }}>
-                            {p.progress || 0}%
+                            {programProgress(p, sessions)}%
                           </span>
                         </div>
                         <div className="progress-bar">
                           <motion.div
                             initial={{ width: 0 }}
-                            animate={{ width: `${p.progress || 0}%` }}
+                            animate={{ width: `${programProgress(p, sessions)}%` }}
                             transition={{ duration: 0.8, delay: 0.25 }}
                             className="progress-fill"
                           />

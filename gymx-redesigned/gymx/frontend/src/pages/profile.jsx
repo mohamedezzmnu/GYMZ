@@ -8,6 +8,7 @@ import {
   Trophy, Star, X, Trash2,
 } from 'lucide-react';
 import Head from 'next/head';
+import { programProgress } from '../lib/programProgress';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import toast from 'react-hot-toast';
@@ -1412,13 +1413,13 @@ export default function ProfilePage() {
                             <div className="progress-bar" style={{ flex: 1 }}>
                               <motion.div
                                 initial={{ width: 0 }}
-                                animate={{ width: `${prog.progress || 0}%` }}
+                                animate={{ width: `${programProgress(prog, allSessions)}%` }}
                                 transition={{ duration: 0.8, delay: 0.3 }}
                                 className="progress-fill"
                               />
                             </div>
                             <span style={{ fontSize: '0.65rem', fontFamily: 'var(--font-mono)', color: 'var(--ash-light)', minWidth: 28 }}>
-                              {prog.progress || 0}%
+                              {programProgress(prog, allSessions)}%
                             </span>
                           </div>
                         </div>
