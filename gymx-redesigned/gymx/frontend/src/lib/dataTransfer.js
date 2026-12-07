@@ -43,7 +43,7 @@ export async function buildExportData(supabase, user) {
   const uid = user.id;
 
   const [profileRes, weightRes, measRes, sessRes, progRes, onbRes, achRes, nutrRes] = await Promise.all([
-    supabase.from('users').select('name, goal_weight').eq('id', uid).single(),
+    supabase.from('users').select('name, goal_weight').eq('id', uid).maybeSingle(),
     supabase.from('weight_log').select('weight, logged_at').eq('user_id', uid).order('logged_at', { ascending: true }),
     supabase.from('measurements').select('kind, value_cm, measured_at').eq('user_id', uid).order('measured_at', { ascending: true }),
     supabase.from('workout_sessions').select('program_title, day_label, done, session_day, duration_min, created_at').eq('user_id', uid).order('created_at', { ascending: true }),

@@ -614,7 +614,7 @@ export async function generatePdfReport(supabase, user) {
   if (!user?.id) throw new Error('not_logged_in');
   const env = await buildExportData(supabase, user);
   const data = env.data;
-  const { data: userRow } = await supabase.from('users').select('created_at').eq('id', user.id).single();
+  const { data: userRow } = await supabase.from('users').select('created_at').eq('id', user.id).maybeSingle();
 
   if (document.fonts?.ready) {
     try { await document.fonts.ready; } catch (e) { /* الخطوط مش حرجة */ }

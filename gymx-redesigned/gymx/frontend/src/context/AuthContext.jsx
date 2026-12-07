@@ -59,7 +59,7 @@ export function AuthProvider({ children }) {
       .from('users')
       .select('role, name')
       .eq('id', supabaseUser.id)
-      .single();
+      .maybeSingle();
 
     return {
       id: supabaseUser.id,

@@ -129,7 +129,7 @@ export default function OnboardingPage() {
       .from('user_onboarding')
       .select('*')
       .eq('user_id', user.id)
-      .single()
+      .maybeSingle()
       .then(({ data }) => {
         if (data) {
           setAnswers({ goal: data.goal, level: data.level, days: data.days_per_week?.toString() });

@@ -240,7 +240,7 @@ function ProgramCard({ program, index, highlighted = false, myProgramTitle = nul
       .eq('user_id', user.id)
       .eq('program_title', program.subtitle || program.title)
       .eq('session_day', today)
-      .single()
+      .maybeSingle()
       .then(({ data }) => {
         if (data) setSessionDone(true);
       });

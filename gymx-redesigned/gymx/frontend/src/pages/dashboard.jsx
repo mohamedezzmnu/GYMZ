@@ -264,7 +264,7 @@ export default function DashboardPage() {
       .from('users')
       .select('goal_weight')
       .eq('id', user.id)
-      .single()
+      .maybeSingle()
       .then(({ data }) => {
         markLoaded();
         if (active && data?.goal_weight) setGoalWeight(data.goal_weight);

@@ -81,7 +81,7 @@ async function loadUserDataFromSupabase(userId) {
       .from('nutrition_user_data')
       .select('weight, height, age, gender, activity')
       .eq('user_id', userId)
-      .single();
+      .maybeSingle();
     if (error || !data) return null;
     return data;
   } catch {
@@ -183,7 +183,7 @@ async function lookupCommunityFood(barcode) {
       .from('community_foods')
       .select('barcode, name, cal, protein, carbs, fat, serving')
       .eq('barcode', barcode)
-      .single();
+      .maybeSingle();
     if (error || !data) return null;
     return { ...data, source: 'community' };
   } catch {

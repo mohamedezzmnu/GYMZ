@@ -1091,7 +1091,7 @@ export default function ProfilePage() {
       .from('user_onboarding')
       .select('*')
       .eq('user_id', user.id)
-      .single()
+      .maybeSingle()
       .then(({ data }) => {
         if (data) setOnboarding(data);
       });
