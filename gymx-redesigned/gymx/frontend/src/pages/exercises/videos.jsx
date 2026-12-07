@@ -268,6 +268,7 @@ function VideoPlayer({ src, name }) {
         <video
           key={src}
           src={src}
+          poster={src.replace('/videos/', '/thumbs/').replace(/\.mp4$/, '.jpg')}
           autoPlay
           loop
           muted
@@ -311,6 +312,7 @@ function ExerciseCard({ exercise, onOpen, index = 0, showBadge = true }) {
         {exercise.video ? (
           <video
             src={exercise.video}
+            poster={`/exercises/thumbs/${exercise.id}.jpg`}
             muted
             playsInline
             preload="none"
@@ -641,7 +643,7 @@ export default function ExerciseVideosPage() {
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.6rem', color: 'var(--ash-light)' }}>{FREE_VIDEOS[freePick].name}</span>
               </div>
               <div style={{ borderRadius: 10, overflow: 'hidden', border: '1px solid var(--glass-border)', background: '#000', marginBottom: 10 }}>
-                <video key={FREE_VIDEOS[freePick].id} src={FREE_VIDEOS[freePick].video} controls playsInline preload="metadata" style={{ width: '100%', display: 'block', maxHeight: 210 }} />
+                <video key={FREE_VIDEOS[freePick].id} src={FREE_VIDEOS[freePick].video} poster={`/exercises/thumbs/${FREE_VIDEOS[freePick].id}.jpg`} controls playsInline preload="metadata" style={{ width: '100%', display: 'block', maxHeight: 210 }} />
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5,1fr)', gap: 6 }}>
                 {FREE_VIDEOS.map((v, i) => (
