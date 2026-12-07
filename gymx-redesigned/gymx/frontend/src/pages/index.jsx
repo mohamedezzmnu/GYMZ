@@ -215,7 +215,6 @@ export default function HomePage() {
   const ar = lang === 'ar';
 
   const [stats,    setStats]    = useState({ members: 0, exercises: 0, programs: 0 });
-  const [programs, setPrograms] = useState([]);
 
   useEffect(() => {
     let active = true;
@@ -230,9 +229,6 @@ export default function HomePage() {
           if (active) setStats(s => ({ ...s, members: count || 0 }));
         });
       }
-    });
-    supabase.from('programs').select('title_ar,title_en,days_per_week,level').limit(3).then(({ data }) => {
-      if (active && data?.length) setPrograms(data);
     });
     return () => {
       active = false;
@@ -650,7 +646,9 @@ export default function HomePage() {
                 </h3>
 
                 {(() => {
-                  const demo = programs.length > 0 ? programs : PROGRAMS.map((pr) => ({
+                  // مصدر واحد للأرقام: بيانات البرامج في الكود. مفيش طلب شبكة لجدول programs
+                  // (الجدول مش موجود في Supabase وكان بيرجع 404 في الكونسول).
+                  const demo = PROGRAMS.map((pr) => ({
                     title_ar: pr.title, title_en: pr.subtitle, days_per_week: parseInt(pr.days, 10) || 3, level: pr.level,
                   }));
                   const levelLabel = ar

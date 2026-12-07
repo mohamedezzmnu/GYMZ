@@ -1,17 +1,22 @@
-// نسبة تقدم البرنامج = أيام البرنامج اللي اتخلصت في آخر 7 أيام ÷ أيام البرنامج الأسبوعية.
-// عمود user_programs.progress عمره ما كان بيتحدّث، فبنحسبها من الجلسات المكتملة فعلاً.
+import { PROGRAMS } from '../data/programs';
+
+// تقدم البرنامج = الجلسات المكتملة من إجمالي جلسات البرنامج (تراكمي، مش نافذة أسبوع).
+// إجمالي جلسات البرنامج = عدد أيام البرنامج في تعريفه في data/programs.js،
+// ولو البرنامج مش موجود في التعريف بنرجع لعدد أيام الأسبوع المسجّل في user_programs.
 export function programProgress(program, sessions) {
-  const daysPerWeek = Number(program?.days_per_week) || 0;
-  if (!daysPerWeek) return 0;
-  const since = Date.now() - 7 * 86400000;
+  const def = PROGRAMS.find(
+    (p) =>
+      p.subtitle === program?.program_title ||
+      p.title === program?.program_title_ar ||
+      p.title === program?.program_title
+  );
+  const totalDays = (def?.days_detail?.length) || Number(program?.days_per_week) || 0;
+  if (!totalDays) return 0;
   const title = program?.program_title;
-  const done = (sessions || []).filter((s) => {
-    if (s.done === false) return false;
-    const t = new Date(s.created_at).getTime();
-    if (!(t >= since)) return false;
-    return !title || s.program_title === title;
-  }).length;
-  return Math.min(100, Math.round((done / daysPerWeek) * 100));
+  const done = (sessions || []).filter(
+    (s) => s.done !== false && (!title || s.program_title === title)
+  ).length;
+  return Math.min(100, Math.round((done / totalDays) * 100));
 }
 
 export default programProgress;
