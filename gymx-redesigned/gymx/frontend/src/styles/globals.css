@@ -451,6 +451,40 @@ input, textarea, select {
     linear-gradient(to left, rgba(9, 9, 9, 0.97) 0%, rgba(9, 9, 9, 0.94) 24%, rgba(9, 9, 9, 0.82) 44%, rgba(9, 9, 9, 0.58) 66%, rgba(9, 9, 9, 0.4) 86%, rgba(9, 9, 9, 0.34) 100%);
 }
 
+/* شريط اللينكات السريعة تحت الهيرو */
+.hero-quicklinks {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 14px 24px;
+  gap: clamp(20px, 5vw, 56px);
+  flex-wrap: wrap;
+}
+
+/* الموبايل: الخمسة في شبكة واحدة مرتبة بدل ما "التمارين" تفضل لوحدها في سطر تاني */
+@media (max-width: 768px) {
+  .hero-quicklinks {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    padding: 12px 8px;
+  }
+  .hero-quicklinks a > div {
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    text-align: center;
+  }
+  .hero-quicklinks svg {
+    width: 13px;
+    height: 13px;
+  }
+  .hero-quicklinks__label {
+    font-size: 0.58rem !important;
+    letter-spacing: 0 !important;
+  }
+}
+
 /* الموبايل: الكلام فوق والكارت تحت، فالضلمة فوق والصورة بتبان من ورا الكارت */
 @media (max-width: 768px) {
   .hero-photo img {

@@ -334,10 +334,11 @@ export default function HomePage() {
           flexDirection: 'column',
         }}
       >
-        {/* صورة حقيقية من مكتبة التمارين بتبقى خلفية الهيرو — الكارت الزجاجي بيقع فوقها فالانكسار يبان */}
-        <div className="hero-photo" aria-hidden="true">
+        {/* صورة حقيقية من مكتبة التمارين بتبقى خلفية الهيرو — الكارت الزجاجي بيقع فوقها فالانكسار يبان.
+            بتفيد مع المحتوى في نفس اللحظة عشان الكارت ميبانش شفاف وهو طالع من الشاشة. */}
+        <motion.div className="hero-photo" aria-hidden="true" style={{ opacity: heroOpacity }}>
           <img src={HERO_PHOTO} alt="" />
-        </div>
+        </motion.div>
 
         <div className="bg-grid" />
 
@@ -758,17 +759,7 @@ export default function HomePage() {
             WebkitBackdropFilter: 'blur(14px)',
           }}
         >
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              padding: '14px 24px',
-              gap: 'clamp(20px,5vw,56px)',
-              flexWrap: 'wrap',
-              direction: ar ? 'rtl' : 'ltr',
-            }}
-          >
+          <div className="hero-quicklinks" style={{ direction: ar ? 'rtl' : 'ltr' }}>
             {[
               { icon: BarChart3,  label: ar ? 'تتبع التقدم' : 'PROGRESS',    href: '/dashboard' },
               { icon: Trophy,     label: ar ? 'البرامج'    : 'PROGRAMS',    href: '/programs'  },
@@ -791,6 +782,7 @@ export default function HomePage() {
                 >
                   <Icon size={14} />
                   <span
+                    className="hero-quicklinks__label"
                     style={{
                       fontFamily: 'var(--font-mono)',
                       fontSize: '0.72rem',
