@@ -4,7 +4,7 @@
 // المصدر: namnq/workout-free-videos (CC0 1.0 public domain — مجاني بالكامل
 // حتى للاستخدام التجاري، من غير attribution ولا API key ولا rate limit).
 // https://github.com/namnq/workout-free-videos
-// 57 تمرين بفيديو حقيقي 720p بيلف في لوب (من غير صوت).
+// مكتبة فيديو التمارين — دلوقتي 5 فيديوهات متاحة (واحد مجاني بالكامل)، والباقي "قريباً".
 //
 // الفيديوهات والداتا self-hosted جوه المشروع نفسه
 // (public/exercises/videos/*.mp4 + src/data/videoLibrary.js)، فمفيش
@@ -28,9 +28,10 @@ import { useRouter } from 'next/router';
 import PremiumGate from '../../components/PremiumGate';
 import { VideosSkeleton } from '../../components/ui/Skeleton';
 import SecureVideo from '../../components/SecureVideo';
+import { HOSTED_VIDEOS } from '../../data/videoLibrary';
 import VIDEO_EXERCISES from '../../data/videoLibrary';
 
-// ── الداتا كلها محلية (57 تمرين + فيديوهات self-hosted) — مفيش fetch
+// ── الداتا كلها محلية — مفيش fetch
 // ولا مصدر خارجي، فمفيش تحميل ولا فشل اتصال أصلًا ─────────────
 const PAGE_LIMIT = 24;
 
@@ -257,7 +258,24 @@ function VideoPlayer({ src, name }) {
   if (!src) {
     return (
       <div style={{ height: 220, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--ash-light)', fontSize: '0.8rem' }}>
-        مفيش فيديو متاح للتمرين ده
+        الفيديو ده بيتضاف قريب
+      </div>
+    );
+  }
+  if (src.startsWith('/exercises/videos/')) {
+    return (
+      <div style={{ position: 'relative', width: '100%', maxHeight: 340, overflow: 'hidden', background: '#000' }}>
+        <video
+          key={src}
+          src={src}
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
+          aria-label={name}
+          style={{ width: '100%', maxHeight: 340, objectFit: 'contain', display: 'block' }}
+        />
       </div>
     );
   }
@@ -290,8 +308,8 @@ function ExerciseCard({ exercise, onOpen, index = 0, showBadge = true }) {
       style={{ cursor: 'pointer', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 12, overflow: 'hidden', transition: 'border-color 250ms' }}
     >
       <div style={{ position: 'relative', height: 170, background: '#000' }}>
-        {exercise.video && (
-          <SecureVideo
+        {exercise.hosted ? (
+          <video
             src={exercise.video}
             muted
             playsInline
@@ -299,6 +317,10 @@ function ExerciseCard({ exercise, onOpen, index = 0, showBadge = true }) {
             aria-label={exercise.name}
             style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
           />
+        ) : (
+          <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--ash)', fontFamily: 'var(--font-mono)', fontSize: '0.66rem', background: 'rgba(255,255,255,0.02)' }}>
+            قريباً
+          </div>
         )}
         {showBadge && (
           <span style={{ position: 'absolute', top: 10, right: 10, fontSize: '0.58rem', fontFamily: 'var(--font-mono)', padding: '3px 8px', borderRadius: 10, background: 'rgba(250,204,21,0.12)', border: '1px solid rgba(250,204,21,0.3)', color: '#facc15', display: 'flex', alignItems: 'center', gap: 4 }}>
@@ -615,21 +637,23 @@ export default function ExerciseVideosPage() {
             <div style={{ marginBottom: 18 }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.62rem', color: '#facc15', letterSpacing: '0.06em' }}>فيديو مجاني بالكامل</span>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.6rem', color: 'var(--ash-light)' }}>{VIDEO_EXERCISES[0].name}</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.6rem', color: 'var(--ash-light)' }}>{HOSTED_VIDEOS[0].name}</span>
               </div>
               <div style={{ borderRadius: 10, overflow: 'hidden', border: '1px solid var(--glass-border)', background: '#000', marginBottom: 10 }}>
-                <video src={VIDEO_EXERCISES[0].video} controls playsInline preload="metadata" style={{ width: '100%', display: 'block', maxHeight: 210 }} />
+                <video src={HOSTED_VIDEOS[0].video} controls playsInline preload="metadata" style={{ width: '100%', display: 'block', maxHeight: 210 }} />
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 6 }}>
                 {VIDEO_EXERCISES.slice(1, 7).map((v) => (
                   <div key={v.id} style={{ position: 'relative', height: 74, borderRadius: 8, overflow: 'hidden', border: '1px solid var(--glass-border)', background: '#000' }}>
-                    <video src={`${v.video}#t=0.6`} preload="metadata" muted playsInline style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.5 }} />
-                    <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(8,8,8,0.45)', fontFamily: 'var(--font-mono)', fontSize: '0.55rem', color: '#facc15' }}>مقفول</div>
+                    {v.hosted && (
+                      <video src={v.video} preload="metadata" muted playsInline style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.5 }} />
+                    )}
+                    <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(8,8,8,0.45)', fontFamily: 'var(--font-mono)', fontSize: '0.55rem', color: '#facc15' }}>{v.hosted ? 'مقفول' : 'قريباً'}</div>
                   </div>
                 ))}
               </div>
               <p style={{ margin: '8px 0 0', fontSize: '0.68rem', color: 'var(--ash-light)', lineHeight: 1.7 }}>
-                الفيديو اللي فوق مجاني بالكامل. باقي {VIDEO_EXERCISES.length} فيديو بيتفتحوا مع الاشتراك.
+                الفيديو اللي فوق مجاني بالكامل. فيه {HOSTED_VIDEOS.length - 1} فيديو تانيين جاهزين للمشتركين، وباقي المكتبة بتتضاف قريب.
               </p>
             </div>
           }
