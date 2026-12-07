@@ -544,7 +544,7 @@ function ExerciseCard({ exercise, index, onOpen }) {
               fontSize: '0.72rem',
             }}
           >
-            عرض التفاصيل <ChevronRight size={13} color="var(--volt)" />
+            عرض التفاصيل <ChevronRight size={13} color="var(--volt)" style={{ transform: 'rotate(180deg)' }} />
           </button>
         </div>
       </div>

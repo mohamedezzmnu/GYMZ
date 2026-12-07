@@ -991,7 +991,8 @@ input, textarea, select {
 /* مسافة بين الكلمة البيضا والكلمة البرتقان في العناوين المقسومة
    (من غيرها الكلمتين بيلزقوا في بعض) */
 .accent-word {
-  margin-inline-start: 0.16em;
+  margin-inline-start: 0.32em;
+  padding-inline-start: 0.02em;
 }
 
 /* =============================================
