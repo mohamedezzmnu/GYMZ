@@ -817,7 +817,7 @@ export default function HomePage() {
           {[
             { n: EXERCISES.length, label: ar ? 'تمرين بصور وخطوات' : 'EXERCISES', suffix: '' },
             { n: PROGRAMS.length, label: ar ? 'برنامج تدريبي' : 'PROGRAMS', suffix: '' },
-            { n: HOSTED_VIDEOS.length, label: ar ? 'فيديو متاح دلوقتي' : 'VIDEOS READY', suffix: '', note: ar ? 'والباقي بيضاف' : 'more coming' },
+            { n: HOSTED_VIDEOS.length, label: ar ? 'فيديو تمرين' : 'VIDEO GUIDES', suffix: '' },
             ...(stats.members > 0 ? [{ n: stats.members, label: ar ? 'عضو مسجّل' : 'MEMBERS', suffix: '' }] : []),
           ].map((item) => (
             <div key={item.label} style={{ background: 'var(--carbon)', padding: '26px 18px', textAlign: 'center' }}>

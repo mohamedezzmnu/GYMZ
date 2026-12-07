@@ -28,7 +28,7 @@ import { useRouter } from 'next/router';
 import PremiumGate from '../../components/PremiumGate';
 import { VideosSkeleton } from '../../components/ui/Skeleton';
 import SecureVideo from '../../components/SecureVideo';
-import { HOSTED_VIDEOS } from '../../data/videoLibrary';
+import { HOSTED_VIDEOS, FREE_VIDEOS } from '../../data/videoLibrary';
 import VIDEO_EXERCISES from '../../data/videoLibrary';
 
 // ── الداتا كلها محلية — مفيش fetch
@@ -308,12 +308,12 @@ function ExerciseCard({ exercise, onOpen, index = 0, showBadge = true }) {
       style={{ cursor: 'pointer', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 12, overflow: 'hidden', transition: 'border-color 250ms' }}
     >
       <div style={{ position: 'relative', height: 170, background: '#000' }}>
-        {exercise.hosted ? (
+        {exercise.video ? (
           <video
             src={exercise.video}
             muted
             playsInline
-            preload="metadata"
+            preload="none"
             aria-label={exercise.name}
             style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
           />
@@ -586,6 +586,7 @@ export default function ExerciseVideosPage() {
   const [allExercises] = useState(VIDEO_EXERCISES);
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState(null);
+  const [freePick, setFreePick] = useState(0);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const activeFilterCount = [bodyPart, equipment, difficulty].filter(Boolean).length;
 
@@ -636,24 +637,26 @@ export default function ExerciseVideosPage() {
           preview={
             <div style={{ marginBottom: 18 }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.62rem', color: '#facc15', letterSpacing: '0.06em' }}>فيديو مجاني بالكامل</span>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.6rem', color: 'var(--ash-light)' }}>{HOSTED_VIDEOS[0].name}</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.62rem', color: '#facc15', letterSpacing: '0.06em' }}>5 فيديوهات مجانية بالكامل</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.6rem', color: 'var(--ash-light)' }}>{FREE_VIDEOS[freePick].name}</span>
               </div>
               <div style={{ borderRadius: 10, overflow: 'hidden', border: '1px solid var(--glass-border)', background: '#000', marginBottom: 10 }}>
-                <video src={HOSTED_VIDEOS[0].video} controls playsInline preload="metadata" style={{ width: '100%', display: 'block', maxHeight: 210 }} />
+                <video key={FREE_VIDEOS[freePick].id} src={FREE_VIDEOS[freePick].video} controls playsInline preload="metadata" style={{ width: '100%', display: 'block', maxHeight: 210 }} />
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 6 }}>
-                {VIDEO_EXERCISES.slice(1, 7).map((v) => (
-                  <div key={v.id} style={{ position: 'relative', height: 74, borderRadius: 8, overflow: 'hidden', border: '1px solid var(--glass-border)', background: '#000' }}>
-                    {v.hosted && (
-                      <video src={v.video} preload="metadata" muted playsInline style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.5 }} />
-                    )}
-                    <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(8,8,8,0.45)', fontFamily: 'var(--font-mono)', fontSize: '0.55rem', color: '#facc15' }}>{v.hosted ? 'مقفول' : 'قريباً'}</div>
-                  </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5,1fr)', gap: 6 }}>
+                {FREE_VIDEOS.map((v, i) => (
+                  <button
+                    key={v.id}
+                    onClick={() => setFreePick(i)}
+                    aria-pressed={i === freePick}
+                    style={{ padding: '8px 6px', borderRadius: 8, border: `1px solid ${i === freePick ? 'rgba(250,204,21,0.6)' : 'var(--glass-border)'}`, background: i === freePick ? 'rgba(250,204,21,0.12)' : 'transparent', color: i === freePick ? '#facc15' : 'var(--ash-light)', fontFamily: 'var(--font-mono)', fontSize: '0.55rem', cursor: 'pointer', lineHeight: 1.5, minHeight: 44 }}
+                  >
+                    {v.name}
+                  </button>
                 ))}
               </div>
               <p style={{ margin: '8px 0 0', fontSize: '0.68rem', color: 'var(--ash-light)', lineHeight: 1.7 }}>
-                الفيديو اللي فوق مجاني بالكامل. فيه {HOSTED_VIDEOS.length - 1} فيديو تانيين جاهزين للمشتركين، وباقي المكتبة بتتضاف قريب.
+                الخمسة دول مجانيين بالكامل. باقي {HOSTED_VIDEOS.length - FREE_VIDEOS.length} فيديو بيتفتحوا مع الاشتراك.
               </p>
             </div>
           }
