@@ -16,7 +16,7 @@ import { getExerciseVideo } from '../../data/exerciseVideos';
 import SecureVideo, { warmExerciseVideo } from '../../components/SecureVideo';
 
 // صورة حقيقية لكل برنامج من مكتبة التمارين اللي في المشروع
-const PROGRAM_PHOTOS = ['Barbell Deadlift', 'Barbell Bench Press', 'Pull-Up', 'Overhead Press', 'Barbell Squat'];
+const PROGRAM_PHOTOS = ['Deadlift', 'Barbell Bench Press', 'Pull-Up', 'Overhead Press', 'Barbell Squat'];
 const programPhoto = (i) => {
   const pick = EXERCISES.find((e) => e.name === PROGRAM_PHOTOS[i % PROGRAM_PHOTOS.length]);
   return (pick || EXERCISES[i % EXERCISES.length]).img;

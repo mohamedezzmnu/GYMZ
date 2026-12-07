@@ -15,7 +15,11 @@ import VIDEO_EXERCISES from '../data/videoLibrary';
 import { TRIAL_LIVE } from '../data/trial';
 
 // صورة حقيقية من مكتبة التمارين اللي في المشروع (free-exercise-db) — مش صورة من بره
-const HERO_PHOTO = (EXERCISES.find((e) => e.name === 'Barbell Deadlift') || EXERCISES[0]).img;
+const HERO_PHOTO = (
+  EXERCISES.find((e) => e.name === 'Barbell Squat') ||
+  EXERCISES.find((e) => e.name === 'Deadlift') ||
+  EXERCISES[0]
+).img;
 
 /* ─────────────────────────────────────────────
    ANIMATED COUNTER
@@ -24,6 +28,13 @@ function AnimatedCounter({ target, suffix = '', duration = 1600 }) {
   const [display, setDisplay] = useState(0);
   const ref = useRef(null);
   const inView = useInView(ref, { once: true });
+
+  // لو الأرقام مش في الشاشة أول ما الصفحة تفتح، منسيبش الصفر — بنعرض الرقم الحقيقي بعد لحظة
+  useEffect(() => {
+    if (inView || !target) return;
+    const fallback = setTimeout(() => setDisplay(target), 1200);
+    return () => clearTimeout(fallback);
+  }, [inView, target]);
 
   useEffect(() => {
     if (!inView || !target) return;
@@ -608,7 +619,7 @@ export default function HomePage() {
                 >
                   <img
                     src={HERO_PHOTO}
-                    alt={ar ? 'تمرين ديد ليفت' : 'Deadlift training'}
+                    alt={ar ? 'تمرين سكوات بار' : 'Barbell squat training'}
                     style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 35%', filter: 'grayscale(1) contrast(1.08) brightness(0.9)' }}
                   />
                   <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(8,8,8,0.96) 0%, rgba(8,8,8,0.35) 55%, rgba(8,8,8,0.05) 100%)' }} />
