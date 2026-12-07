@@ -424,6 +424,44 @@ input, textarea, select {
   background-size: 200px 200px;
 }
 
+/* صورة حقيقية من مكتبة التمارين بتبقى خلفية الهيرو — الزجاج بيكسر ضوءها */
+.hero-photo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hero-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 38%;
+  filter: grayscale(1) contrast(1.2) brightness(0.55);
+}
+
+/* ستارة: ضلمة على ناحية الكلام، والصورة بتبان ورا الكارت عشان الزجاج يبان */
+.hero-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to top, var(--bg) 0%, rgba(9, 9, 9, 0.82) 9%, rgba(9, 9, 9, 0.3) 24%, rgba(9, 9, 9, 0) 42%),
+    linear-gradient(to left, rgba(9, 9, 9, 0.97) 0%, rgba(9, 9, 9, 0.94) 24%, rgba(9, 9, 9, 0.82) 44%, rgba(9, 9, 9, 0.58) 66%, rgba(9, 9, 9, 0.4) 86%, rgba(9, 9, 9, 0.34) 100%);
+}
+
+/* الموبايل: الكلام فوق والكارت تحت، فالضلمة فوق والصورة بتبان من ورا الكارت */
+@media (max-width: 768px) {
+  .hero-photo img {
+    object-position: center 32%;
+  }
+  .hero-photo::after {
+    background-image:
+      linear-gradient(to bottom, rgba(9, 9, 9, 0.94) 0%, rgba(9, 9, 9, 0.9) 42%, rgba(9, 9, 9, 0.62) 72%, rgba(9, 9, 9, 0.44) 100%);
+  }
+}
+
 .hero-glow-orange {
   position: absolute;
   pointer-events: none;

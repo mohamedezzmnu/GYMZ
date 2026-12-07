@@ -334,6 +334,11 @@ export default function HomePage() {
           flexDirection: 'column',
         }}
       >
+        {/* صورة حقيقية من مكتبة التمارين بتبقى خلفية الهيرو — الكارت الزجاجي بيقع فوقها فالانكسار يبان */}
+        <div className="hero-photo" aria-hidden="true">
+          <img src={HERO_PHOTO} alt="" />
+        </div>
+
         <div className="bg-grid" />
 
         {/* هالة برتقان بتتنفس على مهل ورا العنوان */}
@@ -623,25 +628,9 @@ export default function HomePage() {
                     zIndex: -1,
                     borderRadius: 'var(--radius-card)',
                     border: '1px solid var(--glass-border)',
-                    '--lg-glass': 'rgba(14, 14, 17, 0.55)', '--lg-rim-shine': '0.55', 
+                    '--lg-glass': 'rgba(14, 14, 17, 0.5)', '--lg-rim-shine': '0.6',
                   }}
                 />
-                <div
-                  style={{
-                    margin: '-22px -22px 18px',
-                    position: 'relative',
-                    height: 190,
-                    overflow: 'hidden',
-                    borderBottom: '1px solid var(--glass-border)',
-                  }}
-                >
-                  <img
-                    src={HERO_PHOTO}
-                    alt={ar ? 'تمرين سكوات بار' : 'Barbell squat training'}
-                    style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 35%', filter: 'grayscale(1) contrast(1.08) brightness(0.9)' }}
-                  />
-                  <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(8,8,8,0.96) 0%, rgba(8,8,8,0.35) 55%, rgba(8,8,8,0.05) 100%)' }} />
-                </div>
                 <span className="label-tag" style={{ color: 'var(--volt)' }}>
                   {ar ? 'ابدأ من هنا' : 'YOUR TRAINING'}
                 </span>
@@ -828,38 +817,20 @@ export default function HomePage() {
             margin: '0 auto',
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-            gap: 0,
-            position: 'relative',
+            gap: 1,
+            background: 'var(--glass-border)',
             border: '1px solid var(--glass-border)',
             borderRadius: 'var(--radius-lg)',
             overflow: 'hidden',
           }}
         >
-          <Glass
-            variant="regular"
-            style={{
-              position: 'absolute',
-              inset: 0,
-              zIndex: -1,
-              borderRadius: 'var(--radius-lg)',
-              border: '1px solid var(--glass-border)',
-              '--lg-glass': 'rgba(14, 14, 17, 0.55)', '--lg-rim-shine': '0.55', 
-            }}
-          />
           {[
             { n: EXERCISES.length, label: ar ? 'تمرين بصور وخطوات' : 'EXERCISES', suffix: '' },
             { n: PROGRAMS.length, label: ar ? 'برنامج تدريبي' : 'PROGRAMS', suffix: '' },
             { n: VIDEO_EXERCISES.length, label: ar ? 'فيديو شرح' : 'VIDEO GUIDES', suffix: '' },
             ...(stats.members > 0 ? [{ n: stats.members, label: ar ? 'عضو مسجّل' : 'MEMBERS', suffix: '' }] : []),
-          ].map((item, idx) => (
-            <div
-              key={item.label}
-              style={{
-                padding: '26px 18px',
-                textAlign: 'center',
-                borderInlineStart: idx === 0 ? 'none' : '1px solid var(--glass-border)',
-              }}
-            >
+          ].map((item) => (
+            <div key={item.label} style={{ background: 'var(--carbon)', padding: '26px 18px', textAlign: 'center' }}>
               <div style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '2rem', color: 'var(--chalk)', lineHeight: 1 }}>
                 <AnimatedCounter target={item.n} suffix={item.suffix} />
               </div>
