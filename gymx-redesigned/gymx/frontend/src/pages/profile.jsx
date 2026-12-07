@@ -16,6 +16,7 @@ import { downloadMyData, importMyDataFile } from '../lib/dataTransfer';
 import { generatePdfReport } from '../lib/pdfReport';
 import { useAuth } from '../context/AuthContext';
 import { ProfileSkeleton } from '../components/ui/Skeleton';
+import { getInitials } from '../lib/initials';
 
 // ── helper ──────────────────────────────────────────────────
 function Reveal({ children, delay = 0 }) {
@@ -534,13 +535,13 @@ function StatsModal({ sessions, onClose }) {
               icon={Calendar}
               label="الأسبوع ده"
               value={`${last7.length} جلسة`}
-              sub={prev7.length > 0 || last7.length > 0 ? `${weekChange >= 0 ? '↑' : '↓'} ${Math.abs(weekChange)}% عن الأسبوع اللي فات` : null}
+              sub={prev7.length > 0 ? `${weekChange >= 0 ? '↑' : '↓'} ${Math.abs(weekChange)}% عن الأسبوع اللي فات` : null}
             />
             <Row
               icon={TrendingUp}
               label="الشهر ده"
               value={`${last30.length} جلسة`}
-              sub={prev30.length > 0 || last30.length > 0 ? `${monthChange >= 0 ? '↑' : '↓'} ${Math.abs(monthChange)}% عن الشهر اللي فات` : null}
+              sub={prev30.length > 0 ? `${monthChange >= 0 ? '↑' : '↓'} ${Math.abs(monthChange)}% عن الشهر اللي فات` : null}
             />
             {hasAnyDay && (
               <Row icon={Flame} label="أكتر يوم بتتمرن فيه" value={WEEKDAY_AR[bestDayIdx]} sub={`${weekdayCounts[bestDayIdx]} جلسة إجمالي`} />
@@ -1128,14 +1129,7 @@ export default function ProfilePage() {
   }
 
   const safeName = user?.name || user?.email?.split('@')[0] || 'User';
-  const initials =
-    safeName
-      .split(' ')
-      .filter(Boolean)
-      .map((w) => w[0])
-      .join('')
-      .toUpperCase()
-      .slice(0, 2) || 'GZ';
+  const initials = getInitials(safeName, 'GZ');
 
   return (
     <>

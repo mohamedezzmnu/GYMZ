@@ -11,7 +11,11 @@ import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabaseClient';
 import { EXERCISES } from '../data/exercises';
 import PROGRAMS from '../data/programs';
+import VIDEO_EXERCISES from '../data/videoLibrary';
 import { TRIAL_LIVE } from '../data/trial';
+
+// صورة حقيقية من مكتبة التمارين اللي في المشروع (free-exercise-db) — مش صورة من بره
+const HERO_PHOTO = (EXERCISES.find((e) => e.name === 'Barbell Deadlift') || EXERCISES[0]).img;
 
 /* ─────────────────────────────────────────────
    ANIMATED COUNTER
@@ -593,6 +597,28 @@ export default function HomePage() {
                   direction: ar ? 'rtl' : 'ltr',
                 }}
               >
+                <div
+                  style={{
+                    margin: '-22px -22px 18px',
+                    position: 'relative',
+                    height: 190,
+                    overflow: 'hidden',
+                    borderBottom: '1px solid var(--glass-border)',
+                  }}
+                >
+                  <img
+                    src={HERO_PHOTO}
+                    alt={ar ? 'تمرين ديد ليفت' : 'Deadlift training'}
+                    style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 35%', filter: 'grayscale(1) contrast(1.08) brightness(0.9)' }}
+                  />
+                  <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(8,8,8,0.96) 0%, rgba(8,8,8,0.35) 55%, rgba(8,8,8,0.05) 100%)' }} />
+                  <div style={{ position: 'absolute', bottom: 10, right: 12, left: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <Zap size={12} color="var(--volt)" />
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.6rem', color: 'var(--ash-light)', letterSpacing: ar ? 0 : '0.08em' }}>
+                      {ar ? 'من مكتبة التمارين' : 'FROM THE EXERCISE LIBRARY'}
+                    </span>
+                  </div>
+                </div>
                 <span className="label-tag" style={{ color: 'var(--volt)' }}>
                   {ar ? 'ابدأ من هنا' : 'YOUR TRAINING'}
                 </span>
@@ -766,6 +792,41 @@ export default function HomePage() {
               </Link>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════
+          STATS STRIP
+      ══════════════════════════════════════ */}
+      <section style={{ padding: '0 32px', background: 'var(--bg)', direction: ar ? 'rtl' : 'ltr' }}>
+        <div
+          style={{
+            maxWidth: 1200,
+            margin: '0 auto',
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+            gap: 1,
+            background: 'var(--glass-border)',
+            border: '1px solid var(--glass-border)',
+            borderRadius: 'var(--radius-lg)',
+            overflow: 'hidden',
+          }}
+        >
+          {[
+            { n: EXERCISES.length, label: ar ? 'تمرين بصور وخطوات' : 'EXERCISES', suffix: '' },
+            { n: PROGRAMS.length, label: ar ? 'برنامج تدريبي' : 'PROGRAMS', suffix: '' },
+            { n: VIDEO_EXERCISES.length, label: ar ? 'فيديو شرح' : 'VIDEO GUIDES', suffix: '' },
+            ...(stats.members > 0 ? [{ n: stats.members, label: ar ? 'عضو مسجّل' : 'MEMBERS', suffix: '' }] : []),
+          ].map((item) => (
+            <div key={item.label} style={{ background: 'var(--carbon)', padding: '26px 18px', textAlign: 'center' }}>
+              <div style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '2rem', color: 'var(--chalk)', lineHeight: 1 }}>
+                <AnimatedCounter target={item.n} suffix={item.suffix} />
+              </div>
+              <div style={{ marginTop: 8, fontFamily: 'var(--font-mono)', fontSize: '0.62rem', color: 'var(--ash-light)', letterSpacing: ar ? 0 : '0.1em' }}>
+                {item.label}
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 

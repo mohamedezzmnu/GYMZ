@@ -106,7 +106,7 @@ export default function PricingPage() {
     <>
       <Head><title>{ar ? 'الأسعار' : 'Pricing'} — GYMZ</title></Head>
       <div style={{ minHeight: '100vh', paddingTop: 88, paddingBottom: 60, direction: ar ? 'rtl' : 'ltr' }}>
-        <div style={{ maxWidth: 560, margin: '0 auto', padding: '0 20px' }}>
+        <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 20px' }}>
           <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 'clamp(2rem,6vw,3rem)', color: 'var(--chalk)', marginBottom: 8 }}>
             {ar ? 'الأسعار' : 'Pricing'}
           </h1>
@@ -114,11 +114,21 @@ export default function PricingPage() {
             {ar ? 'ابدأ ببلاش، والاشتراك للتغذية ومكتبة التمارين بس.' : 'Start free. The subscription is only for nutrition and the exercise library.'}
           </p>
 
-          <div className="glass-card" style={{ padding: 24, marginBottom: 16 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 16, alignItems: 'stretch' }}>
+          <div className="glass-card" style={{ padding: 24, display: 'flex', flexDirection: 'column' }}>
             <div style={label}>{ar ? 'ببلاش' : 'FREE'}</div>
-            <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 10 }}>
+              <span style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '2.6rem', color: 'var(--chalk)' }}>0</span>
+              <span style={{ color: 'var(--ash-light)' }}>{ar ? 'جنيه' : 'EGP'}</span>
+            </div>
+            <ul style={{ listStyle: 'none', margin: '0 0 16px', padding: 0, flex: 1 }}>
               {(ar ? FREE_AR : FREE_EN).map((t) => <Row key={t}>{t}</Row>)}
             </ul>
+            {!user && (
+              <Link href="/register" className="btn" style={{ width: '100%', justifyContent: 'center', background: 'rgba(255,255,255,0.05)', border: '1px solid var(--glass-border)', color: 'var(--chalk)' }}>
+                {ar ? 'سجّل ببلاش' : 'START FREE'}
+              </Link>
+            )}
           </div>
 
           {premium ? (
@@ -166,6 +176,7 @@ export default function PricingPage() {
               )}
             </div>
           )}
+          </div>
         </div>
       </div>
     </>

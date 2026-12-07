@@ -17,6 +17,7 @@ export default function PremiumGate({
   accent = '#facc15',
   title = 'للمشتركين فقط',
   description,
+  preview = null,
   product = 'videos',
 }) {
   const { premium, refreshPremium } = useAuth();
@@ -111,6 +112,8 @@ export default function PremiumGate({
         <p style={{ fontSize: '0.85rem', color: 'var(--ash-light)', lineHeight: 1.7, marginBottom: 20 }}>
           {description || 'اشترك دلوقتي عن طريق فودافون كاش، والاشتراك بيفتح كل حاجة في الموقع.'}
         </p>
+
+        {preview}
 
         {/* طريقة الدفع */}
         <div style={{ padding: 16, background: 'rgba(255,255,255,0.035)', border: `1px solid ${accent}33`, borderRadius: 'var(--radius-sm)', marginBottom: 16 }}>

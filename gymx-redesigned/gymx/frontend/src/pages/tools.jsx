@@ -351,7 +351,7 @@ export default function ToolsPage() {
     <>
       <Head><title>الحاسبات — GYMZ</title></Head>
       <div style={{ minHeight:'100vh', paddingTop:88, paddingBottom:60, position:'relative' }}>
-        <div style={{ maxWidth:1080, margin:'0 auto', padding:'0 20px', position:'relative', zIndex:1 }}>
+        <div style={{ maxWidth:1200, margin:'0 auto', padding:'0 20px', position:'relative', zIndex:1 }}>
 
           {/* header */}
           <motion.div initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }} transition={{ duration:0.3 }} style={{ marginBottom:32 }}>

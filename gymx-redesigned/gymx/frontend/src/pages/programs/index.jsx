@@ -15,6 +15,13 @@ import { PROGRAMS } from '../../data/programs';
 import { getExerciseVideo } from '../../data/exerciseVideos';
 import SecureVideo, { warmExerciseVideo } from '../../components/SecureVideo';
 
+// صورة حقيقية لكل برنامج من مكتبة التمارين اللي في المشروع
+const PROGRAM_PHOTOS = ['Barbell Deadlift', 'Barbell Bench Press', 'Pull-Up', 'Overhead Press', 'Barbell Squat'];
+const programPhoto = (i) => {
+  const pick = EXERCISES.find((e) => e.name === PROGRAM_PHOTOS[i % PROGRAM_PHOTOS.length]);
+  return (pick || EXERCISES[i % EXERCISES.length]).img;
+};
+
 // ══════════════════════════════════════════
 // ربط أسماء تمارين البرامج بصور التمارين (id من EXERCISES)
 // ══════════════════════════════════════════
@@ -302,6 +309,17 @@ function ProgramCard({ program, index, highlighted = false, myProgramTitle = nul
         }}
         onClick={() => setOpen(!open)}
       >
+        {/* صورة البرنامج */}
+        <div style={{ margin: '-24px -28px 18px', height: 120, overflow: 'hidden', position: 'relative', borderBottom: '1px solid var(--glass-border)' }}>
+          <img
+            src={programPhoto(index)}
+            alt=""
+            loading="lazy"
+            style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 35%', filter: 'grayscale(1) contrast(1.05) brightness(0.85)' }}
+          />
+          <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(8,8,8,0.95), rgba(8,8,8,0.1))' }} />
+        </div>
+
         {/* Editorial index number */}
         <div
           style={{
