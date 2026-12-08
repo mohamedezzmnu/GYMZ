@@ -20,6 +20,7 @@ import { useRouter } from 'next/router';
 import toast from 'react-hot-toast';
 import { supabase } from '../lib/supabaseClient';
 import { useAuth } from '../context/AuthContext';
+import { localDateKey } from '../lib/dateKey';
 import { PROGRAMS } from '../data/programs';
 import { EXERCISES } from '../data/exercises';
 
@@ -547,7 +548,8 @@ export default function WorkoutPage() {
     setSavingDay(dayLabel);
     const program = userPrograms[activeProgram];
     const programTitle = program?.program_title || 'برنامج مخصص';
-    const sessionDay = new Date().toLocaleDateString('ar-EG', { weekday: 'long' });
+    // نفس الصيغة اللي صفحة البرامج بتقرأ بيها (كانت اسم اليوم بالعربي فالتقدم ما كانش بيتحرك)
+    const sessionDay = localDateKey();
 
     const { error } = await supabase.from('workout_sessions').insert({
       user_id:       user.id,

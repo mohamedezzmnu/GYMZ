@@ -14,6 +14,7 @@ import { EXERCISES } from '../../data/exercises';
 import { PROGRAMS } from '../../data/programs';
 import { getExerciseVideo } from '../../data/exerciseVideos';
 import SecureVideo, { warmExerciseVideo } from '../../components/SecureVideo';
+import { localDateKey } from '../../lib/dateKey';
 
 // صورة حقيقية لكل برنامج من مكتبة التمارين اللي في المشروع
 const PROGRAM_PHOTOS = ['Deadlift', 'Barbell Bench Press', 'Pull-Up', 'Overhead Press', 'Barbell Squat'];
@@ -233,7 +234,7 @@ function ProgramCard({ program, index, highlighted = false, myProgramTitle = nul
 
   useEffect(() => {
     if (!user) return;
-    const today = new Date().toISOString().split('T')[0];
+    const today = localDateKey();
     supabase
       .from('workout_sessions')
       .select('id')
@@ -269,7 +270,7 @@ function ProgramCard({ program, index, highlighted = false, myProgramTitle = nul
       return;
     }
     setSavingSession(true);
-    const today = new Date().toISOString().split('T')[0];
+    const today = localDateKey();
     const dayLabel = program.days_detail?.[activeDay]?.day || `يوم ${activeDay + 1}`;
     const { error } = await supabase.from('workout_sessions').insert({
       user_id: user.id,
