@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { PLAN_PRICE_EGP } from '../lib/plan';
 import Head from 'next/head';
 import Link from 'next/link';
 import { Check } from 'lucide-react';
@@ -152,7 +153,7 @@ export default function PricingPage() {
             <div className="glass-card" style={{ padding: 24, border: '1px solid rgba(255, 90, 31, 0.45)' }}>
               <div style={label}>{ar ? 'الاشتراك السنوي' : 'YEARLY SUBSCRIPTION'}</div>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 6 }}>
-                <span style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '2.6rem', color: 'var(--volt)' }}>250</span>
+                <span style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '2.6rem', color: 'var(--volt)' }}>{PLAN_PRICE_EGP}</span>
                 <span style={{ color: 'var(--ash-light)' }}>{ar ? 'جنيه في السنة' : 'EGP per year'}</span>
               </div>
               {TRIAL_LIVE && <TrialBlock ar={ar} />}

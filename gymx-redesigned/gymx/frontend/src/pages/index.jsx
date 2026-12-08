@@ -1,4 +1,5 @@
 import { Glass } from 'glisse';
+import { PLAN_PRICE_EGP } from '../lib/plan';
 import { useState, useRef, useEffect } from 'react';
 import { motion, useScroll, useTransform, useInView, useMotionValue, useSpring, useReducedMotion } from 'motion/react';
 import Head from 'next/head';
@@ -264,13 +265,13 @@ export default function HomePage() {
     { num: '02', icon: Apple,       title: 'التغذية والوجبات', desc: 'خطط غذائية بمكونات مصرية جاهزة. اختار هدفك وعدّل الوجبات زي ما تحب.',                     href: '/nutrition' },
     { num: '03', icon: Activity,    title: 'تتبع التقدم',      desc: 'سجّل وزنك وقياساتك كل أسبوع. شوف كيف جسمك بيتغير بأرقام حقيقية على مدار الوقت.',            href: '/dashboard' },
     { num: '04', icon: Calculator,  title: 'حاسبات ذكية',     desc: 'احسب احتياجك من الأكل، وزنك المثالي، أقصى قوتك، وتوزيع أكلك — كل حاجة في مكان واحد بدون تعقيد.', href: '/tools'     },
-    { num: '05', icon: ShieldCheck, title: 'ابدأ ببلاش',       desc: premium ? 'التسجيل والبرامج والحاسبات ببلاش. التغذية ومكتبة التمارين باشتراك سنوي.' : 'التسجيل والبرامج والحاسبات ببلاش. التغذية ومكتبة التمارين باشتراك سنوي 250 جنيه.' + (TRIAL_LIVE ? ' وتقدر تبدأ تجربة مجانية 30 يوم بنفسك من صفحة الأسعار.' : ''), href: '/pricing'  },
+    { num: '05', icon: ShieldCheck, title: 'ابدأ ببلاش',       desc: premium ? 'التسجيل والبرامج والحاسبات ببلاش. التغذية ومكتبة التمارين باشتراك سنوي.' : `التسجيل والبرامج والحاسبات ببلاش. التغذية ومكتبة التمارين باشتراك سنوي ${PLAN_PRICE_EGP} جنيه.` + (TRIAL_LIVE ? ' وتقدر تبدأ تجربة مجانية 30 يوم بنفسك من صفحة الأسعار.' : ''), href: '/pricing'  },
   ] : [
     { num: '01', icon: Dumbbell,    title: 'Training Plans',    desc: 'Clear weekly splits: Full Body, Push/Pull/Legs, Upper/Lower, and Bro Split.', href: '/programs'  },
     { num: '02', icon: Apple,       title: 'Nutrition',         desc: 'Egyptian meal plans with real ingredients. Pick your goal and swap freely.',     href: '/nutrition' },
     { num: '03', icon: Activity,    title: 'Progress Tracking', desc: 'Log weight and measurements. Watch your body change with real weekly data.',     href: '/dashboard' },
     { num: '04', icon: Calculator,  title: 'Smart Calculators', desc: 'TDEE, BMI, 1RM, and Macros — every tool you need in one sharp interface.',       href: '/tools'     },
-    { num: '05', icon: ShieldCheck, title: 'Start Free',        desc: premium ? 'Sign-up, programs and calculators are free. Nutrition and the exercise library are a yearly subscription.' : 'Sign-up, programs and calculators are free. Nutrition and the exercise library are a yearly subscription: 250 EGP per year.' + (TRIAL_LIVE ? ' You can start a free 30-day trial yourself from the pricing page.' : ''), href: '/pricing'  },
+    { num: '05', icon: ShieldCheck, title: 'Start Free',        desc: premium ? 'Sign-up, programs and calculators are free. Nutrition and the exercise library are a yearly subscription.' : `Sign-up, programs and calculators are free. Nutrition and the exercise library are a yearly subscription: ${PLAN_PRICE_EGP} EGP per year.` + (TRIAL_LIVE ? ' You can start a free 30-day trial yourself from the pricing page.' : ''), href: '/pricing'  },
   ];
 
   const steps = ar ? [

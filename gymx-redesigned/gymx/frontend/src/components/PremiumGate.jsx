@@ -7,10 +7,11 @@ import { motion } from 'motion/react';
 import { Crown, Loader, CheckCircle2, MessageCircle, Send } from 'lucide-react';
 import { supabase } from '../lib/supabaseClient';
 import { useAuth } from '../context/AuthContext';
+import { PLAN_PRICE_EGP } from '../lib/plan';
 
 const CASH_NUMBER = '01097931713';
 const WHATSAPP_NUMBER = '201097931713';
-const PRICE = 250;
+const PRICE = PLAN_PRICE_EGP;
 
 export default function PremiumGate({
   user,

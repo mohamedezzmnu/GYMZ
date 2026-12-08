@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useState, useEffect } from 'react';
 import { translations } from '../translations';
 
 const LangContext = createContext();
@@ -6,8 +6,21 @@ const LangContext = createContext();
 export function LangProvider({ children }) {
   const [lang, setLang] = useState('ar');
 
+  // اللغة المختارة بتفضل محفوظة بين الزيارات
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem('gymez:lang');
+      if (saved === 'ar' || saved === 'en') setLang(saved);
+    } catch (e) {}
+  }, []);
+
+
   const t = translations[lang];
-  const toggleLang = () => setLang(l => l === 'ar' ? 'en' : 'ar');
+  const toggleLang = () => setLang((l) => {
+    const next = l === 'ar' ? 'en' : 'ar';
+    try { window.localStorage.setItem('gymez:lang', next); } catch (e) {}
+    return next;
+  });
   const isRTL = lang === 'ar';
 
   // Dark-only — the brutalist orange/black aesthetic doesn't support light mode.
