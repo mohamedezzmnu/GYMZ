@@ -82,32 +82,47 @@ const STEPS = {
 const PROGRAM_MAP = {
   ar: {
     burn_beginner:      { name: 'كامل الجسم', sub: 'Full Body',      reason: 'الأفضل للحرق مع بناء قاعدة عضلية' },
-    burn_intermediate:  { name: 'دفع وسحب وأرجل', sub: 'Push / Pull / Legs', reason: 'حجم تمرين أعلى = حرق أكتر' },
-    burn_advanced:      { name: 'دفع وسحب وأرجل', sub: 'Push / Pull / Legs', reason: 'شدة عالية ومناسب لمستواك' },
+    burn_intermediate:  { name: 'دفع / سحب / أرجل', sub: 'Push / Pull / Legs', reason: 'حجم تمرين أعلى = حرق أكتر' },
+    burn_advanced:      { name: 'دفع / سحب / أرجل', sub: 'Push / Pull / Legs', reason: 'شدة عالية ومناسب لمستواك' },
     muscle_beginner:    { name: 'كامل الجسم', sub: 'Full Body', reason: 'تردد عالي على كل عضلة = نمو أسرع للمبتدئ' },
-    muscle_intermediate:{ name: 'أعلى وأسفل', sub: 'Upper / Lower', reason: 'توازن ممتاز بين الحجم والتعافي' },
-    muscle_advanced:    { name: 'دفع وسحب وأرجل', sub: 'Push / Pull / Legs', reason: 'الأنسب لبناء العضل' },
-    fitness_beginner:   { name: 'كامل الجسم',      reason: 'شامل وبسيط ومثالي للبداية' },
-    fitness_intermediate:{ name: 'أعلى وأسفل', sub: 'Upper / Lower', reason: 'تنوع ممتاز ومناسب لمستواك' },
-    fitness_advanced:   { name: 'دفع وسحب وأرجل', sub: 'Push / Pull / Legs', reason: 'تنوع عالي وشدة مناسبة' },
-    health_beginner:    { name: 'كامل الجسم',      reason: 'خفيف ومتوازن ومناسب للصحة العامة' },
+    muscle_intermediate:{ name: 'علوي / سفلي', sub: 'Upper / Lower', reason: 'توازن ممتاز بين الحجم والتعافي' },
+    muscle_advanced:    { name: 'دفع / سحب / أرجل', sub: 'Push / Pull / Legs', reason: 'الأنسب لبناء العضل' },
+    fitness_beginner:   { name: 'كامل الجسم', sub: 'Full Body', reason: 'شامل وبسيط ومثالي للبداية' },
+    fitness_intermediate:{ name: 'علوي / سفلي', sub: 'Upper / Lower', reason: 'تنوع ممتاز ومناسب لمستواك' },
+    fitness_advanced:   { name: 'دفع / سحب / أرجل', sub: 'Push / Pull / Legs', reason: 'تنوع عالي وشدة مناسبة' },
+    health_beginner:    { name: 'كامل الجسم', sub: 'Full Body', reason: 'خفيف ومتوازن ومناسب للصحة العامة' },
     health_intermediate:{ name: 'كامل الجسم', sub: 'Full Body', reason: 'تردد عالي بشدة معتدلة' },
-    health_advanced:    { name: 'أعلى وأسفل', sub: 'Upper / Lower', reason: 'متوازن ومناسب للحفاظ على الصحة' },
+    health_advanced:    { name: 'علوي / سفلي', sub: 'Upper / Lower', reason: 'متوازن ومناسب للحفاظ على الصحة' },
   },
   en: {
-    burn_beginner:      { name: 'Full Body', nameAr: 'كامل الجسم',         reason: 'Best for burning fat while building a base' },
-    burn_intermediate:  { name: 'Push Pull Legs',    reason: 'Higher volume = more calories burned' },
-    burn_advanced:      { name: 'Push Pull Legs',    reason: 'High intensity, suits your level' },
-    muscle_beginner:    { name: 'Full Body', nameAr: 'كامل الجسم',         reason: 'High frequency per muscle = faster gains' },
-    muscle_intermediate:{ name: 'Upper Lower',       reason: 'Great balance between volume and recovery' },
-    muscle_advanced:    { name: 'Push Pull Legs',    reason: 'Most specialized for muscle building' },
-    fitness_beginner:   { name: 'Full Body', nameAr: 'كامل الجسم',         reason: 'Comprehensive, simple, perfect to start' },
-    fitness_intermediate:{ name: 'Upper Lower',      reason: 'Great variety, suits your level' },
-    fitness_advanced:   { name: 'Push Pull Legs',    reason: 'High variety and suitable intensity' },
-    health_beginner:    { name: 'Full Body', nameAr: 'كامل الجسم',         reason: 'Light, balanced, great for general health' },
-    health_intermediate:{ name: 'Full Body', nameAr: 'كامل الجسم',         reason: 'High frequency at moderate intensity' },
+    burn_beginner:      { name: 'Full Body', sub: 'Full Body', nameAr: 'كامل الجسم',         reason: 'Best for burning fat while building a base' },
+    burn_intermediate:  { name: 'Push Pull Legs', sub: 'Push / Pull / Legs', reason: 'Higher volume = more calories burned' },
+    burn_advanced:      { name: 'Push Pull Legs', sub: 'Push / Pull / Legs', reason: 'High intensity, suits your level' },
+    muscle_beginner:    { name: 'Full Body', sub: 'Full Body', nameAr: 'كامل الجسم',         reason: 'High frequency per muscle = faster gains' },
+    muscle_intermediate:{ name: 'Upper Lower', sub: 'Upper / Lower', reason: 'Great balance between volume and recovery' },
+    muscle_advanced:    { name: 'Push Pull Legs', sub: 'Push / Pull / Legs', reason: 'Most specialized for muscle building' },
+    fitness_beginner:   { name: 'Full Body', sub: 'Full Body', nameAr: 'كامل الجسم',         reason: 'Comprehensive, simple, perfect to start' },
+    fitness_intermediate:{ name: 'Upper Lower', sub: 'Upper / Lower', reason: 'Great variety, suits your level' },
+    fitness_advanced:   { name: 'Push Pull Legs', sub: 'Push / Pull / Legs', reason: 'High variety and suitable intensity' },
+    health_beginner:    { name: 'Full Body', sub: 'Full Body', nameAr: 'كامل الجسم',         reason: 'Light, balanced, great for general health' },
+    health_intermediate:{ name: 'Full Body', sub: 'Full Body', nameAr: 'كامل الجسم',         reason: 'High frequency at moderate intensity' },
     health_advanced:    { name: 'Upper Lower',       reason: 'Balanced and great for maintaining health' },
   },
+};
+
+// البرامج المتاحة لكل عدد أيام — البرنامج لازم يطلب أيام في حدود اللي المستخدم اختاره
+const DAY_FIT = {
+  '2': ['Full Body'],
+  '3': ['Full Body', 'Push / Pull / Legs'],
+  '4': ['Upper / Lower'],
+  '5': ['Bro Split', 'Push / Pull / Legs'],
+};
+
+const CANON = {
+  'Full Body':          { ar: 'كامل الجسم',      en: 'Full Body' },
+  'Push / Pull / Legs': { ar: 'دفع / سحب / أرجل', en: 'Push / Pull / Legs' },
+  'Upper / Lower':      { ar: 'علوي / سفلي',      en: 'Upper / Lower' },
+  'Bro Split':          { ar: 'عضلة في اليوم',    en: 'Bro Split' },
 };
 
 export default function OnboardingPage() {
@@ -185,22 +200,29 @@ export default function OnboardingPage() {
       setTimeout(() => setStep(step + 1), 300);
     } else {
       setTimeout(async () => {
-        const key = `${newAnswers.goal}_${newAnswers.level}`;
-        const program = programMap[key] || (lang === 'ar'
-          ? { name: 'كامل الجسم', reason: 'الأنسب لبدايتك' }
-          : { name: 'Full Body', reason: 'Best to start with' });
+        const program = pickProgram(newAnswers.goal, newAnswers.level, newAnswers.days);
         const ok = await saveOnboarding(newAnswers, program);
         if (ok) setDone(true);
       }, 300);
     }
   };
 
-  const getProgram = () => {
-    const key = `${answers.goal}_${answers.level}`;
-    return programMap[key] || (lang === 'ar'
-      ? { name: 'كامل الجسم', reason: 'الأنسب لبدايتك' }
-      : { name: 'Full Body', nameAr: 'كامل الجسم', reason: 'Best to start with' });
+  // الاختيار بيعتمد على الهدف والمستوى وعدد الأيام — عدد الأيام بيحدد البرنامج لو الترشيح مش مناسب
+  const pickProgram = (goal, level, days) => {
+    const base = programMap[`${goal}_${level}`];
+    const fit = DAY_FIT[String(days)] || DAY_FIT['3'];
+    const fits = base && base.sub && fit.includes(base.sub);
+    const chosen = fits ? base.sub : fit[0];
+    const name = lang === 'ar' ? CANON[chosen].ar : CANON[chosen].en;
+    const reason = fits
+      ? base.reason
+      : (lang === 'ar'
+        ? `البرنامج ده اللي بيتناسب مع ${days} أيام في الأسبوع`
+        : `This one fits the ${days} days a week you picked`);
+    return { name, sub: chosen, reason };
   };
+
+  const getProgram = () => pickProgram(answers.goal, answers.level, answers.days);
 
   const txt = {
     ar: {
