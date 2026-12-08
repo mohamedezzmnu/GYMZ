@@ -15,7 +15,7 @@ import { useAuth } from '../context/AuthContext';
 import dynamic from 'next/dynamic';
 import { useLang } from '../context/LangContext';
 import { supabase } from '../lib/supabaseClient';
-import { programProgress } from '../lib/programProgress';
+import { programProgress, programTimelineText } from '../lib/programProgress';
 import toast from 'react-hot-toast';
 
 // Recharts بيتحمّل في chunk لوحده على الداشبورد بس
@@ -451,6 +451,7 @@ export default function DashboardPage() {
             </div>
             <div style={{ marginBottom: 24, marginTop: -12 }}>
               <h1
+                className="break-long"
                 style={{
                   fontFamily: 'var(--font-display)',
                   fontWeight: 800,
@@ -956,6 +957,11 @@ export default function DashboardPage() {
                             className="progress-fill"
                           />
                         </div>
+                        {programTimelineText(p, ar) && (
+                          <p style={{ fontSize: '0.62rem', color: 'var(--ash-light)', fontFamily: 'var(--font-body)', margin: '6px 0 0' }}>
+                            {programTimelineText(p, ar)}
+                          </p>
+                        )}
                       </div>
                     ))
                   )}

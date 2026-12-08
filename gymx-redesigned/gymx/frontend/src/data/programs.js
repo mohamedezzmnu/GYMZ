@@ -4,6 +4,7 @@
 export const PROGRAMS = [
   {
     id: 1,
+    durationWeeks: 4,
     tag: 'الجسم كله',
     title: 'كامل الجسم',
     subtitle: 'Full Body',
@@ -56,6 +57,7 @@ export const PROGRAMS = [
   },
   {
     id: 2,
+    durationWeeks: 4,
     tag: 'دفع سحب رجل',
     title: 'دفع / سحب / أرجل',
     subtitle: 'Push / Pull / Legs',
@@ -112,6 +114,7 @@ export const PROGRAMS = [
   },
   {
     id: 3,
+    durationWeeks: 4,
     tag: 'علوي / سفلي',
     title: 'علوي / سفلي',
     subtitle: 'Upper / Lower',
@@ -179,6 +182,7 @@ export const PROGRAMS = [
   },
   {
     id: 4,
+    durationWeeks: 4,
     tag: 'عضلة يوميًا',
     title: 'عضلة في اليوم',
     subtitle: 'Bro Split',

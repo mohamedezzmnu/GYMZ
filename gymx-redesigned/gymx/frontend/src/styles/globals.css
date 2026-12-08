@@ -921,6 +921,12 @@ input, textarea, select {
 /* =============================================
    TEXT OVERFLOW & RTL POLISH
    ============================================= */
+.break-long {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-width: 0;
+}
+
 .truncate-1 {
   overflow: hidden;
   text-overflow: ellipsis;

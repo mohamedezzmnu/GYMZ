@@ -8,7 +8,7 @@ import {
   Trophy, Star, X, Trash2,
 } from 'lucide-react';
 import Head from 'next/head';
-import { programProgress } from '../lib/programProgress';
+import { programProgress, programTimelineText } from '../lib/programProgress';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import toast from 'react-hot-toast';
@@ -1195,7 +1195,7 @@ export default function ProfilePage() {
 
                 <div style={{ flex: 1, minWidth: 200 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4, flexWrap: 'wrap' }}>
-                    <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1.8rem', letterSpacing: '0.02em', margin: 0 }}>
+                    <h1 className="break-long" style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1.8rem', letterSpacing: '0.02em', margin: 0 }}>
                       {safeName}
                     </h1>
                     <span
@@ -1371,6 +1371,7 @@ export default function ProfilePage() {
                               )}
                               <p style={{ fontSize: '0.7rem', color: 'var(--ash-light)', marginTop: 4, marginBottom: 0 }}>
                                 {prog.days_per_week} أيام/أسبوع · بدأ {new Date(prog.started_at).toLocaleDateString('ar-EG')}
+                                {programTimelineText(prog, true) ? ` · ${programTimelineText(prog, true)}` : ''}
                               </p>
                             </div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
