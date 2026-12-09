@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { PLAN_PRICE_EGP } from '../lib/plan';
 import Head from 'next/head';
 import Link from 'next/link';
-import { Check } from 'lucide-react';
+import { Check, MessageCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useLang } from '../context/LangContext';
 import { useAuth } from '../context/AuthContext';
@@ -10,6 +10,135 @@ import { supabase } from '../lib/supabaseClient';
 import { TRIAL_LIVE, TRIAL_DAYS } from '../data/trial';
 
 // صفحة الأسعار: اشتراك سنوي 250 جنيه، وتجربة مجانية 30 يوم يبدأها المستخدم بنفسه (مرة واحدة لكل حساب)
+
+// الدفع بفودافون كاش: الرقم + الخطوات + لينك واتساب يتبعت عليه صورة التحويل
+const VODAFONE_CASH = '01097931713';
+const VODAFONE_WHATSAPP = 'https://wa.me/201097931713';
+
+function VodafoneCashBlock({ ar }) {
+  const [copied, setCopied] = useState(false);
+
+  const copy = async () => {
+    const done = () => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    };
+    try {
+      await navigator.clipboard.writeText(VODAFONE_CASH);
+      done();
+      return;
+    } catch (e) {
+      // بعض المتصفحات (والمتصفح اللي جوه التطبيقات) بترفض clipboard API — بننسخ بالطريقة القديمة
+    }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = VODAFONE_CASH;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (ok) { done(); return; }
+      throw new Error('copy failed');
+    } catch (e) {
+      toast.error(ar ? 'مش قادر أنسخ — اكتب الرقم بإيدك' : "Couldn't copy — type the number instead");
+    }
+  };
+
+  const steps = ar
+    ? [
+        'حوّل مبلغ الاشتراك على رقم فودافون كاش اللي فوق.',
+        'ابعت صورة التحويل على واتساب على نفس الرقم.',
+        'حسابك بيتفعّل بعد ما نتأكد من التحويل.',
+      ]
+    : [
+        'Transfer the subscription amount to the Vodafone Cash number above.',
+        'Send the transfer screenshot on WhatsApp to the same number.',
+        'Your account is activated after we confirm the transfer.',
+      ];
+
+  return (
+    <div style={{ marginBottom: 18 }}>
+      <div style={{ fontFamily: 'var(--font-body)', fontSize: '0.8rem', color: 'var(--ash)', marginBottom: 8 }}>
+        {ar ? 'الدفع بفودافون كاش' : 'Pay by Vodafone Cash'}
+      </div>
+
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
+        <span
+          dir="ltr"
+          style={{
+            fontFamily: 'var(--font-mono)',
+            fontWeight: 700,
+            fontSize: '1.3rem',
+            letterSpacing: '0.06em',
+            color: 'var(--chalk)',
+            background: 'rgba(255,255,255,0.05)',
+            border: '1px solid var(--glass-border)',
+            borderRadius: 10,
+            padding: '8px 12px',
+            flex: 1,
+            textAlign: 'center',
+          }}
+        >
+          {VODAFONE_CASH}
+        </span>
+        <button
+          type="button"
+          onClick={copy}
+          style={{
+            padding: '10px 14px',
+            borderRadius: 10,
+            background: 'transparent',
+            border: '1px solid var(--glass-border)',
+            color: copied ? 'var(--volt)' : 'var(--chalk)',
+            fontFamily: 'var(--font-body)',
+            fontWeight: 700,
+            fontSize: '0.8rem',
+            cursor: 'pointer',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {copied ? (ar ? 'اتنسخ' : 'Copied') : (ar ? 'انسخ' : 'Copy')}
+        </button>
+      </div>
+
+      <ol style={{ listStyle: 'none', margin: '0 0 14px', padding: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {steps.map((t, i) => (
+          <li key={t} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', color: 'var(--ash-light)', fontSize: '0.85rem', lineHeight: 1.7 }}>
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', color: 'var(--volt)', paddingTop: 3 }}>{i + 1}.</span>
+            <span>{t}</span>
+          </li>
+        ))}
+      </ol>
+
+      <a
+        href={VODAFONE_WHATSAPP}
+        target="_blank"
+        rel="noopener noreferrer"
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 8,
+          padding: '12px 16px',
+          borderRadius: 12,
+          background: 'rgba(37, 211, 102, 0.12)',
+          border: '1px solid rgba(37, 211, 102, 0.4)',
+          color: '#4ade80',
+          fontFamily: 'var(--font-display)',
+          fontWeight: 700,
+          fontSize: '0.88rem',
+          textDecoration: 'none',
+        }}
+      >
+        <MessageCircle size={16} />
+        {ar ? 'ابعت صورة التحويل على واتساب' : 'Send the transfer screenshot on WhatsApp'}
+      </a>
+    </div>
+  );
+}
 
 // زرار "ابدأ تجربتي المجانية": بينادي دالة start_trial في Supabase. مش ظاهر غير لما TRIAL_LIVE يبقى true.
 function TrialBlock({ ar }) {
@@ -162,9 +291,10 @@ export default function PricingPage() {
               </ul>
               <p style={{ color: 'var(--ash-light)', fontSize: '0.85rem', lineHeight: 1.8, marginBottom: 20 }}>
                 {ar
-                  ? 'الاشتراك سنوي. الدفع بفودافون كاش، ويتفعّل حسابك بعد ما نتأكد من التحويل.'
-                  : 'The subscription is yearly. Payment is by Vodafone Cash, and your account is activated after we confirm the transfer.'}
+                  ? 'الاشتراك سنوي، والدفع بفودافون كاش.'
+                  : 'The subscription is yearly, paid by Vodafone Cash.'}
               </p>
+              <VodafoneCashBlock ar={ar} />
               {user ? (
                 // مسجل دخول ومش مشترك: زرار اشتراك يوديه لصفحة فيها بوابة الدفع، مش صفحة تسجيل
                 <Link href="/nutrition" className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }}>
