@@ -993,11 +993,6 @@ export default function ExercisesPage() {
       {/* Grid */}
       <section style={{ padding: '32px 20px 80px' }}>
         <div >
-          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.78rem', color: 'var(--ash)', marginBottom: 20, letterSpacing: '0.02em' }}>
-            {filtered.length > shown
-              ? `بتشوف ${shown} من ${filtered.length} تمرين`
-              : `${filtered.length} تمرين`}
-          </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 18 }}>
             {filtered.slice(0, shown).map((ex, i) => (
               <ExerciseCard key={ex.id} exercise={ex} index={i} onOpen={setSelected} />
