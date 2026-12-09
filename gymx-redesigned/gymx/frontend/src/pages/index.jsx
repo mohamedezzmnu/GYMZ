@@ -26,32 +26,9 @@ const HERO_PHOTO = (
 /* ─────────────────────────────────────────────
    ANIMATED COUNTER
 ───────────────────────────────────────────── */
-function AnimatedCounter({ target, suffix = '', duration = 1600 }) {
-  const [display, setDisplay] = useState(0);
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true });
-
-  // لو الأرقام مش في الشاشة أول ما الصفحة تفتح، منسيبش الصفر — بنعرض الرقم الحقيقي بعد لحظة
-  useEffect(() => {
-    if (inView || !target) return;
-    const fallback = setTimeout(() => setDisplay(target), 1200);
-    return () => clearTimeout(fallback);
-  }, [inView, target]);
-
-  useEffect(() => {
-    if (!inView || !target) return;
-    let current = 0;
-    const totalFrames = Math.max(1, Math.round(duration / 16));
-    const step = Math.max(1, Math.ceil(target / totalFrames));
-    const id = setInterval(() => {
-      current = Math.min(current + step, target);
-      setDisplay(current);
-      if (current >= target) clearInterval(id);
-    }, 16);
-    return () => clearInterval(id);
-  }, [inView, target, duration]);
-
-  return <span ref={ref}>{display.toLocaleString()}{suffix}</span>;
+function AnimatedCounter({ target, suffix = '' }) {
+  // الرقم الحقيقي من أول فريم: مفيش عدّ من الصفر
+  return <span>{(target || 0).toLocaleString()}{suffix}</span>;
 }
 
 /* ─────────────────────────────────────────────
