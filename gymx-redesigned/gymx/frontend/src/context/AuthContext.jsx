@@ -3,6 +3,7 @@ import toast from 'react-hot-toast';
 import { supabase } from '../lib/supabaseClient';
 import { clearNutritionCache, removeLegacyNutritionCache } from '../utils/nutritionCache';
 import { readPremiumRow, isPremiumFrom } from '../lib/premiumLookup';
+import { authError } from '../lib/authErrors';
 
 // هل جداول الاشتراك فيها عمود user_id؟
 // بنفتكر النتيجة في المتصفح لمدة ساعة، عشان لو العمود لسه مش متضاف في القاعدة
@@ -135,7 +136,7 @@ export function AuthProvider({ children }) {
       password,
       options: { data: { name } },
     });
-    if (error) throw new Error(error.message);
+    if (error) throw authError(error);
 
     // لو إعدادات Supabase تطلب تأكيد الإيميل، مفيش session هنا —
     // المستخدم لسه مش مسجل دخول فعليًا.
@@ -157,7 +158,7 @@ export function AuthProvider({ children }) {
 
   const login = async (email, password) => {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) throw new Error(error.message);
+    if (error) throw authError(error);
     const built = await buildUser(data.user);
     setUser(built);
     await checkPremium(built);

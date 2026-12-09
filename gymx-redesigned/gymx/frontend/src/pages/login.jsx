@@ -7,6 +7,7 @@ import { Eye, EyeOff, ArrowLeft, ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLang } from '../context/LangContext';
 import AuthLayout from '../components/layout/AuthLayout';
+import { authErrorText } from '../lib/authErrors';
 
 /* 44px hit area, positioned with logical properties so it lands
    on the correct side in both RTL and LTR */
@@ -43,7 +44,7 @@ export default function LoginPage() {
       const dest = typeof router.query.from === 'string' && router.query.from.startsWith('/') && !router.query.from.startsWith('//') ? router.query.from : '/';
       router.push(dest);
     } catch (err) {
-      setError(err.message || (ar ? 'فشل تسجيل الدخول — تأكد من الإيميل والباسورد وحاول تاني' : 'Login failed — check your email and password and try again'));
+      setError(authErrorText(err, ar, 'فشل تسجيل الدخول — تأكد من الإيميل والباسورد وحاول تاني'));
     } finally {
       setLoading(false);
     }

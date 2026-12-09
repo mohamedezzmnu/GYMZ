@@ -8,6 +8,7 @@ import { Eye, EyeOff, ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLang } from '../context/LangContext';
 import AuthLayout from '../components/layout/AuthLayout';
+import { authErrorText } from '../lib/authErrors';
 
 /* 44px hit area, logical properties so it works in RTL and LTR */
 const eyeBtnStyle = {
@@ -73,7 +74,7 @@ export default function RegisterPage() {
       toast.success(ar ? `أهلاً بيك في GYMZ، ${user.name}!` : `Welcome to GYMZ, ${user.name}!`);
       router.push('/onboarding');
     } catch (err) {
-      setError(err.message || (ar ? 'مشكلة في التسجيل — جرّب تاني' : 'Registration failed — please try again'));
+      setError(authErrorText(err, ar, 'مشكلة في التسجيل — جرّب تاني'));
     } finally {
       setLoading(false);
     }

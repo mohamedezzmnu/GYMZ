@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { supabase } from '../lib/supabaseClient';
 import { useLang } from '../context/LangContext';
 import AuthLayout from '../components/layout/AuthLayout';
+import { authErrorText } from '../lib/authErrors';
 
 // صفحة نسيت الباسورد: خطوة 1 بتبعت لينك على الإيميل، وخطوة 2 (لما اللينك يفتح الصفحة دي) بتحط باسورد جديد
 export default function ResetPasswordPage() {
@@ -31,7 +32,7 @@ export default function ResetPasswordPage() {
     setLoading(true); setError('');
     const { error: err } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` });
     setLoading(false);
-    if (err) setError(err.message); else setSent(true);
+    if (err) setError(authErrorText(err, ar, 'مش قادرين نبعت اللينك دلوقتي — جرب تاني')); else setSent(true);
   };
 
   const saveNew = async (e) => {
@@ -40,7 +41,7 @@ export default function ResetPasswordPage() {
     setLoading(true); setError('');
     const { error: err } = await supabase.auth.updateUser({ password });
     setLoading(false);
-    if (err) { setError(err.message); return; }
+    if (err) { setError(authErrorText(err, ar, 'مش قادرين نغير الباسورد دلوقتي — جرب تاني')); return; }
     toast.success(ar ? 'اتغير الباسورد' : 'Password updated');
     router.push('/');
   };
