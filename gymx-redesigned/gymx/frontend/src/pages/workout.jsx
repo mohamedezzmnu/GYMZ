@@ -1261,15 +1261,35 @@ export default function WorkoutPage() {
     // نفس الصيغة اللي صفحة البرامج بتقرأ بيها (كانت اسم اليوم بالعربي فالتقدم ما كانش بيتحرك)
     const sessionDay = localDateKey();
 
-    const { error } = await supabase.from('workout_sessions').insert({
-      user_id:       user.id,
-      program_title: programTitle,
-      day_label:     dayLabel,
-      done,
-      session_day:   sessionDay,
-      duration_min:  durationMin,
-      created_at:    new Date().toISOString(),
-    });
+    // صف واحد لكل يوم: لو الجلسة محفوظة خلاص بنحدّثها بدل ما نضيف صف تاني
+    const { data: existing, error: findError } = await supabase
+      .from('workout_sessions')
+      .select('id')
+      .eq('user_id', user.id)
+      .eq('program_title', programTitle)
+      .eq('day_label', dayLabel)
+      .eq('session_day', sessionDay)
+      .limit(1);
+
+    let error = findError;
+    if (!error) {
+      if (existing && existing.length) {
+        ({ error } = await supabase
+          .from('workout_sessions')
+          .update({ done, duration_min: durationMin })
+          .eq('id', existing[0].id));
+      } else {
+        ({ error } = await supabase.from('workout_sessions').insert({
+          user_id:       user.id,
+          program_title: programTitle,
+          day_label:     dayLabel,
+          done,
+          session_day:   sessionDay,
+          duration_min:  durationMin,
+          created_at:    new Date().toISOString(),
+        }));
+      }
+    }
 
     if (error) {
       toast.error('حصل خطأ، جرب تاني');
