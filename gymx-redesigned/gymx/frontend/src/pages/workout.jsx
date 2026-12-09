@@ -631,7 +631,7 @@ function StatSheet({ title, subtitle, onClose, children }) {
   );
 }
 
-function DayCard({ dayIndex, dayLabel, exercises, isOpen, onToggle, onSave, isSaving, savedToday, userId }) {
+function DayCard({ dayIndex, dayLabel, exercises, isOpen, onToggle, onSave, isSaving, savedToday, savedAt, locked, userId }) {
   const { confirm: askConfirm, dialog: confirmDialog } = useConfirm();
   const [checked, setChecked] = useState({});
   const [elapsed, setElapsed] = useState(0);
@@ -917,10 +917,11 @@ function DayCard({ dayIndex, dayLabel, exercises, isOpen, onToggle, onSave, isSa
         </div>
       ) : (
         <div
-          onClick={onToggle}
+          onClick={locked ? undefined : onToggle}
           style={{
             padding: '16px 4px',
-            cursor: 'pointer',
+            cursor: locked ? 'default' : 'pointer',
+            opacity: locked ? 0.55 : 1,
             display: 'flex',
             alignItems: 'center',
             gap: 14,
@@ -954,21 +955,54 @@ function DayCard({ dayIndex, dayLabel, exercises, isOpen, onToggle, onSave, isSa
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: 3,
-                    fontSize: '0.58rem',
+                    gap: 4,
+                    fontSize: '0.62rem',
                     fontFamily: 'var(--font-mono)',
                     fontWeight: 700,
-                    padding: '2px 7px',
+                    padding: '3px 8px',
                     borderRadius: 4,
                     background: 'var(--volt-dim)',
                     border: '1px solid rgba(255, 90, 31, 0.35)',
                     color: 'var(--volt-bright)',
                   }}
                 >
-                  <CheckCircle2 size={9} /> اتسجل
+                  <CheckCircle2 size={10} /> خلصت جلسة النهاردة
+                </span>
+              )}
+              {locked && !savedToday && (
+                <span style={{ fontFamily: 'var(--font-body)', fontSize: '0.62rem', color: 'var(--ash)' }}>
+                  جلسة النهاردة اتسجلت في يوم تاني
                 </span>
               )}
             </div>
+            {savedToday && savedAt && (
+              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.66rem', color: 'var(--volt-bright)', marginTop: 3 }}>
+                اتحفظت الساعة {savedAt}
+              </div>
+            )}
+            {savedToday && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onToggle();
+                }}
+                style={{
+                  marginTop: 8,
+                  padding: '8px 14px',
+                  borderRadius: 10,
+                  background: 'var(--volt-dim)',
+                  border: '1px solid rgba(255, 90, 31, 0.4)',
+                  color: 'var(--volt-bright)',
+                  fontFamily: 'var(--font-display)',
+                  fontWeight: 700,
+                  fontSize: '0.8rem',
+                  cursor: 'pointer',
+                }}
+              >
+                افتح الجلسة
+              </button>
+            )}
             {subtitle && (
               <div style={{ fontFamily: 'var(--font-body)', fontSize: '0.76rem', color: 'var(--ash-light)', marginTop: 2 }}>
                 {subtitle}
@@ -1305,6 +1339,7 @@ export default function WorkoutPage() {
         if (setsError) toast.error('الجلسة اتسجلت بس السِتات مش اتحفظت');
       }
       toast.success(done ? 'جلسة كاملة — عظيم' : 'اتسجلت الجلسة');
+      setOpenDay(null);
       await fetchAll();
     }
     setSavingDay(null);
@@ -1335,6 +1370,12 @@ export default function WorkoutPage() {
   const prevWeight = weightLog[1]?.weight;
 
   const savedTodayLabels = new Set(todaySessions.map((s) => s.day_label));
+  const savedAtByLabel = {};
+  todaySessions.forEach((s) => {
+    if (savedAtByLabel[s.day_label]) return;
+    const d = new Date(s.created_at);
+    savedAtByLabel[s.day_label] = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  });
 
   const activeProgObj = userPrograms[activeProgram];
   const activeProgramName = activeProgObj?.program_title || '';
@@ -1416,6 +1457,8 @@ export default function WorkoutPage() {
                           onSave={saveSession}
                           isSaving={savingDay === dayLabel}
                           savedToday={savedTodayLabels.has(dayLabel)}
+                          savedAt={savedAtByLabel[dayLabel] || ''}
+                          locked={todaySessions.length > 0 && !savedTodayLabels.has(dayLabel)}
                           userId={user?.id}
                         />
                       ))}
