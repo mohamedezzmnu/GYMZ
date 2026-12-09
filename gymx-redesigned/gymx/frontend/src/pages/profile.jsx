@@ -1048,7 +1048,9 @@ export default function ProfilePage() {
         const dates = [...new Set(data.map((s) => new Date(s.created_at).toDateString()))];
         let streak = 0;
         const today = new Date();
-        for (let i = 0; i < 90; i++) {
+        // نفس منطق الداشبورد: لو لسه متمرنش النهاردة بنعدّ من إمبارح
+        const startOffset = dates.includes(today.toDateString()) ? 0 : 1;
+        for (let i = startOffset; i < 90; i++) {
           const d = new Date(today);
           d.setDate(today.getDate() - i);
           if (dates.includes(d.toDateString())) streak++;
@@ -1250,7 +1252,7 @@ export default function ProfilePage() {
               {[
                 { label: 'كل الجلسات', value: realStats.sessions },
                 { label: 'البرامج', value: realStats.programs },
-                { label: 'الاستمرارية', value: realStats.streak ? `${realStats.streak} يوم` : '—' },
+                { label: 'الاستمرارية', value: `${realStats.streak} يوم` },
                 {
                   label: 'هدفك',
                   value: onboarding
