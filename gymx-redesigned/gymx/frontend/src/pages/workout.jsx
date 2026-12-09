@@ -17,6 +17,7 @@ import {
 import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
+import { createPortal } from 'react-dom';
 import toast from 'react-hot-toast';
 import { supabase } from '../lib/supabaseClient';
 import { useAuth } from '../context/AuthContext';
@@ -311,14 +312,339 @@ function ExerciseRow({ index, exercise, checked, onToggle, delay, isLast }) {
 }
 
 // ── مكون يوم تمرين ───────────────────────────────────────
+function fmtClock(ms) {
+  if (!ms) return '';
+  const d = new Date(ms);
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
+function SetPill({ row, active, onTap, onDelete }) {
+  const reps = row.reps === '' || row.reps == null ? '—' : row.reps;
+  const weight = row.weight_kg === '' || row.weight_kg == null ? '—' : row.weight_kg;
+  const timer = useRef(null);
+  const longFired = useRef(false);
+
+  const start = () => {
+    longFired.current = false;
+    timer.current = setTimeout(() => {
+      longFired.current = true;
+      onDelete();
+    }, 550);
+  };
+  const stop = () => {
+    if (timer.current) {
+      clearTimeout(timer.current);
+      timer.current = null;
+    }
+  };
+  useEffect(() => stop, []);
+
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      aria-label={`سِت ${reps} تكرار × ${weight} كجم — دوس تعدل، دوس طويل تمسح`}
+      onClick={() => {
+        if (longFired.current) {
+          longFired.current = false;
+          return;
+        }
+        onTap();
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onTap();
+        }
+      }}
+      onPointerDown={start}
+      onPointerUp={stop}
+      onPointerLeave={stop}
+      onPointerCancel={stop}
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 5,
+        padding: '8px 9px',
+        borderRadius: 12,
+        background: active ? 'var(--volt-dim)' : 'rgba(255, 255, 255, 0.04)',
+        border: `1px solid ${active ? 'rgba(255, 90, 31, 0.45)' : 'rgba(255, 255, 255, 0.07)'}`,
+        cursor: 'pointer',
+        userSelect: 'none',
+        WebkitUserSelect: 'none',
+        touchAction: 'manipulation',
+      }}
+    >
+      <span dir="ltr" style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: '0.82rem', color: active ? 'var(--volt-bright)' : 'var(--chalk)', lineHeight: 1 }}>
+        {reps}
+      </span>
+      <span style={{ color: 'var(--ash)', fontSize: '0.7rem', lineHeight: 1 }}>×</span>
+      <span dir="ltr" style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: '0.82rem', color: active ? 'var(--volt-bright)' : 'var(--chalk)', lineHeight: 1 }}>
+        {weight}
+      </span>
+      <span style={{ fontFamily: 'var(--font-body)', fontSize: '0.62rem', color: 'var(--ash)', lineHeight: 1 }}>كجم</span>
+      <span
+        role="button"
+        aria-label="امسح السِت"
+        onClick={(e) => {
+          e.stopPropagation();
+          onDelete();
+        }}
+        style={{
+          display: 'grid',
+          placeItems: 'center',
+          width: 16,
+          height: 16,
+          marginInlineStart: 2,
+          borderRadius: 8,
+          color: 'var(--ash)',
+          fontSize: '0.72rem',
+          lineHeight: 1,
+          opacity: 0.7,
+        }}
+      >
+        ✕
+      </span>
+    </div>
+  );
+}
+
+function SetEditor({ draft, onChange, onSave, onCancel }) {
+  const inputStyle = {
+    width: '100%',
+    padding: '9px 10px',
+    borderRadius: 10,
+    background: 'rgba(255, 255, 255, 0.05)',
+    border: '1px solid var(--glass-border)',
+    color: 'var(--chalk)',
+    fontFamily: 'var(--font-mono)',
+    fontSize: '0.9rem',
+    fontWeight: 700,
+    textAlign: 'center',
+    direction: 'ltr',
+    outline: 'none',
+  };
+  const labelStyle = {
+    fontFamily: 'var(--font-body)',
+    fontSize: '0.62rem',
+    color: 'var(--ash)',
+    marginBottom: 5,
+    display: 'block',
+    textAlign: 'center',
+  };
+
+  return (
+    <div
+      style={{
+        marginTop: 8,
+        padding: '11px 12px',
+        borderRadius: 14,
+        background: 'rgba(255, 255, 255, 0.03)',
+        border: '1px solid rgba(255, 90, 31, 0.28)',
+        display: 'flex',
+        alignItems: 'flex-end',
+        gap: 8,
+        direction: 'rtl',
+      }}
+    >
+      <div style={{ flex: 1 }}>
+        <label style={labelStyle} htmlFor="set-reps">تكرار</label>
+        <input
+          id="set-reps"
+          type="number"
+          inputMode="numeric"
+          min="0"
+          autoFocus
+          value={draft.reps}
+          onChange={(e) => onChange('reps', e.target.value)}
+          style={inputStyle}
+        />
+      </div>
+      <div style={{ flex: 1 }}>
+        <label style={labelStyle} htmlFor="set-weight">وزن (كجم)</label>
+        <input
+          id="set-weight"
+          type="number"
+          inputMode="decimal"
+          min="0"
+          step="0.5"
+          value={draft.weight_kg}
+          onChange={(e) => onChange('weight_kg', e.target.value)}
+          style={inputStyle}
+        />
+      </div>
+      <button
+        type="button"
+        onClick={onSave}
+        style={{
+          padding: '10px 16px',
+          borderRadius: 10,
+          border: 0,
+          background: 'var(--volt)',
+          color: '#140a05',
+          fontFamily: 'var(--font-display)',
+          fontWeight: 800,
+          fontSize: '0.82rem',
+          cursor: 'pointer',
+        }}
+      >
+        حفظ
+      </button>
+      <button
+        type="button"
+        onClick={onCancel}
+        aria-label="إلغاء"
+        style={{
+          padding: '10px 12px',
+          borderRadius: 10,
+          background: 'transparent',
+          border: '1px solid var(--glass-border)',
+          color: 'var(--ash)',
+          fontFamily: 'var(--font-body)',
+          fontSize: '0.78rem',
+          cursor: 'pointer',
+        }}
+      >
+        إلغاء
+      </button>
+    </div>
+  );
+}
+
+function StatRow({ items }) {
+  return (
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'stretch',
+        padding: '14px 0 12px',
+        borderBottom: '1px solid var(--glass-border)',
+        direction: 'rtl',
+      }}
+    >
+      {items.map((it, i) => (
+        <button
+          key={it.label}
+          type="button"
+          onClick={it.onClick}
+          style={{
+            flex: 1,
+            background: 'transparent',
+            border: 0,
+            padding: '2px 0',
+            cursor: 'pointer',
+            textAlign: 'center',
+            borderInlineStart: i === 0 ? 'none' : '1px solid rgba(255, 255, 255, 0.07)',
+          }}
+        >
+          <div
+            dir="ltr"
+            style={{
+              fontFamily: 'var(--font-display)',
+              fontWeight: 800,
+              fontSize: '1.18rem',
+              color: it.empty ? 'var(--ash)' : it.hot ? 'var(--volt)' : 'var(--chalk)',
+              lineHeight: 1.1,
+            }}
+          >
+            {it.value}
+          </div>
+          <div style={{ fontFamily: 'var(--font-body)', fontSize: '0.66rem', color: 'var(--ash)', marginTop: 5 }}>
+            {it.label}
+          </div>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function StatSheet({ title, subtitle, onClose, children }) {
+  if (typeof document === 'undefined') return null;
+  return createPortal(
+    <div
+      onClick={onClose}
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: 9999,
+        background: 'rgba(0, 0, 0, 0.62)',
+        backdropFilter: 'blur(3px)',
+        display: 'flex',
+        alignItems: 'flex-end',
+        justifyContent: 'center',
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        onClick={(e) => e.stopPropagation()}
+        style={{
+          width: '100%',
+          maxWidth: 460,
+          maxHeight: '72vh',
+          overflowY: 'auto',
+          background: '#0f0f13',
+          borderTop: '1px solid rgba(255, 90, 31, 0.32)',
+          borderRadius: '20px 20px 0 0',
+          padding: '16px 18px 26px',
+          direction: 'rtl',
+          boxShadow: '0 -20px 50px rgba(0, 0, 0, 0.6)',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, marginBottom: 14 }}>
+          <div>
+            <div style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1.02rem', color: 'var(--chalk)' }}>
+              {title}
+            </div>
+            {subtitle && (
+              <div style={{ fontFamily: 'var(--font-body)', fontSize: '0.7rem', color: 'var(--ash)', marginTop: 3 }}>
+                {subtitle}
+              </div>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="اقفل"
+            style={{
+              display: 'grid',
+              placeItems: 'center',
+              width: 30,
+              height: 30,
+              borderRadius: 15,
+              background: 'rgba(255, 255, 255, 0.05)',
+              border: '1px solid var(--glass-border)',
+              color: 'var(--ash-light)',
+              fontSize: '0.8rem',
+              cursor: 'pointer',
+              flexShrink: 0,
+            }}
+          >
+            ✕
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>,
+    document.body
+  );
+}
+
 function DayCard({ dayIndex, dayLabel, exercises, isOpen, onToggle, onSave, isSaving, savedToday, userId }) {
+  const { confirm: askConfirm, dialog: confirmDialog } = useConfirm();
   const [checked, setChecked] = useState({});
   const [elapsed, setElapsed] = useState(0);
   const [setInputs, setSetInputs] = useState({});
+  const [editing, setEditing] = useState(null); // { ex, idx }
+  const [draft, setDraft] = useState({ reps: '', weight_kg: '' });
+  const [sheet, setSheet] = useState(null); // 'top' | 'sets' | 'done'
 
   useEffect(() => {
     if (!isOpen) {
       setElapsed(0);
+      setEditing(null);
+      setSheet(null);
       return;
     }
     const startedAt = Date.now();
@@ -336,7 +662,6 @@ function DayCard({ dayIndex, dayLabel, exercises, isOpen, onToggle, onSave, isSa
   const totalCount = exercises.length;
   const pct = totalCount ? Math.round((doneCount / totalCount) * 100) : 0;
 
-
   // أول ما اليوم يتفتح: هات آخر مرة اتعمل فيها كل تمرين وعبّي السِتات بيها
   useEffect(() => {
     if (!isOpen || !userId) return;
@@ -353,6 +678,7 @@ function DayCard({ dayIndex, dayLabel, exercises, isOpen, onToggle, onSave, isSa
         next[ex.name] = Array.from({ length: count }, (_, i) => ({
           reps: prev[i]?.reps ?? target.reps ?? '',
           weight_kg: prev[i]?.weight_kg ?? '',
+          fromLast: prev.length > 0,
         }));
       });
       setSetInputs(next);
@@ -369,8 +695,112 @@ function DayCard({ dayIndex, dayLabel, exercises, isOpen, onToggle, onSave, isSa
 
   const toggleEx = (name) => setChecked((prev) => ({ ...prev, [name]: !prev[name] }));
 
+  const openEditor = (exName, idx) => {
+    const row = setInputs[exName]?.[idx] || {};
+    setDraft({ reps: row.reps ?? '', weight_kg: row.weight_kg ?? '' });
+    setEditing({ ex: exName, idx });
+  };
+
+  const commitEditor = () => {
+    if (!editing) return;
+    setSetInputs((prev) => {
+      const rows = [...(prev[editing.ex] || [])];
+      rows[editing.idx] = { ...rows[editing.idx], ...draft, at: Date.now(), fromLast: false };
+      return { ...prev, [editing.ex]: rows };
+    });
+    setEditing(null);
+  };
+
+  const addSet = (exName) => {
+    const rows = setInputs[exName] || [];
+    const last = rows[rows.length - 1] || {};
+    setSetInputs((prev) => ({
+      ...prev,
+      [exName]: [...(prev[exName] || []), { reps: last.reps ?? '', weight_kg: last.weight_kg ?? '' }],
+    }));
+    setDraft({ reps: last.reps ?? '', weight_kg: last.weight_kg ?? '' });
+    setEditing({ ex: exName, idx: rows.length });
+  };
+
+  const removeSet = async (exName, idx) => {
+    const row = setInputs[exName]?.[idx] || {};
+    const hasWeight = row.weight_kg !== '' && row.weight_kg != null;
+    if (hasWeight && !(await askConfirm(`هتمسح السِت ده؟ متسجل فيه وزن ${row.weight_kg} كجم.`))) return;
+    setSetInputs((prev) => {
+      const rows = [...(prev[exName] || [])];
+      rows.splice(idx, 1);
+      return { ...prev, [exName]: rows };
+    });
+    setEditing(null);
+  };
+
   const { primary, subtitle } = parseDayLabel(dayLabel);
   const active = isOpen;
+  // نفس الاسم اللي بيتعرض في صف التمرين، عشان الشيتات تبقى متسقة مع الليسته
+  const displayName = (n) => getEnglishExerciseName(n);
+
+  const checkedExercises = exercises.filter((ex) => checked[ex.name]);
+  const isFilled = (r) => (r.reps !== '' && r.reps != null) || (r.weight_kg !== '' && r.weight_kg != null);
+
+  const loggedSets = checkedExercises.reduce(
+    (sum, ex) => sum + (setInputs[ex.name] || []).filter(isFilled).length,
+    0
+  );
+
+  const weightedRows = checkedExercises.flatMap((ex) =>
+    (setInputs[ex.name] || [])
+      .map((r, i) => ({ ...r, ex: displayName(ex.name), idx: i }))
+      .filter((r) => r.weight_kg !== '' && r.weight_kg != null && Number(r.weight_kg) > 0)
+  );
+  const topRow = weightedRows.reduce(
+    (best, r) => (!best || Number(r.weight_kg) > Number(best.weight_kg) ? r : best),
+    null
+  );
+
+  const setsByExercise = checkedExercises
+    .map((ex) => ({
+      name: displayName(ex.name),
+      count: (setInputs[ex.name] || []).filter(isFilled).length,
+      total: (setInputs[ex.name] || []).length,
+    }))
+    .filter((x) => x.count > 0);
+
+  const doneList = exercises.filter((ex) => checked[ex.name]).map((ex) => displayName(ex.name));
+  const leftList = exercises.filter((ex) => !checked[ex.name]).map((ex) => displayName(ex.name));
+
+  const emptyLine = (text) => (
+    <div style={{ fontFamily: 'var(--font-body)', fontSize: '0.8rem', color: 'var(--ash)', padding: '10px 0', lineHeight: 1.6 }}>
+      {text}
+    </div>
+  );
+
+  const rowLine = (key, right, left, sub) => (
+    <div
+      key={key}
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 12,
+        padding: '11px 0',
+        borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
+      }}
+    >
+      <div style={{ minWidth: 0 }}>
+        <div dir="ltr" style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '0.86rem', color: 'var(--chalk)', textAlign: 'right' }}>
+          {right}
+        </div>
+        {sub && (
+          <div style={{ fontFamily: 'var(--font-body)', fontSize: '0.68rem', color: 'var(--ash)', marginTop: 3 }}>
+            {sub}
+          </div>
+        )}
+      </div>
+      <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: '0.8rem', color: 'var(--volt-bright)', whiteSpace: 'nowrap' }}>
+        {left}
+      </div>
+    </div>
+  );
 
   return (
     <div
@@ -381,101 +811,188 @@ function DayCard({ dayIndex, dayLabel, exercises, isOpen, onToggle, onSave, isSa
         transition: 'background 0.2s',
       }}
     >
-      <div
-        onClick={onToggle}
-        style={{
-          padding: '16px 4px',
-          cursor: 'pointer',
-          display: 'flex',
-          alignItems: 'center',
-          gap: 14,
-          direction: 'rtl',
-        }}
-      >
-        <span
-          style={{
-            fontFamily: 'var(--font-display)',
-            fontWeight: 800,
-            fontSize: '1.5rem',
-            color: active ? 'var(--volt)' : 'var(--iron-light)',
-            width: 34,
-            flexShrink: 0,
-            lineHeight: 1,
-          }}
-        >
-          {String(dayIndex + 1).padStart(2, '0')}
-        </span>
+      {confirmDialog}
 
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-            <span
-              style={{
-                fontFamily: 'var(--font-display)',
-                fontWeight: 700,
-                fontSize: '1.02rem',
-                color: active ? 'var(--volt)' : 'var(--chalk)',
-              }}
-            >
-              {primary}
-            </span>
-            {savedToday && (
-              <span
+      {active ? (
+        <div onClick={onToggle} style={{ padding: '18px 4px 12px', cursor: 'pointer', direction: 'rtl' }}>
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <span
+                  dir="ltr"
+                  style={{
+                    fontFamily: 'var(--font-display)',
+                    fontWeight: 800,
+                    fontSize: '1.22rem',
+                    color: 'var(--volt)',
+                    lineHeight: 1.15,
+                    textAlign: 'right',
+                  }}
+                >
+                  {primary}
+                </span>
+                {savedToday && (
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 3,
+                      fontSize: '0.58rem',
+                      fontFamily: 'var(--font-mono)',
+                      fontWeight: 700,
+                      padding: '2px 7px',
+                      borderRadius: 4,
+                      background: 'var(--volt-dim)',
+                      border: '1px solid rgba(255, 90, 31, 0.35)',
+                      color: 'var(--volt-bright)',
+                    }}
+                  >
+                    <CheckCircle2 size={9} /> اتسجل
+                  </span>
+                )}
+              </div>
+              <div style={{ fontFamily: 'var(--font-body)', fontSize: '0.76rem', color: 'var(--ash-light)', marginTop: 3 }}>
+                {subtitle ? `${subtitle} · ` : ''}{totalCount} تمارين
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: 9, flexShrink: 0 }}>
+              <div
                 style={{
-                  display: 'inline-flex',
+                  display: 'flex',
                   alignItems: 'center',
-                  gap: 3,
-                  fontSize: '0.58rem',
-                  fontFamily: 'var(--font-mono)',
-                  fontWeight: 700,
-                  padding: '2px 7px',
-                  borderRadius: 4,
-                  background: 'var(--volt-dim)',
-                  border: '1px solid rgba(255, 90, 31, 0.35)',
-                  color: 'var(--volt-bright)',
+                  gap: 6,
+                  padding: '6px 11px',
+                  borderRadius: 999,
+                  background: 'rgba(255, 90, 31, 0.10)',
+                  border: '1px solid rgba(255, 90, 31, 0.26)',
                 }}
               >
-                <CheckCircle2 size={9} /> اتسجل
-              </span>
-            )}
-          </div>
-          {subtitle && (
-            <div style={{ fontFamily: 'var(--font-body)', fontSize: '0.76rem', color: 'var(--ash-light)', marginTop: 2 }}>
-              {subtitle}
-            </div>
-          )}
-          <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div className="progress-bar" style={{ flex: 1 }}>
-              <motion.div
-                animate={{ width: `${pct}%` }}
-                transition={{ duration: 0.35 }}
+                <span
+                  dir="ltr"
+                  style={{ fontFamily: 'var(--font-mono)', fontSize: '0.82rem', fontWeight: 700, color: 'var(--chalk)', lineHeight: 1 }}
+                >
+                  {formatTime(elapsed)}
+                </span>
+                <span style={{ width: 6, height: 6, borderRadius: 3, background: 'var(--volt)' }} />
+              </div>
+
+              <div
+                aria-label={`${doneCount} من ${totalCount} تمرين خلصت`}
                 style={{
-                  height: '100%',
-                  borderRadius: 2,
-                  background: pct === 100 ? 'var(--volt-bright)' : 'var(--volt)',
+                  width: 42,
+                  height: 42,
+                  borderRadius: '50%',
+                  background: `conic-gradient(var(--volt) ${pct * 3.6}deg, rgba(255, 255, 255, 0.09) 0)`,
+                  display: 'grid',
+                  placeItems: 'center',
+                  flexShrink: 0,
                 }}
-              />
+              >
+                <div
+                  style={{
+                    width: 34,
+                    height: 34,
+                    borderRadius: '50%',
+                    background: '#101014',
+                    display: 'grid',
+                    placeItems: 'center',
+                  }}
+                >
+                  <span dir="ltr" style={{ fontFamily: 'var(--font-mono)', fontSize: '0.6rem', fontWeight: 700, color: 'var(--chalk)' }}>
+                    {doneCount}/{totalCount}
+                  </span>
+                </div>
+              </div>
             </div>
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.62rem', color: 'var(--ash-light)', whiteSpace: 'nowrap' }}>
-              {doneCount}/{totalCount}
-            </span>
+          </div>
+
+          <div className="progress-bar" style={{ marginTop: 12 }}>
+            <motion.div
+              animate={{ width: `${pct}%` }}
+              transition={{ duration: 0.35 }}
+              style={{ height: '100%', borderRadius: 2, background: pct === 100 ? 'var(--volt-bright)' : 'var(--volt)' }}
+            />
           </div>
         </div>
+      ) : (
+        <div
+          onClick={onToggle}
+          style={{
+            padding: '16px 4px',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 14,
+            direction: 'rtl',
+          }}
+        >
+          <span
+            style={{
+              fontFamily: 'var(--font-display)',
+              fontWeight: 800,
+              fontSize: '1.5rem',
+              color: 'var(--iron-light)',
+              width: 34,
+              flexShrink: 0,
+              lineHeight: 1,
+            }}
+          >
+            {String(dayIndex + 1).padStart(2, '0')}
+          </span>
 
-        {isOpen && elapsed > 0 && (
-          <div style={{ textAlign: 'center', flexShrink: 0 }}>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.55rem', color: 'var(--ash)', marginBottom: 2 }}>
-              TIME
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <span
+                dir="ltr"
+                style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '1.02rem', color: 'var(--chalk)' }}
+              >
+                {primary}
+              </span>
+              {savedToday && (
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 3,
+                    fontSize: '0.58rem',
+                    fontFamily: 'var(--font-mono)',
+                    fontWeight: 700,
+                    padding: '2px 7px',
+                    borderRadius: 4,
+                    background: 'var(--volt-dim)',
+                    border: '1px solid rgba(255, 90, 31, 0.35)',
+                    color: 'var(--volt-bright)',
+                  }}
+                >
+                  <CheckCircle2 size={9} /> اتسجل
+                </span>
+              )}
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '0.98rem', color: 'var(--chalk)' }}>
-              <Clock size={13} color="var(--volt)" /> {formatTime(elapsed)}
+            {subtitle && (
+              <div style={{ fontFamily: 'var(--font-body)', fontSize: '0.76rem', color: 'var(--ash-light)', marginTop: 2 }}>
+                {subtitle}
+              </div>
+            )}
+            <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 10 }}>
+              <div className="progress-bar" style={{ flex: 1 }}>
+                <motion.div
+                  animate={{ width: `${pct}%` }}
+                  transition={{ duration: 0.35 }}
+                  style={{ height: '100%', borderRadius: 2, background: pct === 100 ? 'var(--volt-bright)' : 'var(--volt)' }}
+                />
+              </div>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.62rem', color: 'var(--ash-light)', whiteSpace: 'nowrap' }}>
+                {doneCount}/{totalCount}
+              </span>
             </div>
           </div>
-        )}
 
-        <div>
-          {isOpen ? <ChevronUp size={18} color="var(--ash)" /> : <ChevronDown size={18} color="var(--ash)" />}
+          <div>
+            <ChevronDown size={18} color="var(--ash)" />
+          </div>
         </div>
-      </div>
+      )}
 
       <AnimatePresence>
         {isOpen && (
@@ -486,51 +1003,94 @@ function DayCard({ dayIndex, dayLabel, exercises, isOpen, onToggle, onSave, isSa
             transition={{ duration: 0.28 }}
             style={{ overflow: 'hidden' }}
           >
-            <div style={{ padding: '0 4px 20px', direction: 'rtl' }}>
-              {exercises.map((ex, i) => (
-                <div key={ex.name}>
-                  <ExerciseRow
-                    index={i}
-                    exercise={ex}
-                    checked={!!checked[ex.name]}
-                    onToggle={() => toggleEx(ex.name)}
-                    delay={i * 0.03}
-                    isLast={i === exercises.length - 1}
-                  />
-                  {!!checked[ex.name] && (setInputs[ex.name] || []).length > 0 && (
-                    <div style={{ padding: '2px 4px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                      {setInputs[ex.name].map((row, si) => (
-                        <div key={si} style={{ display: 'flex', alignItems: 'center', gap: 8, direction: 'rtl' }}>
-                          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.66rem', color: 'var(--ash)', width: 44, flexShrink: 0 }}>
-                            سِت {si + 1}
-                          </span>
-                          <input
-                            type="number"
-                            inputMode="numeric"
-                            min="0"
-                            value={row.reps}
-                            placeholder="تكرار"
-                            onClick={(e) => e.stopPropagation()}
-                            onChange={(e) => updateSet(ex.name, si, 'reps', e.target.value)}
-                            style={setInputStyle}
-                          />
-                          <input
-                            type="number"
-                            inputMode="decimal"
-                            min="0"
-                            step="0.5"
-                            value={row.weight_kg}
-                            placeholder="كجم"
-                            onClick={(e) => e.stopPropagation()}
-                            onChange={(e) => updateSet(ex.name, si, 'weight_kg', e.target.value)}
-                            style={setInputStyle}
-                          />
+            <div style={{ padding: '0 4px 22px', direction: 'rtl' }}>
+              <StatRow
+                items={[
+                  {
+                    label: 'أعلى وزن',
+                    value: topRow ? `${topRow.weight_kg} كجم` : '—',
+                    empty: !topRow,
+                    hot: !!topRow,
+                    onClick: () => setSheet('top'),
+                  },
+                  {
+                    label: 'سِتات مسجلة',
+                    value: loggedSets > 0 ? loggedSets : '—',
+                    empty: loggedSets === 0,
+                    onClick: () => setSheet('sets'),
+                  },
+                  {
+                    label: 'تمارين خلصت',
+                    value: `${doneCount} / ${totalCount}`,
+                    empty: doneCount === 0,
+                    hot: doneCount > 0,
+                    onClick: () => setSheet('done'),
+                  },
+                ]}
+              />
+
+              {exercises.map((ex, i) => {
+                const rows = setInputs[ex.name] || [];
+                const isEditing = editing?.ex === ex.name;
+                return (
+                  <div key={ex.name}>
+                    <ExerciseRow
+                      index={i}
+                      exercise={ex}
+                      checked={!!checked[ex.name]}
+                      onToggle={() => toggleEx(ex.name)}
+                      delay={i * 0.03}
+                      isLast={i === exercises.length - 1}
+                    />
+                    {!!checked[ex.name] && hasSets(ex) && (
+                      <div style={{ padding: '2px 0 14px' }}>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginInlineStart: 30 }}>
+                          {rows.map((row, si) => (
+                            <SetPill
+                              key={si}
+                              row={row}
+                              active={isEditing && editing.idx === si}
+                              onTap={() => openEditor(ex.name, si)}
+                              onDelete={() => removeSet(ex.name, si)}
+                            />
+                          ))}
+                          <button
+                            type="button"
+                            onClick={() => addSet(ex.name)}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 4,
+                              padding: '8px 11px',
+                              borderRadius: 12,
+                              background: 'transparent',
+                              border: '1px dashed rgba(255, 255, 255, 0.22)',
+                              color: 'var(--volt)',
+                              fontFamily: 'var(--font-body)',
+                              fontSize: '0.74rem',
+                              fontWeight: 700,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            <Plus size={12} /> سِت
+                          </button>
                         </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ))}
+
+                        {isEditing && (
+                          <div style={{ marginInlineStart: 30 }}>
+                            <SetEditor
+                              draft={draft}
+                              onChange={(field, value) => setDraft((prev) => ({ ...prev, [field]: value }))}
+                              onSave={commitEditor}
+                              onCancel={() => setEditing(null)}
+                            />
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
 
               <motion.button
                 type="button"
@@ -546,33 +1106,24 @@ function DayCard({ dayIndex, dayLabel, exercises, isOpen, onToggle, onSave, isSa
                 disabled={isSaving || doneCount === 0}
                 style={{
                   width: '100%',
-                  marginTop: 16,
-                  padding: '14px',
-                  borderRadius: 10,
+                  marginTop: 14,
+                  padding: '16px',
+                  borderRadius: 16,
                   cursor: doneCount === 0 ? 'not-allowed' : 'pointer',
                   background: doneCount === 0
                     ? 'rgba(255, 255, 255, 0.03)'
-                    : pct === 100
-                      ? 'rgba(255, 90, 31, 0.18)'
-                      : 'var(--volt-dim)',
-                  color: doneCount === 0
-                    ? 'var(--ash)'
-                    : 'var(--volt-bright)',
-                  border: `1px solid ${
-                    doneCount === 0
-                      ? 'var(--glass-border)'
-                      : pct === 100
-                        ? 'rgba(255, 90, 31, 0.5)'
-                        : 'var(--glass-border-hover)'
-                  }`,
+                    : 'linear-gradient(180deg, var(--volt-bright), var(--volt))',
+                  color: doneCount === 0 ? 'var(--ash)' : '#140a05',
+                  border: doneCount === 0 ? '1px solid var(--glass-border)' : '0',
                   fontFamily: 'var(--font-display)',
-                  fontWeight: 700,
-                  fontSize: '0.92rem',
+                  fontWeight: 800,
+                  fontSize: '1rem',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: 8,
                   transition: 'all 0.2s',
+                  boxShadow: doneCount === 0 ? 'none' : '0 8px 24px rgba(255, 90, 31, 0.22)',
                 }}
               >
                 {isSaving ? (
@@ -586,12 +1137,73 @@ function DayCard({ dayIndex, dayLabel, exercises, isOpen, onToggle, onSave, isSa
                   ? 'بيتسجل...'
                   : doneCount === 0
                     ? 'فعّل تمرين أول'
-                    : `سجل الجلسة (${doneCount}/${totalCount})`}
+                    : `سجّل الجلسة (${doneCount}/${totalCount})`}
               </motion.button>
+
+              <div style={{ textAlign: 'center', fontFamily: 'var(--font-body)', fontSize: '0.66rem', color: 'var(--ash)', marginTop: 10 }}>
+                التمارين اللي علّمت عليها بس هي اللي بتتحفظ
+              </div>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
+
+      {sheet === 'top' && (
+        <StatSheet title="أعلى وزن النهارده" subtitle={topRow ? `${weightedRows.length} سِت فيهم وزن` : null} onClose={() => setSheet(null)}>
+          {!topRow
+            ? emptyLine('مفيش وزن متسجل لسه في الجلسة دي. سجّل وزن في أي سِت وهيبان هنا.')
+            : (
+              <>
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, padding: '4px 0 14px' }}>
+                  <span dir="ltr" style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '2rem', color: 'var(--volt)', lineHeight: 1 }}>
+                    {topRow.weight_kg}
+                  </span>
+                  <span style={{ fontFamily: 'var(--font-body)', fontSize: '0.78rem', color: 'var(--ash-light)' }}>كجم</span>
+                </div>
+                {rowLine(
+                  'top',
+                  topRow.ex,
+                  `سِت ${topRow.idx + 1}`,
+                  `${topRow.reps ?? '—'} تكرار${topRow.at ? ` · ${fmtClock(topRow.at)}` : topRow.fromLast ? ' · من آخر مرة' : ''}`
+                )}
+                {weightedRows.filter((r) => r !== topRow).slice(0, 8).map((r, i) =>
+                  rowLine(
+                    `w${i}`,
+                    r.ex,
+                    `${r.weight_kg} كجم`,
+                    `سِت ${r.idx + 1} · ${r.reps ?? '—'} تكرار${r.at ? ` · ${fmtClock(r.at)}` : r.fromLast ? ' · من آخر مرة' : ''}`
+                  )
+                )}
+              </>
+            )}
+        </StatSheet>
+      )}
+
+      {sheet === 'sets' && (
+        <StatSheet title="سِتات مسجلة" subtitle={`${loggedSets} سِت على ${setsByExercise.length} تمرين`} onClose={() => setSheet(null)}>
+          {!setsByExercise.length
+            ? emptyLine('مفيش سِتات متسجلة لسه. علّم على تمرين واملا التكرار والوزن.')
+            : setsByExercise.map((x, i) => rowLine(`s${i}`, x.name, `${x.count} / ${x.total}`))}
+        </StatSheet>
+      )}
+
+      {sheet === 'done' && (
+        <StatSheet title="تمارين خلصت" subtitle={`${doneCount} خلص · ${totalCount - doneCount} فاضل`} onClose={() => setSheet(null)}>
+          {doneList.length > 0 && (
+            <>
+              <div style={{ fontFamily: 'var(--font-body)', fontSize: '0.68rem', color: 'var(--volt)', margin: '2px 0 4px' }}>خلصت</div>
+              {doneList.map((ex, i) => rowLine(`d${i}`, ex, '✓'))}
+            </>
+          )}
+          {leftList.length > 0 && (
+            <>
+              <div style={{ fontFamily: 'var(--font-body)', fontSize: '0.68rem', color: 'var(--ash)', margin: '14px 0 4px' }}>فاضل</div>
+              {leftList.map((ex, i) => rowLine(`l${i}`, ex, '—'))}
+            </>
+          )}
+          {!doneList.length && !leftList.length && emptyLine('مفيش تمارين في اليوم ده.')}
+        </StatSheet>
+      )}
     </div>
   );
 }
