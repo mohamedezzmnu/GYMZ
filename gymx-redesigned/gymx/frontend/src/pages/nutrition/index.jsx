@@ -2560,7 +2560,7 @@ function NutritionForUser() {
           }}
         />
 
-        <div style={{ maxWidth: 1080, margin: '0 auto', padding: '0 20px', position: 'relative', zIndex: 1 }}>
+        <div style={{ maxWidth: 1080, margin: '0 auto', padding: '0 20px', position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column' }}>
           <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} style={{ marginBottom: 20 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
               <div className="rule-orange" />
@@ -2583,6 +2583,7 @@ function NutritionForUser() {
             onRemove={(id) => setDayLog((prev) => prev.filter((it) => it.id !== id))}
           />
 
+          <div style={{ order: 2 }}>
           <FoodSearch onAddFood={addFoodToDay} />
 
           <BarcodeSearch userId={user?.id} onAddFood={addFoodToDay} />
@@ -2601,13 +2602,14 @@ function NutritionForUser() {
           />
 
           {calculationError && <p role="alert" style={{ color: '#f87171' }}>{calculationError}</p>}
-          {plans && <div style={{ fontSize: '0.78rem', lineHeight: 1.8, marginBottom: 18, color: 'var(--ash-light)' }}>
+          </div>
+          {plans && <div style={{ order: 1, fontSize: '0.78rem', lineHeight: 1.8, marginBottom: 18, color: 'var(--ash-light)' }}>
             التقدير بمعادلة Mifflin-St Jeor × النشاط. النزول 10٪ أو 20٪، والزيادة 10٪ أو 20٪. حدود العرض 1200 للأنثى و1500 للذكر احتياط للتطبيق، مش ضمان أمان أو بديل لمختص.
             {Object.values(plans).filter(p => !p.available).map(p => <p key={p.goal}>{p.goal}: {p.reason}</p>)}
             {!activePlan && <p>مش هننشئ خطة آلية للحالة دي. راجع مختص.</p>}
           </div>}
           {plans && activePlan && plan && (
-            <div id="plans-section">
+            <div id="plans-section" style={{ order: 1 }}>
               {userData && <WaterCard weight={userData.weight} />}
 
               <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} style={{ marginBottom: 20 }}>
