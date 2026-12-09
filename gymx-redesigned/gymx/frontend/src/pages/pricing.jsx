@@ -295,6 +295,9 @@ export default function PricingPage() {
                   : 'The subscription is yearly, paid by Vodafone Cash.'}
               </p>
               <VodafoneCashBlock ar={ar} />
+              <p style={{ color: 'var(--ash-light)', fontSize: '0.8rem', lineHeight: 1.9, margin: '16px 0 0', direction: 'rtl', fontFamily: 'var(--font-body)' }}>
+                لو دفعت والاشتراك مفتحش، كلّمنا على واتساب على <span dir="ltr">01097931713</span> وابعت رقم الدفع. هنفعّلهولك، ولو محصلش، فلوسك ترجع خلال ٣ أيام.
+              </p>
               {user ? (
                 // مسجل دخول ومش مشترك: زرار اشتراك يوديه لصفحة فيها بوابة الدفع، مش صفحة تسجيل
                 <Link href="/nutrition" className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }}>
