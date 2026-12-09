@@ -981,6 +981,8 @@ function BarcodeScannerModal({ onDetected, onClose, onManual }) {
   const [slow, setSlow] = useState(false);
   const [showManual, setShowManual] = useState(false);
   const [torch, setTorch] = useState({ available: false, on: false });
+  // إعادة تشغيل التراك بتجبر الكاميرا تعمل فوكس جديد — الطريقة الوحيدة على iOS
+  const refocusRef = useRef(null);
 
   useEffect(() => { onDetectedRef.current = onDetected; }, [onDetected]);
 
@@ -1042,6 +1044,32 @@ function BarcodeScannerModal({ onDetected, onClose, onManual }) {
         await video.play().catch(() => {});
         if (!alive) return;
 
+        refocusRef.current = async () => {
+          try {
+            const old = streamRef.current;
+            if (old) old.getTracks().forEach(t => t.stop());
+            const fresh = await navigator.mediaDevices.getUserMedia({
+              video: {
+                facingMode: { ideal: 'environment' },
+                width: { ideal: 1280 },
+                height: { ideal: 720 },
+              },
+              audio: false,
+            });
+            if (!alive) {
+              fresh.getTracks().forEach(t => t.stop());
+              return;
+            }
+            streamRef.current = fresh;
+            if (videoRef.current) {
+              videoRef.current.srcObject = fresh;
+              await videoRef.current.play().catch(() => {});
+            }
+          } catch {
+            // فشلت الإعادة — نسيب الكاميرا الحالية شغالة
+          }
+        };
+
         const hints = new Map();
         hints.set(DecodeHintType.POSSIBLE_FORMATS, [
           BarcodeFormat.EAN_13, BarcodeFormat.UPC_A, BarcodeFormat.EAN_8, BarcodeFormat.UPC_E,
@@ -1056,7 +1084,6 @@ function BarcodeScannerModal({ onDetected, onClose, onManual }) {
         setScanState('scanning');
 
         let lastAt = 0;
-        let tick = 0;
         const loop = (now) => {
           if (!alive) return;
           rafRef.current = requestAnimationFrame(loop);
@@ -1082,17 +1109,17 @@ function BarcodeScannerModal({ onDetected, onClose, onManual }) {
           }
           if (sw < 40 || sh < 20) { sx = 0; sy = 0; sw = vw; sh = vh; }
 
-          tick += 1;
-          const useFull = tick % 4 === 0; // كل رابع محاولة على الصورة كلها
-          const cx = useFull ? 0 : sx;
-          const cy = useFull ? 0 : sy;
-          const cw = useFull ? vw : sw;
-          const ch = useFull ? vh : sh;
+          // بنفكّ نفس المنطقة اللي جوّه المربع بس، وبمقاس صغير (أقصى 800px عرض).
+          // الصورة الكاملة كانت بتخلي الباركود صغير جدًا على المستشعر والتفكيك بطيء.
+          const maxW = 800;
+          const ds = Math.min(1, maxW / Math.max(1, sw));
+          const cw = Math.max(1, Math.round(sw * ds));
+          const ch = Math.max(1, Math.round(sh * ds));
 
-          canvas.width = Math.max(1, Math.round(cw));
-          canvas.height = Math.max(1, Math.round(ch));
+          canvas.width = cw;
+          canvas.height = ch;
           try {
-            ctx.drawImage(video, cx, cy, cw, ch, 0, 0, canvas.width, canvas.height);
+            ctx.drawImage(video, sx, sy, sw, sh, 0, 0, cw, ch);
             const source = new HTMLCanvasElementLuminanceSource(canvas);
             const bitmap = new BinaryBitmap(new HybridBinarizer(source));
             const result = reader.decode(bitmap);
@@ -1114,8 +1141,13 @@ function BarcodeScannerModal({ onDetected, onClose, onManual }) {
         };
         rafRef.current = requestAnimationFrame(loop);
 
-        timerSlow = setTimeout(() => { if (alive) setSlow(true); }, 4000);
-        timerManual = setTimeout(() => { if (alive) setShowManual(true); }, 8000);
+        timerSlow = setTimeout(() => {
+          if (!alive) return;
+          setSlow(true);
+          // جرّب فوكس جديد تلقائيًا مرة واحدة بدل ما المستخدم يلف بالكاميرا
+          if (refocusRef.current) refocusRef.current();
+        }, 1500);
+        timerManual = setTimeout(() => { if (alive) setShowManual(true); }, 4000);
       } catch (err) {
         if (!alive) return;
         const name = err && err.name;
@@ -1133,6 +1165,7 @@ function BarcodeScannerModal({ onDetected, onClose, onManual }) {
       alive = false;
       if (timerSlow) clearTimeout(timerSlow);
       if (timerManual) clearTimeout(timerManual);
+      refocusRef.current = null;
       stopAll();
     };
   }, []);
@@ -1153,7 +1186,7 @@ function BarcodeScannerModal({ onDetected, onClose, onManual }) {
 
   const statusText = {
     starting: 'بنفتح الكاميرا...',
-    scanning: slow ? 'قرّب الكاميرا شوية على الباركود' : 'وجّه الكاميرا على الباركود',
+    scanning: slow ? 'قرّب الكاميرا وثبّتها على الباركود' : 'وجّه الكاميرا على الباركود',
     success: 'تمام! اتقرا الباركود',
     denied: 'محتاجين إذن الكاميرا عشان نقدر نمسح',
     notfound: 'مقدرناش نلاقي كاميرا على الجهاز ده',
@@ -1262,8 +1295,11 @@ function BarcodeScannerModal({ onDetected, onClose, onManual }) {
             <canvas ref={canvasRef} style={{ display: 'none' }} />
 
             {scanState === 'starting' && (
-              <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24, textAlign: 'center' }}>
                 <Loader size={26} color="var(--volt)" style={{ animation: 'spin 1s linear infinite' }} />
+                <span style={{ color: 'var(--ash-light)', fontSize: '0.72rem', lineHeight: 1.8 }}>
+                  لو ظهرت نافذة إذن الكاميرا، اختار «السماح».
+                </span>
               </div>
             )}
 
@@ -1374,6 +1410,25 @@ function BarcodeScannerModal({ onDetected, onClose, onManual }) {
               {statusText}
             </span>
           </div>
+
+          {scanState === 'scanning' && slow && (
+            <button
+              type="button"
+              onClick={() => { if (refocusRef.current) refocusRef.current(); }}
+              style={{
+                marginTop: 2,
+                padding: '8px 14px',
+                borderRadius: 'var(--radius-sm)',
+                border: '1px solid rgba(255, 90, 31, 0.45)',
+                background: 'var(--volt-dim)',
+                color: 'var(--chalk)',
+                fontSize: '0.76rem',
+                cursor: 'pointer',
+              }}
+            >
+              ثبّت الفوكس
+            </button>
+          )}
 
           {showManual && scanState === 'scanning' && (
             <button
