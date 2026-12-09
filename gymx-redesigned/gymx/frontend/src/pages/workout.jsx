@@ -21,6 +21,7 @@ import toast from 'react-hot-toast';
 import { supabase } from '../lib/supabaseClient';
 import { useAuth } from '../context/AuthContext';
 import { localDateKey } from '../lib/dateKey';
+import { fetchLastSets, saveSessionSets } from '../lib/setLogs';
 import { PROGRAMS } from '../data/programs';
 import { EXERCISES } from '../data/exercises';
 
@@ -154,6 +155,32 @@ function parseDayLabel(raw) {
   return { primary: parts[0] || clean, subtitle: parts[1] || '' };
 }
 
+// عدد السِتات والتكرارات المستهدفة من نص التمرين ("4 سيتات × 8 تكرارات")
+function parseSetsTarget(detail) {
+  const d = stripEmoji(detail || '');
+  const sets = d.match(/(\d+)\s*سيت/);
+  const reps = d.match(/(\d+)\s*تكرار/);
+  return { sets: sets ? Number(sets[1]) : 3, reps: reps ? Number(reps[1]) : null };
+}
+
+// الإحماء والتبريد مش سِتات — مالهمش تكرارات ولا وزن
+function hasSets(ex) {
+  return !/إحماء|تبريد|إطالات/.test(ex?.name || '');
+}
+
+const setInputStyle = {
+  width: 74,
+  padding: '7px 8px',
+  borderRadius: 8,
+  background: 'rgba(255, 255, 255, 0.04)',
+  border: '1px solid var(--glass-border)',
+  color: 'var(--chalk)',
+  fontFamily: 'var(--font-mono)',
+  fontSize: '0.8rem',
+  textAlign: 'center',
+  direction: 'ltr',
+};
+
 function parseExerciseDetail(detail) {
   const parts = (detail || '').split('—').map((s) => s.trim()).filter(Boolean);
   if (parts.length >= 2) return { meta: parts[0], muscle: parts[1] };
@@ -284,9 +311,10 @@ function ExerciseRow({ index, exercise, checked, onToggle, delay, isLast }) {
 }
 
 // ── مكون يوم تمرين ───────────────────────────────────────
-function DayCard({ dayIndex, dayLabel, exercises, isOpen, onToggle, onSave, isSaving, savedToday }) {
+function DayCard({ dayIndex, dayLabel, exercises, isOpen, onToggle, onSave, isSaving, savedToday, userId }) {
   const [checked, setChecked] = useState({});
   const [elapsed, setElapsed] = useState(0);
+  const [setInputs, setSetInputs] = useState({});
 
   useEffect(() => {
     if (!isOpen) {
@@ -307,6 +335,37 @@ function DayCard({ dayIndex, dayLabel, exercises, isOpen, onToggle, onSave, isSa
   const doneCount = Object.values(checked).filter(Boolean).length;
   const totalCount = exercises.length;
   const pct = totalCount ? Math.round((doneCount / totalCount) * 100) : 0;
+
+
+  // أول ما اليوم يتفتح: هات آخر مرة اتعمل فيها كل تمرين وعبّي السِتات بيها
+  useEffect(() => {
+    if (!isOpen || !userId) return;
+    let active = true;
+    const names = exercises.filter(hasSets).map((ex) => ex.name);
+    if (!names.length) return;
+    fetchLastSets(userId, names).then((last) => {
+      if (!active) return;
+      const next = {};
+      exercises.filter(hasSets).forEach((ex) => {
+        const target = parseSetsTarget(ex.detail);
+        const prev = last[ex.name] || [];
+        const count = Math.max(prev.length, target.sets || 3);
+        next[ex.name] = Array.from({ length: count }, (_, i) => ({
+          reps: prev[i]?.reps ?? target.reps ?? '',
+          weight_kg: prev[i]?.weight_kg ?? '',
+        }));
+      });
+      setSetInputs(next);
+    });
+    return () => { active = false; };
+  }, [isOpen, userId, exercises]);
+
+  const updateSet = (exName, idx, field, value) =>
+    setSetInputs((prev) => {
+      const rows = [...(prev[exName] || [])];
+      rows[idx] = { ...rows[idx], [field]: value };
+      return { ...prev, [exName]: rows };
+    });
 
   const toggleEx = (name) => setChecked((prev) => ({ ...prev, [name]: !prev[name] }));
 
@@ -429,22 +488,61 @@ function DayCard({ dayIndex, dayLabel, exercises, isOpen, onToggle, onSave, isSa
           >
             <div style={{ padding: '0 4px 20px', direction: 'rtl' }}>
               {exercises.map((ex, i) => (
-                <ExerciseRow
-                  key={ex.name}
-                  index={i}
-                  exercise={ex}
-                  checked={!!checked[ex.name]}
-                  onToggle={() => toggleEx(ex.name)}
-                  delay={i * 0.03}
-                  isLast={i === exercises.length - 1}
-                />
+                <div key={ex.name}>
+                  <ExerciseRow
+                    index={i}
+                    exercise={ex}
+                    checked={!!checked[ex.name]}
+                    onToggle={() => toggleEx(ex.name)}
+                    delay={i * 0.03}
+                    isLast={i === exercises.length - 1}
+                  />
+                  {!!checked[ex.name] && (setInputs[ex.name] || []).length > 0 && (
+                    <div style={{ padding: '2px 4px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+                      {setInputs[ex.name].map((row, si) => (
+                        <div key={si} style={{ display: 'flex', alignItems: 'center', gap: 8, direction: 'rtl' }}>
+                          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.66rem', color: 'var(--ash)', width: 44, flexShrink: 0 }}>
+                            سِت {si + 1}
+                          </span>
+                          <input
+                            type="number"
+                            inputMode="numeric"
+                            min="0"
+                            value={row.reps}
+                            placeholder="تكرار"
+                            onClick={(e) => e.stopPropagation()}
+                            onChange={(e) => updateSet(ex.name, si, 'reps', e.target.value)}
+                            style={setInputStyle}
+                          />
+                          <input
+                            type="number"
+                            inputMode="decimal"
+                            min="0"
+                            step="0.5"
+                            value={row.weight_kg}
+                            placeholder="كجم"
+                            onClick={(e) => e.stopPropagation()}
+                            onChange={(e) => updateSet(ex.name, si, 'weight_kg', e.target.value)}
+                            style={setInputStyle}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
               ))}
 
               <motion.button
                 type="button"
                 whileHover={doneCount === 0 ? undefined : { scale: 1.01 }}
                 whileTap={doneCount === 0 ? undefined : { scale: 0.98 }}
-                onClick={() => onSave(dayLabel, doneCount === totalCount, elapsedMin)}
+                onClick={() => {
+                  // بنحفظ سِتات التمارين اللي اتعلّمت بس
+                  const picked = Object.fromEntries(
+                    Object.entries(setInputs).filter(([name]) => checked[name])
+                  );
+                  onSave(dayLabel, doneCount === totalCount, elapsedMin, picked);
+                }}
                 disabled={isSaving || doneCount === 0}
                 style={{
                   width: '100%',
@@ -543,7 +641,7 @@ export default function WorkoutPage() {
     };
   }, [user?.id, authLoading, router, fetchAll]);
 
-  const saveSession = async (dayLabel, done, durationMin = 0) => {
+  const saveSession = async (dayLabel, done, durationMin = 0, sets = null) => {
     if (!user?.id) return;
     setSavingDay(dayLabel);
     const program = userPrograms[activeProgram];
@@ -564,6 +662,16 @@ export default function WorkoutPage() {
     if (error) {
       toast.error('حصل خطأ، جرب تاني');
     } else {
+      if (sets && Object.keys(sets).length) {
+        const { error: setsError } = await saveSessionSets({
+          userId: user.id,
+          programTitle,
+          dayLabel,
+          sets,
+          sessionDay,
+        });
+        if (setsError) toast.error('الجلسة اتسجلت بس السِتات مش اتحفظت');
+      }
       toast.success(done ? 'جلسة كاملة — عظيم' : 'اتسجلت الجلسة');
       await fetchAll();
     }
@@ -676,6 +784,7 @@ export default function WorkoutPage() {
                           onSave={saveSession}
                           isSaving={savingDay === dayLabel}
                           savedToday={savedTodayLabels.has(dayLabel)}
+                          userId={user?.id}
                         />
                       ))}
                     </GlassCard>
