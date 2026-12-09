@@ -486,11 +486,6 @@ export default function DashboardPage() {
                 <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '0.95rem' }}>
                   {ar ? 'أيام الأسبوع' : 'THIS WEEK'}
                 </span>
-                {streak > 0 && (
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.62rem', fontWeight: 700, color: 'var(--volt)' }}>
-                    {streak} {ar ? 'أيام متتالية' : 'DAY STREAK'}
-                  </span>
-                )}
               </div>
               <div style={{ display: 'flex', gap: 8, justifyContent: 'space-between' }}>
                 {weekDays.map((d, i) => (
