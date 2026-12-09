@@ -61,14 +61,19 @@ export async function saveSessionSets({ userId, programTitle, dayLabel, sets, se
     });
   }
 
-  const { error: clearError } = await supabase
-    .from('set_logs')
-    .delete()
-    .eq('user_id', userId)
-    .eq('session_day', day)
-    .eq('program_title', programTitle)
-    .eq('day_label', dayLabel);
-  if (clearError) return { error: clearError };
+  // بنمسح صفوف التمارين اللي بتتحفظ دلوقتي بس، عشان سِتات التمارين التانية متتمسحش
+  const names = Object.keys(sets || {});
+  if (names.length) {
+    const { error: clearError } = await supabase
+      .from('set_logs')
+      .delete()
+      .eq('user_id', userId)
+      .eq('session_day', day)
+      .eq('program_title', programTitle)
+      .eq('day_label', dayLabel)
+      .in('exercise_name', names);
+    if (clearError) return { error: clearError };
+  }
 
   if (!rows.length) return { error: null, saved: 0 };
 
