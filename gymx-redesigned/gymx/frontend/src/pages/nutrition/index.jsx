@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, useAnimation } from 'motion/react';
 import {
   RefreshCw, ChevronDown, ChevronUp, Loader, Calculator, Droplets,
-  Zap, Barcode, Search, Check, AlertTriangle, Camera, X,
+  Zap, Barcode, Search, Check, AlertTriangle, Camera, X, CalendarDays, Plus,
   ScanLine, Trash2, Dumbbell, Lightbulb, CheckCircle2, Lock, MessageCircle,
   Beef, Wheat, Nut, Egg, UtensilsCrossed, Sandwich, CakeSlice, CupSoda, Soup,
   Flame, Scale, Trophy,
@@ -17,6 +17,8 @@ import { supabase } from '../../lib/supabaseClient';
 import { PROTEIN_OPTIONS, CARB_OPTIONS, FAT_OPTIONS, EGYPTIAN_DISHES } from '../../data/foods';
 import { normalizeArabic } from '../../utils/arabic';
 import { mealBaseCalories, scaleFoodItem, sumDay } from '../../utils/portions';
+import { MEALS, totals } from '../../lib/mealLog';
+import { fetchDay, insertDayItem, deleteDayItem } from '../../lib/mealLogDb';
 import { calculateCalorieEstimate, validateCalorieInput, CALORIE_SCOPE, SCOPE_CONFIRMATION } from '../../utils/calories';
 import { readNutritionCache, writeNutritionCache, clearNutritionCache, readScopeAck, writeScopeAck, readSelections, writeSelections, clearSelections } from '../../utils/nutritionCache';
 import PremiumGate from '../../components/PremiumGate';
@@ -856,26 +858,43 @@ function WaterCard({ weight }) {
 }
 
 // ── بحث ذكي في قاعدة بيانات الأكلات ───────────────────────
-function FoodSearch() {
+function FoodSearch({ onAddFood }) {
   const [query, setQuery] = useState('');
   const [cat, setCat] = useState(null);
 
   const results = useMemo(() => {
-    const nq = normalizeArabic(query);
+    const nq = normalizeArabic(query).trim();
     if (!nq) {
       if (!cat) return [];
-      return ALL_FOODS.filter(f => f.category === cat);
+      return ALL_FOODS.filter(f => f.category === cat).slice(0, 40);
     }
-    return ALL_FOODS
-      .map(f => ({ ...f, _n: normalizeArabic(f.name) }))
-      .filter(f => f._n.includes(nq))
+    const tokens = nq.split(/\s+/).filter(Boolean);
+    const stripAl = (w) => (w.startsWith('ال') && w.length > 3 ? w.slice(2) : w);
+    // بنطابق على بداية الكلمة، عشان «لحم» ميجيبش «الحمص»
+    const wordsOf = (n) => normalizeArabic(n).split(/\s+/).map(stripAl).filter(Boolean);
+    const all = ALL_FOODS.map(f => {
+      const w = wordsOf(f.name);
+      return { ...f, _n: w.join(' '), _w: w };
+    });
+    const hasToken = (f, t) => f._w.some(w => w.startsWith(t));
+    let hits = all.filter(f => tokens.every(t => hasToken(f, t)));
+    if (hits.length === 0) {
+      // مفيش مطابقة كاملة: نجيب اللي فيه أي كلمة، بس بترتيب حسب عدد الكلمات المطابقة
+      hits = all
+        .map(f => ({ ...f, _score: tokens.filter(t => hasToken(f, t)).length }))
+        .filter(f => f._score > 0);
+    }
+    return hits
       .sort((a, b) => {
-        const aStarts = a._n.startsWith(nq) ? 0 : 1;
-        const bStarts = b._n.startsWith(nq) ? 0 : 1;
+        const aStarts = a._n.startsWith(tokens[0]) ? 0 : 1;
+        const bStarts = b._n.startsWith(tokens[0]) ? 0 : 1;
         if (aStarts !== bStarts) return aStarts - bStarts;
+        const aScore = a._score || tokens.length;
+        const bScore = b._score || tokens.length;
+        if (aScore !== bScore) return bScore - aScore;
         return a.name.length - b.name.length;
       })
-      .slice(0, 10);
+      .slice(0, 40);
   }, [query, cat]);
 
   const categories = useMemo(() => {
@@ -905,7 +924,7 @@ function FoodSearch() {
         className="input"
         style={{ direction: 'rtl' }}
       />
-      {!query.trim() && (
+      {(
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 12 }}>
           {categories.map(([c, n]) => (
             <button
@@ -946,17 +965,42 @@ function FoodSearch() {
                     style={{
                       display: 'flex',
                       alignItems: 'center',
-                      justifyContent: 'space-between',
+                      gap: 10,
                       padding: '9px 4px',
                       borderTop: i > 0 ? '1px solid var(--glass-border)' : 'none',
                     }}
                   >
-                    <span style={{ fontSize: '0.8rem', color: 'var(--chalk)' }}>{f.name}</span>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontFamily: 'var(--font-mono)', fontSize: '0.62rem', color: 'var(--ash-light)' }}>
-                      <span style={{ color: f.color }}>{f.category}</span>
-                      <span>{f.cal} كال</span>
-                      <span>{f.protein}g بروتين</span>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontSize: '0.8rem', color: 'var(--chalk)' }}>{f.name}</div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: 'var(--font-mono)', fontSize: '0.6rem', color: 'var(--ash-light)', marginTop: 3 }}>
+                        <span style={{ color: f.color }}>{f.category}</span>
+                        <span>{f.cal} كال</span>
+                        <span>{f.protein}g بروتين</span>
+                        {typeof f.fat === 'number' && <span>{f.fat}g دهون</span>}
+                      </div>
                     </div>
+                    {onAddFood && (
+                      <button
+                        type="button"
+                        onClick={() => onAddFood(f)}
+                        aria-label={`أضف ${f.name} للوجبة`}
+                        style={{
+                          flexShrink: 0,
+                          width: 28,
+                          height: 28,
+                          borderRadius: 8,
+                          border: '1px solid rgba(255,90,31,0.45)',
+                          background: 'var(--volt-dim)',
+                          color: 'var(--volt-bright)',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <Plus size={14} />
+                      </button>
+                    )}
                   </div>
                 ))}
               </div>
@@ -2201,6 +2245,122 @@ function UserDataForm({ onCalculate, initialData, onClear, scopeAcceptedDefault 
 }
 
 // ── Main Page ──────────────────────────────────────────────
+// ── شاشة اليوم: وجبات النهاردة + إضافة أكل ────────────────
+function TodayCard({ items, selectedMeal, onSelectMeal, onRemove, status = 'ready', error = '' }) {
+  const t = totals(items);
+  const dayName = new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
+  return (
+    <div className="glass-card" style={{ borderRadius: 10, padding: '18px 18px 16px', marginBottom: 20 }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10, marginBottom: 14 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <CalendarDays size={16} color="var(--volt)" />
+          <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '0.95rem', color: 'var(--chalk)' }}>
+            نهاردة
+          </span>
+        </div>
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.62rem', color: 'var(--ash)' }}>{dayName}</span>
+      </div>
+
+      {error && (
+        <p
+          role="alert"
+          style={{
+            margin: '0 0 12px',
+            padding: '8px 10px',
+            borderRadius: 8,
+            background: 'rgba(248,113,113,0.1)',
+            border: '1px solid rgba(248,113,113,0.35)',
+            color: '#fca5a5',
+            fontSize: '0.72rem',
+            lineHeight: 1.7,
+          }}
+        >
+          {error}
+        </p>
+      )}
+      {status === 'loading' && (
+        <p style={{ margin: '0 0 12px', fontSize: '0.72rem', color: 'var(--ash-light)' }}>بنجيب سجل النهاردة…</p>
+      )}
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {MEALS.map((meal) => {
+          const mine = items.filter((it) => it.meal === meal);
+          const kcal = mine.reduce((a, b) => a + (Number(b.cal) || 0), 0);
+          const active = selectedMeal === meal;
+          return (
+            <div key={meal}>
+              <button
+                type="button"
+                onClick={() => onSelectMeal(meal)}
+                aria-pressed={active}
+                style={{
+                  width: '100%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 10,
+                  padding: '10px 12px',
+                  borderRadius: 8,
+                  border: `1px solid ${active ? 'rgba(255,90,31,0.55)' : 'var(--glass-border)'}`,
+                  background: active ? 'var(--volt-dim)' : 'rgba(255,255,255,0.02)',
+                  cursor: 'pointer',
+                  font: 'inherit',
+                  textAlign: 'start',
+                }}
+              >
+                <span style={{ flex: 1, fontSize: '0.82rem', color: active ? 'var(--chalk)' : 'var(--ash-light)' }}>{meal}</span>
+                {mine.length > 0 && (
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.62rem', color: 'var(--volt-bright)' }}>
+                    {kcal} كال
+                  </span>
+                )}
+                <span style={{ flexShrink: 0, whiteSpace: 'nowrap', fontFamily: 'var(--font-mono)', fontSize: '0.6rem', color: active ? 'var(--volt)' : 'var(--ash)' }}>
+                  {active ? 'بتضيف' : `${mine.length} صنف`}
+                </span>
+              </button>
+              {mine.length > 0 && (
+                <ul style={{ listStyle: 'none', margin: '6px 0 0', padding: '0 12px' }}>
+                  {mine.map((it) => (
+                    <li key={it.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '3px 0' }}>
+                      <span className="truncate-1" style={{ flex: 1, fontSize: '0.75rem', color: 'var(--ash-light)' }}>{it.name}</span>
+                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.6rem', color: 'var(--ash)' }}>{it.cal} كال</span>
+                      <button
+                        type="button"
+                        onClick={() => onRemove(it.id)}
+                        aria-label={`شيل ${it.name}`}
+                        style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: 'var(--ash)', padding: 2, display: 'flex' }}
+                      >
+                        <X size={12} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      <div style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid var(--glass-border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.62rem', color: 'var(--ash)' }}>مجموع النهاردة</span>
+        <span style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1rem', color: 'var(--chalk)' }}>
+          {status === 'ready' ? `${t.cal} كال` : '—'}
+          <span style={{ display: 'block', fontFamily: 'var(--font-mono)', fontWeight: 400, fontSize: '0.62rem', color: 'var(--ash-light)', marginTop: 4 }}>
+            {status === 'ready'
+              ? `${Math.round(t.protein)}g بروتين · ${Math.round(t.carbs)}g كارب · ${Math.round(t.fat)}g دهون`
+              : 'المجموع مش متاح دلوقتي'}
+          </span>
+        </span>
+      </div>
+
+      <p style={{ margin: '10px 0 0', fontSize: '0.66rem', color: 'var(--ash)', lineHeight: 1.7 }}>
+        {items.length === 0
+          ? 'اختار وجبة فوق، وبعدين دوّر على أكلة تحت ودوس + عشان تضيفها.'
+          : 'دوس على أي وجبة فوق تختارها، وبعدين + جنب أي أكلة تحتها تضيفها.'}
+      </p>
+    </div>
+  );
+}
+
 export default function NutritionPage() {
   const { user } = useAuth();
   // A new identity gets a fresh tree before any previous plan can render.
@@ -2224,12 +2384,64 @@ function NutritionForUser() {
   // اختيارات المستخدم في الوجبات لكل خطة: { 'cut_light-2': { protein: 5 } }
   const [selections, setSelections] = useState({});
   const [selectionsLoaded, setSelectionsLoaded] = useState(false);
+  // سجل أكل اليوم + الوجبة اللي بيضيف فيها
+  const [dayLog, setDayLog] = useState([]);
+  const [dayMeal, setDayMeal] = useState(MEALS[0]);
+  const [dayStatus, setDayStatus] = useState('loading'); // loading | ready | error
+  const [dayError, setDayError] = useState('');
 
   // رجّع تبديلات الأكلات المحفوظة بعد الـ refresh، واحفظ أي تبديل جديد.
   useEffect(() => {
     if (!user?.id) return;
     setSelections(readSelections(user.id));
     setSelectionsLoaded(true);
+  }, [user?.id]);
+
+  // سجل النهاردة من الجدول، مش من الجهاز.
+  useEffect(() => {
+    if (authLoading) return;
+    let cancelled = false;
+    if (!user?.id) {
+      setDayLog([]);
+      setDayStatus('ready');
+      setDayError('');
+      return () => { cancelled = true; };
+    }
+    setDayStatus('loading');
+    setDayError('');
+    (async () => {
+      const { items, error } = await fetchDay(user.id);
+      if (cancelled) return;
+      setDayLog(items);
+      setDayStatus(error ? 'error' : 'ready');
+      setDayError(error || '');
+    })();
+    return () => { cancelled = true; };
+  }, [user?.id, authLoading]);
+
+  const addFoodToDay = useCallback(async (food) => {
+    if (!user?.id) {
+      setDayError('لازم تسجل دخول الأول عشان يتحفظ سجلك.');
+      return;
+    }
+    setDayError('');
+    const { item, error } = await insertDayItem(user.id, dayMeal, food);
+    if (error || !item) {
+      setDayError(error || 'الحفظ مش تم. جرّب تاني.');
+      return;
+    }
+    setDayLog((prev) => [...prev, item]);
+  }, [dayMeal, user?.id]);
+
+  const removeFromDay = useCallback(async (id) => {
+    if (!user?.id) return;
+    setDayError('');
+    const { error } = await deleteDayItem(user.id, id);
+    if (error) {
+      setDayError(error);
+      return;
+    }
+    setDayLog((prev) => prev.filter((it) => it.id !== id));
   }, [user?.id]);
   useEffect(() => {
     if (!user?.id || !selectionsLoaded) return;
@@ -2305,7 +2517,34 @@ function NutritionForUser() {
   }, [isPremium, autoLoaded, user?.id]);
 
   if (authLoading || checking) {
-    return <NutritionSkeleton />;
+    // أول ما الصفحة تفتح: هيدر الصفحة الحقيقي + كارت واحد بنص واضح، مش بلوكات رمادية
+    return (
+      <>
+        <Head>
+          <title>الأنظمة الغذائية — GYMZ</title>
+        </Head>
+        <div style={{ minHeight: '100vh', background: 'var(--bg)', paddingTop: 88, paddingBottom: 60, position: 'relative', direction: 'rtl' }}>
+          <div style={{ maxWidth: 1080, margin: '0 auto', padding: '0 20px', position: 'relative', zIndex: 1 }}>
+            <div style={{ marginBottom: 20 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+                <div className="rule-orange" />
+                <span className="label-tag">NUTRITION</span>
+              </div>
+              <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 'clamp(2rem, 6vw, 3rem)', color: 'var(--chalk)', margin: 0, lineHeight: 1.15 }}>
+                تغذية <span style={{ color: 'var(--volt)' }}>على قد إيدك</span>
+              </h1>
+              <p style={{ color: 'var(--ash-light)', fontSize: '0.85rem', lineHeight: 1.8, marginTop: 10 }}>
+                تقدير مبدئي للسعرات حسب بياناتك وهدفك، مش نظام علاجي أو ضمان ملاءمة طبية.
+              </p>
+            </div>
+            <div className="glass-card" style={{ borderRadius: 10, padding: '22px 18px', display: 'flex', alignItems: 'center', gap: 12 }}>
+              <Loader size={18} color="var(--volt)" style={{ animation: 'spin 1s linear infinite', flexShrink: 0 }} />
+              <span style={{ fontSize: '0.84rem', color: 'var(--ash-light)' }}>بنجهّز صفحتك… ثانية واحدة.</span>
+            </div>
+          </div>
+        </div>
+      </>
+    );
   }
 
   if (!isPremium) {
@@ -2384,7 +2623,7 @@ function NutritionForUser() {
           }}
         />
 
-        <div style={{ maxWidth: 720, margin: '0 auto', padding: '0 20px', position: 'relative', zIndex: 1 }}>
+        <div style={{ maxWidth: 1080, margin: '0 auto', padding: '0 20px', position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column' }}>
           <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} style={{ marginBottom: 20 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
               <div className="rule-orange" />
@@ -2400,9 +2639,19 @@ function NutritionForUser() {
             </p>
           </motion.div>
 
-          <FoodSearch />
+          <TodayCard
+            items={dayLog}
+            selectedMeal={dayMeal}
+            onSelectMeal={setDayMeal}
+            onRemove={removeFromDay}
+            status={dayStatus}
+            error={dayError}
+          />
 
-          <BarcodeSearch userId={user?.id} />
+          <div style={{ order: 2 }}>
+          <FoodSearch onAddFood={addFoodToDay} />
+
+          <BarcodeSearch userId={user?.id} onAddFood={addFoodToDay} />
 
           <UserDataForm
             onCalculate={handleCalculate}
@@ -2418,13 +2667,14 @@ function NutritionForUser() {
           />
 
           {calculationError && <p role="alert" style={{ color: '#f87171' }}>{calculationError}</p>}
-          {plans && <div style={{ fontSize: '0.78rem', lineHeight: 1.8, marginBottom: 18, color: 'var(--ash-light)' }}>
+          </div>
+          {plans && <div style={{ order: 1, fontSize: '0.78rem', lineHeight: 1.8, marginBottom: 18, color: 'var(--ash-light)' }}>
             التقدير بمعادلة Mifflin-St Jeor × النشاط. النزول 10٪ أو 20٪، والزيادة 10٪ أو 20٪. حدود العرض 1200 للأنثى و1500 للذكر احتياط للتطبيق، مش ضمان أمان أو بديل لمختص.
             {Object.values(plans).filter(p => !p.available).map(p => <p key={p.goal}>{p.goal}: {p.reason}</p>)}
             {!activePlan && <p>مش هننشئ خطة آلية للحالة دي. راجع مختص.</p>}
           </div>}
           {plans && activePlan && plan && (
-            <div id="plans-section">
+            <div id="plans-section" style={{ order: 1 }}>
               {userData && <WaterCard weight={userData.weight} />}
 
               <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} style={{ marginBottom: 20 }}>
