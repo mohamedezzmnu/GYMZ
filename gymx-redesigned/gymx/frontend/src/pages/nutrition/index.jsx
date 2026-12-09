@@ -378,6 +378,13 @@ function buildMeals(type) {
   return templates[type] || templates.maintain;
 }
 
+// كلمة لاتينية أو رقم بوحدة لاتينية جوه سطر عربي: بنعزلها عشان متتقلبش (bidi isolate).
+function Ltr({ children }) {
+  return (
+    <span dir="ltr" style={{ unicodeBidi: 'isolate' }}>{children}</span>
+  );
+}
+
 // ── Meal Card ──────────────────────────────────────────────
 function MealCard({ meal, planColor, mealIndex, scale = 1, selection, onSelect }) {
   // اختيار محفوظ قديم (مش موجود في القايمة دلوقتي) بنتجاهله ونرجع للافتراضي.
@@ -851,7 +858,7 @@ function WaterCard({ weight }) {
             احتياجك اليومي من المياه
           </div>
           <div style={{ fontSize: '0.68rem', fontFamily: 'var(--font-mono)', color: 'var(--ash-light)' }}>
-            وزن ({weight}kg) × 33ml
+            وزن (<Ltr>{weight}kg</Ltr>) × <Ltr>33ml</Ltr>
           </div>
         </div>
       </div>
@@ -2854,7 +2861,7 @@ function NutritionForUser() {
           {calculationError && <p role="alert" style={{ color: '#f87171' }}>{calculationError}</p>}
           </div>
           {plans && <div style={{ order: 1, fontSize: '0.78rem', lineHeight: 1.8, marginBottom: 18, color: 'var(--ash-light)' }}>
-            التقدير بمعادلة Mifflin-St Jeor × النشاط. النزول 10٪ أو 20٪، والزيادة 10٪ أو 20٪. حدود العرض 1200 للأنثى و1500 للذكر احتياط للتطبيق، مش ضمان أمان أو بديل لمختص.
+            التقدير بمعادلة <Ltr>Mifflin-St Jeor</Ltr> × النشاط. النزول 10٪ أو 20٪، والزيادة 10٪ أو 20٪. حدود العرض 1200 للأنثى و1500 للذكر احتياط للتطبيق، مش ضمان أمان أو بديل لمختص.
             {Object.values(plans).filter(p => !p.available).map(p => <p key={p.goal}>{p.goal}: {p.reason}</p>)}
             {!activePlan && <p>مش هننشئ خطة آلية للحالة دي. راجع مختص.</p>}
           </div>}
@@ -2872,7 +2879,7 @@ function NutritionForUser() {
                       {plan.targetCal}
                     </span>
                     <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.78rem', color: 'var(--ash-light)' }}>
-                      kcal / day
+                      <Ltr>kcal / day</Ltr>
                     </span>
                   </div>
                   <motion.button
@@ -3057,7 +3064,7 @@ function NutritionForUser() {
               >
                 <Lightbulb size={14} color="var(--volt)" style={{ flexShrink: 0, marginTop: 2 }} />
                 <span>
-                  <strong style={{ color: 'var(--chalk)' }}>نصيحة:</strong> الأرقام تقريبية بناءً على معادلة Mifflin-St Jeor ومعامل النشاط. لو وزنك اتغير، اضغط &quot;غيّر&quot; وحسب من جديد.
+                  <strong style={{ color: 'var(--chalk)' }}>نصيحة:</strong> الأرقام تقريبية بناءً على معادلة <Ltr>Mifflin-St Jeor</Ltr> ومعامل النشاط. لو وزنك اتغير، اضغط &quot;غيّر&quot; وحسب من جديد.
                 </span>
               </div>
             </div>
