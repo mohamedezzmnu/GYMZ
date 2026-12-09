@@ -682,9 +682,17 @@ function DayCard({ dayIndex, dayLabel, exercises, isOpen, onToggle, onSave, isSa
         }));
       });
       setSetInputs(next);
+      // لو الجلسة محفوظة النهاردة: نرجّع علامات التمارين اللي ليها سِتات محفوظة
+      if (savedToday) {
+        const restored = {};
+        exercises.filter(hasSets).forEach((ex) => {
+          if ((last[ex.name] || []).length) restored[ex.name] = true;
+        });
+        setChecked(restored);
+      }
     });
     return () => { active = false; };
-  }, [isOpen, userId, exercises]);
+  }, [isOpen, userId, exercises, savedToday]);
 
   const updateSet = (exName, idx, field, value) =>
     setSetInputs((prev) => {
