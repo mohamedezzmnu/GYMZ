@@ -19,6 +19,7 @@ import { normalizeArabic } from '../../utils/arabic';
 import { mealBaseCalories, scaleFoodItem, sumDay } from '../../utils/portions';
 import { MEALS, totals } from '../../lib/mealLog';
 import { fetchDay, insertDayItem, deleteDayItem, insertPlanMeal, deletePlanMeal } from '../../lib/mealLogDb';
+import { fetchDayOverrides, saveDayOverride, overrideKey } from '../../lib/dayItems';
 import { calculateCalorieEstimate, validateCalorieInput, CALORIE_SCOPE, SCOPE_CONFIRMATION } from '../../utils/calories';
 import { readNutritionCache, writeNutritionCache, clearNutritionCache, readScopeAck, writeScopeAck, readSelections, writeSelections, clearSelections, readGoal, writeGoal, clearGoal, GOALS } from '../../utils/nutritionCache';
 import PremiumGate from '../../components/PremiumGate';
@@ -2263,24 +2264,44 @@ function UserDataForm({ onCalculate, initialData, onClear, scopeAcceptedDefault 
 }
 
 // ── Main Page ──────────────────────────────────────────────
-// وجبات الخطة جاهزة للعرض في شاشة اليوم: نفس ترتيب الخطة، وبنفس الاختيارات والمعامل المعروضين تحت.
-function buildPlannedMeals(plan, planKey, selections) {
+// بدائل الصنف من نفس نوعه (بروتين/كارب/دهون) — مفيش داتا مخترعة، دي نفس القوايم اللي الخطة بتتبني منها.
+export function itemAlternatives(kind, currentCal, optionIndex, currentName) {
+  const list = kind === 'protein' ? PROTEIN_OPTIONS : kind === 'carb' ? CARB_OPTIONS : kind === 'fat' ? FAT_OPTIONS : [];
+  const near = (pct) => list.filter((o, i) => i !== optionIndex && o.name !== currentName && Math.abs(o.cal - currentCal) <= currentCal * pct);
+  const tight = near(0.15);
+  if (tight.length >= 2) return { list: tight, widened: false };
+  const wide = near(0.25);
+  return { list: wide.length ? wide : tight, widened: true };
+}
+
+// وجبات الخطة جاهزة للعرض في شاشة اليوم: نفس ترتيب الخطة، وبعد تطبيق تعديلات النهاردة.
+function buildPlannedMeals(plan, planKey, selections, overrides = {}) {
   if (!plan || !planKey) return null;
   const scale = plan.scale || 1;
   const pick = (saved, list, fallback) => (saved != null && list[saved] ? saved : fallback);
   return plan.meals.map((meal, i) => {
     const sel = selections[`${planKey}-${i}`];
-    const items = [
+    const slots = [
       meal.proteinKey !== null && meal.proteinKey !== undefined
-        ? scaleFoodItem(PROTEIN_OPTIONS[pick(sel?.protein, PROTEIN_OPTIONS, meal.proteinKey)], scale)
+        ? { kind: 'protein', optionIndex: pick(sel?.protein, PROTEIN_OPTIONS, meal.proteinKey) }
         : null,
       meal.carbKey !== null && meal.carbKey !== undefined
-        ? scaleFoodItem(CARB_OPTIONS[pick(sel?.carb, CARB_OPTIONS, meal.carbKey)], scale)
+        ? { kind: 'carb', optionIndex: pick(sel?.carb, CARB_OPTIONS, meal.carbKey) }
         : null,
       meal.fatKey !== null && meal.fatKey !== undefined
-        ? scaleFoodItem(FAT_OPTIONS[pick(sel?.fat, FAT_OPTIONS, meal.fatKey)], scale)
+        ? { kind: 'fat', optionIndex: pick(sel?.fat, FAT_OPTIONS, meal.fatKey) }
         : null,
     ].filter(Boolean);
+    const items = [];
+    slots.forEach((slot, slotIndex) => {
+      const source = slot.kind === 'protein' ? PROTEIN_OPTIONS : slot.kind === 'carb' ? CARB_OPTIONS : FAT_OPTIONS;
+      const base = scaleFoodItem(source[slot.optionIndex], scale);
+      if (!base) return;
+      const ov = overrides[overrideKey(meal.name, slotIndex)];
+      if (ov?.removed) return;
+      const item = ov && !ov.removed ? { ...base, name: ov.name, cal: ov.cal, protein: ov.protein, carbs: ov.carbs, fat: ov.fat } : base;
+      items.push({ ...item, kind: slot.kind, slotIndex, optionIndex: slot.optionIndex, edited: !!ov && !ov.removed });
+    });
     return {
       name: meal.name,
       time: meal.time,
@@ -2294,7 +2315,7 @@ function buildPlannedMeals(plan, planKey, selections) {
 }
 
 // ── شاشة اليوم: لستة وجبات مضغوطة + اللي اتاكل + إضافة أكل ──
-function TodayCard({ items, plannedMeals, selectedMeal, onSelectMeal, onRemove, onToggleMeal, busyMeal = null, status = 'ready', error = '' }) {
+function TodayCard({ items, plannedMeals, selectedMeal, onSelectMeal, onRemove, onToggleMeal, onEditItem, busyMeal = null, status = 'ready', error = '' }) {
   const t = totals(items);
   const dayName = new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
   const meals = plannedMeals && plannedMeals.length
@@ -2302,6 +2323,7 @@ function TodayCard({ items, plannedMeals, selectedMeal, onSelectMeal, onRemove, 
     : MEALS.map((name) => ({ name, planned: false, items: [] }));
   // كل الوجبات مقفولة من الأول؛ فتح وجبة بيخليها هي اللي الإضافة اليدوية بتروح لها.
   const [openMeal, setOpenMeal] = useState(null);
+  const [editKey, setEditKey] = useState(null);
   const toggleOpen = (name) => {
     setOpenMeal((prev) => (prev === name ? null : name));
     onSelectMeal(name);
@@ -2416,22 +2438,77 @@ function TodayCard({ items, plannedMeals, selectedMeal, onSelectMeal, onRemove, 
 
               {open && (
                 <div style={{ padding: '8px 10px 4px' }}>
-                  {meal.planned && !eaten && meal.items.length > 0 && (
-                    <ul style={{ listStyle: 'none', margin: 0, padding: 0, opacity: 0.55 }}>
-                      {meal.items.map((it, i) => (
-                        <li key={`${name}-p-${i}`} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '2px 0' }}>
-                          <span className="truncate-1" style={{ flex: 1, fontSize: '0.72rem', color: 'var(--ash)' }}>{it.name}</span>
-                          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.58rem', color: 'var(--ash)' }}>{it.cal} كال</span>
-                          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.54rem', color: 'var(--ash)' }}>مخطط</span>
-                        </li>
-                      ))}
+                  {meal.planned && meal.items.length > 0 && (
+                    <ul style={{ listStyle: 'none', margin: 0, padding: 0, opacity: eaten ? 1 : 0.62 }}>
+                      {meal.items.map((it) => {
+                        const rowId = `${name}-${it.slotIndex}`;
+                        const editing = editKey === rowId;
+                        const alts = editing ? itemAlternatives(it.kind, it.cal, it.optionIndex, it.name) : null;
+                        return (
+                          <li key={rowId} style={{ padding: '2px 0' }}>
+                            <button
+                              type="button"
+                              onClick={() => setEditKey(editing ? null : rowId)}
+                              aria-expanded={editing}
+                              style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 8, background: 'transparent', border: 'none', padding: 0, font: 'inherit', cursor: 'pointer', textAlign: 'start' }}
+                            >
+                              <span className="truncate-1" style={{ flex: 1, fontSize: '0.72rem', color: eaten ? 'var(--ash-light)' : 'var(--ash)' }}>{it.name}</span>
+                              {it.edited && (
+                                <span style={{ flexShrink: 0, fontFamily: 'var(--font-mono)', fontSize: '0.52rem', color: 'var(--volt)' }}>معدّل</span>
+                              )}
+                              <span style={{ flexShrink: 0, fontFamily: 'var(--font-mono)', fontSize: '0.58rem', color: 'var(--ash)' }}>{it.cal} كال</span>
+                            </button>
+                            {editing && (
+                              <div style={{ padding: '6px 0 2px' }}>
+                                <div style={{ display: 'flex', gap: 6, marginBottom: 6, flexWrap: 'wrap' }}>
+                                  <button
+                                    type="button"
+                                    onClick={() => onEditItem(name, it.slotIndex, { removed: true })}
+                                    style={{ padding: '4px 10px', borderRadius: 6, border: '1px solid rgba(248,113,113,0.45)', background: 'rgba(248,113,113,0.1)', color: '#fca5a5', fontFamily: 'var(--font-mono)', fontSize: '0.58rem', cursor: 'pointer' }}
+                                  >
+                                    شيله
+                                  </button>
+                                  <span style={{ alignSelf: 'center', fontFamily: 'var(--font-mono)', fontSize: '0.56rem', color: 'var(--ash)' }}>
+                                    أو بدّل بـ:
+                                  </span>
+                                </div>
+                                {alts && alts.list.length > 0 ? (
+                                  <>
+                                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                                      {alts.list.slice(0, 6).map((a) => (
+                                        <button
+                                          key={`${rowId}-${a.name}`}
+                                          type="button"
+                                          onClick={() => onEditItem(name, it.slotIndex, a)}
+                                          style={{ padding: '4px 8px', borderRadius: 6, border: '1px solid var(--glass-border)', background: 'rgba(255,255,255,0.03)', color: 'var(--ash-light)', fontFamily: 'var(--font-mono)', fontSize: '0.56rem', cursor: 'pointer' }}
+                                        >
+                                          {a.name} · {a.cal} كال
+                                        </button>
+                                      ))}
+                                    </div>
+                                    {alts.widened && (
+                                      <p style={{ margin: '5px 0 0', fontSize: '0.56rem', color: 'var(--ash)' }}>
+                                        دي أقرب بدائل متاحة (±25٪)، مفيش بديل أقرب في السعرات.
+                                      </p>
+                                    )}
+                                  </>
+                                ) : (
+                                  <p style={{ margin: 0, fontSize: '0.58rem', color: 'var(--ash)' }}>مفيش بديل قريب متاح للصنف ده — ينفع تشيله.</p>
+                                )}
+                              </div>
+                            )}
+                          </li>
+                        );
+                      })}
                     </ul>
                   )}
-                  {rows.length > 0 && (
-                    <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-                      {rows.map((it) => (
+
+                  {rows.filter((it) => it.source !== 'plan').length > 0 && (
+                    <ul style={{ listStyle: 'none', margin: meal.planned ? '6px 0 0' : 0, padding: 0 }}>
+                      {rows.filter((it) => it.source !== 'plan').map((it) => (
                         <li key={it.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '2px 0' }}>
                           <span className="truncate-1" style={{ flex: 1, fontSize: '0.72rem', color: 'var(--ash-light)' }}>{it.name}</span>
+                          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.52rem', color: 'var(--ash)' }}>إضافة</span>
                           <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.58rem', color: 'var(--ash)' }}>{it.cal} كال</span>
                           <button
                             type="button"
@@ -2445,14 +2522,12 @@ function TodayCard({ items, plannedMeals, selectedMeal, onSelectMeal, onRemove, 
                       ))}
                     </ul>
                   )}
-                  {meal.planned && eaten && (
-                    <p style={{ margin: '6px 0 2px', fontSize: '0.6rem', color: 'var(--ash)' }}>
-                      دي أصناف الخطة اللي اتعلّمت. أي زيادة بره الخطة ضيفها من تحت وهي هتنزل هنا.
-                    </p>
-                  )}
-                  {meal.planned && !eaten && (
-                    <p style={{ margin: '6px 0 2px', fontSize: '0.6rem', color: 'var(--ash)' }}>
-                      لسه مخطط — مش داخل في مجموعك. دوس «علّم» لما تاكلها.
+
+                  {meal.planned && (
+                    <p style={{ margin: '6px 0 2px', fontSize: '0.58rem', color: 'var(--ash)' }}>
+                      {eaten
+                        ? 'التعديل بيخص النهاردة بس، والخطة الأصلية زي ما هي.'
+                        : 'لسه مخطط — مش داخل في مجموعك. دوس «علّم» لما تاكلها.'}
                     </p>
                   )}
                 </div>
@@ -2517,6 +2592,7 @@ function NutritionForUser() {
   const [dayError, setDayError] = useState('');
   const [goalNote, setGoalNote] = useState('');
   const [busyMeal, setBusyMeal] = useState(null);
+  const [dayOverrides, setDayOverrides] = useState({});
 
   // رجّع تبديلات الأكلات المحفوظة بعد الـ refresh، واحفظ أي تبديل جديد.
   useEffect(() => {
@@ -2538,9 +2614,10 @@ function NutritionForUser() {
     setDayStatus('loading');
     setDayError('');
     (async () => {
-      const { items, error } = await fetchDay(user.id);
+      const [{ items, error }, ov] = await Promise.all([fetchDay(user.id), fetchDayOverrides(user.id)]);
       if (cancelled) return;
       setDayLog(items);
+      setDayOverrides(ov.overrides || {});
       setDayStatus(error ? 'error' : 'ready');
       setDayError(error || '');
     })();
@@ -2671,9 +2748,52 @@ function NutritionForUser() {
 
   // وجبات الخطة زي ما هي معروضة تحت، بنفس الترتيب والكميات، عشان شاشة اليوم تفتح متعبّية.
   const plannedMeals = useMemo(
-    () => (plan && activePlan ? buildPlannedMeals(plan, activePlan, selections) : null),
-    [plan, activePlan, selections],
+    () => (plan && activePlan ? buildPlannedMeals(plan, activePlan, selections, dayOverrides) : null),
+    [plan, activePlan, selections, dayOverrides],
   );
+
+  // بعد أي تعديل: لو الوجبة متعلّمة «اتاكل»، بنعيد كتابة صفوفها من الخطة المعدّلة.
+  const resyncMealIfEaten = useCallback(async (mealName, nextItems) => {
+    if (!user?.id) return;
+    const eaten = dayLog.some((it) => it.source === 'plan' && it.meal === mealName);
+    if (!eaten) return;
+    await deletePlanMeal(user.id, mealName);
+    const { items, error } = await insertPlanMeal(user.id, mealName, nextItems);
+    if (error) { setDayError(error); return; }
+    setDayLog((prev) => [...prev.filter((it) => !(it.source === 'plan' && it.meal === mealName)), ...items]);
+  }, [user?.id, dayLog]);
+
+  const editPlanItem = useCallback(async (mealName, slotIndex, change) => {
+    if (!user?.id || !activePlan || !plannedMeals) return;
+    const meal = plannedMeals.find((m) => m.name === mealName);
+    if (!meal) return;
+    const current = meal.items.find((it) => it.slotIndex === slotIndex);
+    if (!current) return;
+    const nextItem = change.removed
+      ? null
+      : { name: change.name, cal: change.cal, protein: change.protein, carbs: change.carbs, fat: change.fat };
+    if (nextItem && plan) {
+      const dayTotal = plannedMeals.reduce((a, m) => a + m.cal, 0);
+      const delta = nextItem.cal - current.cal;
+      if (delta > 0 && dayTotal + delta > plan.targetCal) {
+        setDayError('التبديل ده هيخلي مجموع الخطة فوق هدفك. اختار حاجة أقل في السعرات.');
+        return;
+      }
+    }
+    setDayError('');
+    const { error } = await saveDayOverride(user.id, activePlan, mealName, slotIndex, nextItem || current, !!change.removed);
+    if (error) { setDayError(error); return; }
+    const nextOverrides = {
+      ...dayOverrides,
+      [overrideKey(mealName, slotIndex)]: change.removed
+        ? { meal: mealName, index: slotIndex, removed: true, name: current.name, cal: 0, protein: 0, carbs: 0, fat: 0 }
+        : { meal: mealName, index: slotIndex, removed: false, ...nextItem },
+    };
+    setDayOverrides(nextOverrides);
+    const nextMeals = buildPlannedMeals(plan, activePlan, selections, nextOverrides) || [];
+    const nextMeal = nextMeals.find((m) => m.name === mealName);
+    if (nextMeal) await resyncMealIfEaten(mealName, nextMeal.items);
+  }, [user?.id, activePlan, plan, plannedMeals, dayOverrides, selections, resyncMealIfEaten]);
 
   useEffect(() => {
     if (!plannedMeals?.length) return;
@@ -2835,6 +2955,7 @@ function NutritionForUser() {
             onSelectMeal={setDayMeal}
             onRemove={removeFromDay}
             onToggleMeal={toggleMeal}
+            onEditItem={editPlanItem}
             busyMeal={busyMeal}
             status={dayStatus}
             error={dayError}
