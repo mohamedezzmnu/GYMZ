@@ -990,8 +990,10 @@ input, textarea, select {
 .calc-body { min-width: 0; }
 @media (max-width: 760px) {
   .calc-layout { grid-template-columns: minmax(0, 1fr); }
-  .calc-tabs { flex-direction: row; overflow-x: auto; }
-  .calc-tabs > button { flex: 1 1 0; min-width: 0; justify-content: center; }
+  /* تابات الحاسبات على الموبايل: شبكة 2×2 بخط أكبر بدل صف مزنوق */
+  .calc-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .calc-tabs > button { min-width: 0; justify-content: center; padding: 12px 8px; }
+  .calc-tabs > button span { font-size: 0.9rem; }
 }
 
 /* مسافة بين الكلمة البيضا والكلمة البرتقان في العناوين المقسومة

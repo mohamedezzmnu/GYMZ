@@ -392,6 +392,9 @@ function ExerciseSheet({ exercise, onClose }) {
   );
 }
 
+// عدد الكروت اللي بتظهر أول مرة، والباقي بزرار عرض كمان
+const PAGE_SIZE = 12;
+
 // ── Exercise Card ─────────────────────────────────────────
 function ExerciseCard({ exercise, index, onOpen }) {
   const ref = useRef(null);
@@ -464,9 +467,9 @@ function ExerciseCard({ exercise, index, onOpen }) {
               position: 'absolute',
               top: 12,
               right: 12,
-              fontSize: '0.6rem',
+              fontSize: '0.76rem',
               fontFamily: 'var(--font-mono)',
-              padding: '3px 9px',
+              padding: '4px 10px',
               borderRadius: 10,
               background: diff.bg,
               border: '1px solid ' + diff.border,
@@ -480,7 +483,7 @@ function ExerciseCard({ exercise, index, onOpen }) {
               position: 'absolute',
               bottom: 10,
               left: 12,
-              fontSize: '0.7rem',
+              fontSize: '0.8rem',
               fontFamily: 'var(--font-mono)',
               color: 'var(--ash-light)',
               display: 'flex',
@@ -495,7 +498,7 @@ function ExerciseCard({ exercise, index, onOpen }) {
         {/* محتوى الكارد */}
         <div style={{ padding: '18px 18px 20px', flex: 1, display: 'flex', flexDirection: 'column' }}>
           <div style={{ marginBottom: 8 }}>
-            <span style={{ fontSize: '0.62rem', fontFamily: 'var(--font-mono)', color: 'var(--volt)', letterSpacing: '0.02em' }}>
+            <span style={{ fontSize: '0.78rem', fontFamily: 'var(--font-mono)', color: 'var(--volt)', letterSpacing: '0.02em' }}>
               {MUSCLE_AR[exercise.muscle_group] || exercise.muscle_group}
             </span>
           </div>
@@ -511,16 +514,16 @@ function ExerciseCard({ exercise, index, onOpen }) {
             <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '1.08rem', letterSpacing: '0.02em', color: 'var(--chalk)', lineHeight: 1.25, marginBottom: 4 }}>
               {exercise.name}
             </div>
-            <div style={{ fontSize: '0.84rem', color: 'var(--ash-light)', marginBottom: 12, direction: 'rtl', fontFamily: 'var(--font-body)' }}>
+            <div style={{ fontSize: '0.92rem', color: 'var(--ash-light)', marginBottom: 12, direction: 'rtl', fontFamily: 'var(--font-body)' }}>
               {exercise.name_ar}
             </div>
           </div>
 
           <div
             style={{
-              fontSize: '0.76rem',
+              fontSize: '0.86rem',
               color: 'var(--ash)',
-              lineHeight: 1.6,
+              lineHeight: 1.7,
               direction: 'rtl',
               fontFamily: 'var(--font-body)',
               flex: 1,
@@ -539,9 +542,9 @@ function ExerciseCard({ exercise, index, onOpen }) {
             className="btn btn-outline"
             style={{
               width: '100%',
-              padding: '10px',
+              padding: '11px',
               borderRadius: 8,
-              fontSize: '0.72rem',
+              fontSize: '0.84rem',
             }}
           >
             عرض التفاصيل <ChevronRight size={13} color="var(--volt)" style={{ transform: 'rotate(180deg)' }} />
@@ -791,6 +794,8 @@ export default function ExercisesPage() {
   const [equipment, setEquipment] = useState('');
   const [selected, setSelected] = useState(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  // بنعرض دفعة ورا التانية بدل ما الـ60 تمرين يتنزلوا مرة واحدة (الصفحة كانت 25 ألف بكسل)
+  const [shown, setShown] = useState(PAGE_SIZE);
   const activeFilterCount = [muscleGroup, equipment, difficulty].filter(Boolean).length;
 
   useEffect(() => {
@@ -798,6 +803,8 @@ export default function ExercisesPage() {
       setMuscleGroup(router.query.muscle_group);
     }
   }, [router.isReady, router.query.muscle_group]);
+
+  useEffect(() => { setShown(PAGE_SIZE); }, [search, muscleGroup, equipment, difficulty]);
 
   const filtered = EXERCISES.filter((ex) => {
     const nq = normalizeArabic(search);
@@ -820,7 +827,7 @@ export default function ExercisesPage() {
       <ExerciseSheet exercise={selected} onClose={() => setSelected(null)} />
 
       {/* Header */}
-      <section style={{ padding: '56px 0 36px', borderBottom: '1px solid var(--glass-border)', position: 'relative' }}>
+      <section style={{ padding: '56px 20px 36px', borderBottom: '1px solid var(--glass-border)', position: 'relative' }}>
         <div className="bg-grid" />
         <div  style={{ position: 'relative', zIndex: 1 }}>
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
@@ -902,7 +909,7 @@ export default function ExercisesPage() {
       {/* Filters */}
       <section
         style={{
-          padding: '16px 0',
+          padding: '16px 20px',
           borderBottom: '1px solid var(--glass-border)',
           position: 'sticky',
           top: 64,
@@ -984,16 +991,31 @@ export default function ExercisesPage() {
       />
 
       {/* Grid */}
-      <section style={{ padding: '32px 0 80px' }}>
+      <section style={{ padding: '32px 20px 80px' }}>
         <div >
-          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.68rem', color: 'var(--ash)', marginBottom: 20, letterSpacing: '0.02em' }}>
-            {filtered.length} تمرين
+          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.78rem', color: 'var(--ash)', marginBottom: 20, letterSpacing: '0.02em' }}>
+            {filtered.length > shown
+              ? `بتشوف ${shown} من ${filtered.length} تمرين`
+              : `${filtered.length} تمرين`}
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 16 }}>
-            {filtered.map((ex, i) => (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 18 }}>
+            {filtered.slice(0, shown).map((ex, i) => (
               <ExerciseCard key={ex.id} exercise={ex} index={i} onOpen={setSelected} />
             ))}
           </div>
+          {filtered.length > shown && (
+            <div style={{ display: 'flex', justifyContent: 'center', marginTop: 24 }}>
+              <button
+                type="button"
+                onClick={() => setShown((n) => n + PAGE_SIZE)}
+                className="btn btn-outline"
+                style={{ padding: '13px 26px', fontSize: '0.9rem', fontWeight: 700 }}
+              >
+                عرض {Math.min(PAGE_SIZE, filtered.length - shown)} كمان
+                <ChevronDown size={15} color="var(--volt)" />
+              </button>
+            </div>
+          )}
           {filtered.length === 0 && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ textAlign: 'center', padding: '80px 0' }}>
               <div style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '4rem', color: 'rgba(255, 90, 31, 0.2)', marginBottom: 16 }}>

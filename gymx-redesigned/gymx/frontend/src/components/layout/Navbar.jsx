@@ -290,25 +290,21 @@ export default function Navbar() {
           {/* NOT LOGGED IN */}
           {!loading && !user && (
             <>
-              <Link href="/login">
-                <motion.button
-                  whileTap={{ scale: 0.92 }}
-                  transition={{ duration: 0.12 }}
-                  style={{
-                    background: 'rgba(255, 255, 255, 0.02)',
-                    border: '1px solid var(--glass-border)',
-                    color: 'var(--chalk)',
-                    padding: '6px 14px',
-                    borderRadius: 'var(--radius-sm)',
-                    fontFamily: 'var(--font-display)',
-                    fontWeight: 700,
-                    fontSize: '0.84rem',
-                    letterSpacing: isRTL ? 0 : '0.05em',
-                    cursor: 'pointer',
-                  }}
-                >
-                  {ar ? 'دخول' : 'LOGIN'}
-                </motion.button>
+              {/* دخول بقى لينك نصي — الزرار الوحيد في الهيدر هو سجّل ببلاش */}
+              <Link
+                href="/login"
+                style={{
+                  color: 'var(--ash-light)',
+                  textDecoration: 'none',
+                  fontFamily: 'var(--font-display)',
+                  fontWeight: 700,
+                  fontSize: '0.86rem',
+                  letterSpacing: isRTL ? 0 : '0.05em',
+                  padding: '6px 4px',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {ar ? 'دخول' : 'LOGIN'}
               </Link>
               <Link href="/register">
                 <button className="btn btn-primary" style={{ padding: '6px 18px', fontSize: '0.84rem' }}>

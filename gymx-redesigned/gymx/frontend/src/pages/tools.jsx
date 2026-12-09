@@ -382,8 +382,7 @@ export default function ToolsPage() {
             {TABS.map(({ id, label, icon: Icon, desc }) => (
               <motion.button key={id} whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.98 }} transition={{ duration: 0.12 }} onClick={() => setActiveTab(id)} style={{ width:'100%', padding:'12px 14px', background: activeTab === id ? 'var(--iron)' : 'transparent', border: 'none', borderRadius:'var(--radius-sm)', cursor:'pointer', transition:'background 120ms', display:'flex', flexDirection:'row', alignItems:'center', justifyContent:'flex-start', gap:10, textAlign:'start' }}>
                 <Icon size={16} color={activeTab === id ? 'var(--accent)' : 'var(--ash)'} />
-                <span style={{ fontFamily:'var(--font-body)', fontWeight: 600, fontSize:'0.9rem', color: activeTab === id ? 'var(--chalk)' : 'var(--ash)' }}>{label}</span>
-                <span style={{ fontSize:'0.55rem', fontFamily:'var(--font-mono)', color:'var(--ash)', display:'none' }} className="tab-desc">{desc}</span>
+                <span style={{ fontFamily:'var(--font-body)', fontWeight: 600, fontSize:'0.95rem', color: activeTab === id ? 'var(--chalk)' : 'var(--ash)' }}>{label}</span>
               </motion.button>
             ))}
           </div>
