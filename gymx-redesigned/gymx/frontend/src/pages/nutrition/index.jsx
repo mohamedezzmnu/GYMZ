@@ -20,7 +20,7 @@ import { mealBaseCalories, scaleFoodItem, sumDay } from '../../utils/portions';
 import { MEALS, totals } from '../../lib/mealLog';
 import { fetchDay, insertDayItem, deleteDayItem } from '../../lib/mealLogDb';
 import { calculateCalorieEstimate, validateCalorieInput, CALORIE_SCOPE, SCOPE_CONFIRMATION } from '../../utils/calories';
-import { readNutritionCache, writeNutritionCache, clearNutritionCache, readScopeAck, writeScopeAck, readSelections, writeSelections, clearSelections } from '../../utils/nutritionCache';
+import { readNutritionCache, writeNutritionCache, clearNutritionCache, readScopeAck, writeScopeAck, readSelections, writeSelections, clearSelections, readGoal, writeGoal, clearGoal, GOALS } from '../../utils/nutritionCache';
 import PremiumGate from '../../components/PremiumGate';
 
 // ── كل الأكلات مجمّعة (للبحث السريع) ──────────────────────
@@ -81,20 +81,20 @@ async function loadUserDataFromSupabase(userId) {
   try {
     const { data, error } = await supabase
       .from('nutrition_user_data')
-      .select('weight, height, age, gender, activity')
+      .select('*')
       .eq('user_id', userId)
       .maybeSingle();
     if (error || !data) return null;
-    return data;
+    return { data, goal: GOALS.includes(data.active_goal) ? data.active_goal : null };
   } catch {
     return null;
   }
 }
 
-async function saveUserDataToSupabase(userId, data) {
-  if (!userId) return;
+async function saveUserDataToSupabase(userId, data, goal = null) {
+  if (!userId) return false;
   try {
-    await supabase.from('nutrition_user_data').upsert({
+    const row = {
       user_id: userId,
       weight: data.weight,
       height: data.height,
@@ -102,9 +102,13 @@ async function saveUserDataToSupabase(userId, data) {
       gender: data.gender,
       activity: data.activity,
       updated_at: new Date().toISOString(),
-    });
+    };
+    if (GOALS.includes(goal)) row.active_goal = goal;
+    const { error } = await supabase.from('nutrition_user_data').upsert(row);
+    return !error;
   } catch {
     // البيانات محفوظة محلياً في localStorage
+    return false;
   }
 }
 
@@ -2389,6 +2393,7 @@ function NutritionForUser() {
   const [dayMeal, setDayMeal] = useState(MEALS[0]);
   const [dayStatus, setDayStatus] = useState('loading'); // loading | ready | error
   const [dayError, setDayError] = useState('');
+  const [goalNote, setGoalNote] = useState('');
 
   // رجّع تبديلات الأكلات المحفوظة بعد الـ refresh، واحفظ أي تبديل جديد.
   useEffect(() => {
@@ -2470,16 +2475,36 @@ function NutritionForUser() {
     setCalculationError('');
     setTdee(estimate.tdee);
     setPlans(nextPlans);
-    setActivePlan(nextPlans.maintain.available ? 'maintain' : null);
+    // لو الهدف الحالي لسه متاح نفضل عليه، وإلا الافتراضي.
+    const previousGoal = activePlan || readGoal(user?.id);
+    const keptGoal = previousGoal && nextPlans[previousGoal]?.available
+      ? previousGoal
+      : nextPlans.maintain?.available
+        ? 'maintain'
+        : Object.keys(nextPlans).find((k) => nextPlans[k]?.available) || null;
+    setActivePlan(keptGoal);
     // التبديلات بتفضل زي ما هي لو البيانات اتغيرت؛ الأرقام بس بتتحسب تاني.
     const data = { weight, height, age, gender, activity };
     setUserData(data);
     setSavedData(data);
     writeNutritionCache(user.id, data);
     // Only an explicit calculate action saves remotely. Loading never uploads.
-    saveUserDataToSupabase(user.id, data);
+    saveUserDataToSupabase(user.id, data, keptGoal);
+    if (keptGoal) writeGoal(user.id, keptGoal);
     setTimeout(() => document.getElementById('plans-section')?.scrollIntoView({ behavior: 'smooth' }), 100);
-  }, [user?.id, isPremium]);
+  }, [user?.id, isPremium, activePlan]);
+
+  // اختيار الهدف: بيتحفظ على الحساب فوراً، والصفحة بترجع عليه بعد أي reload.
+  const pickGoal = useCallback(async (key) => {
+    if (!plans?.[key]?.available) return;
+    setActivePlan(key);
+    setGoalNote('');
+    if (user?.id) writeGoal(user.id, key);
+    if (user?.id && savedData) {
+      const saved = await saveUserDataToSupabase(user.id, savedData, key);
+      if (!saved) setGoalNote('الهدف اتحفظ على الجهاز ده بس — مش قادرين نحفظه على حسابك دلوقتي.');
+    }
+  }, [plans, user?.id, savedData]);
 
   useEffect(() => {
     if (!isPremium || !user?.id || autoLoaded) return;
@@ -2488,8 +2513,9 @@ function NutritionForUser() {
       const acked = readScopeAck(user.id);
       const remote = await loadUserDataFromSupabase(user.id);
       if (cancelled) return;
-      const checked = remote ? validateCalorieInput(remote) : null;
+      const checked = remote ? validateCalorieInput(remote.data) : null;
       const data = checked?.data || readNutritionCache(user.id);
+      const savedGoal = remote?.goal || readGoal(user.id);
       if (data) {
         setSavedData(data);
         writeNutritionCache(user.id, data);
@@ -2499,9 +2525,11 @@ function NutritionForUser() {
           try {
             const estimate = calculateCalorieEstimate(data);
             const nextPlans = generatePlans(estimate);
-            const firstPlan = nextPlans.maintain?.available
-              ? 'maintain'
-              : Object.keys(nextPlans).find((k) => nextPlans[k]?.available) || null;
+            const firstPlan = savedGoal && nextPlans[savedGoal]?.available
+              ? savedGoal
+              : nextPlans.maintain?.available
+                ? 'maintain'
+                : Object.keys(nextPlans).find((k) => nextPlans[k]?.available) || null;
             setTdee(estimate.tdee);
             setUserData(data);
             setPlans(nextPlans);
@@ -2661,7 +2689,7 @@ function NutritionForUser() {
             onClear={() => {
               setSavedData(null);
               setPlans(null); setTdee(null); setActivePlan(null); setUserData(null); setSelections({});
-              clearNutritionCache(user?.id); clearSelections(user?.id);
+              clearNutritionCache(user?.id); clearSelections(user?.id); clearGoal(user?.id);
               clearUserDataFromSupabase(user?.id);
             }}
           />
@@ -2734,14 +2762,22 @@ function NutritionForUser() {
                 <div style={{ padding: '10px 16px', borderBottom: '1px solid var(--glass-border)', fontFamily: 'var(--font-mono)', fontSize: '0.6rem', color: 'var(--ash)', letterSpacing: '0.1em' }}>
                   YOUR GOAL
                 </div>
+                {goalNote && (
+                  <div
+                    role="status"
+                    style={{ padding: '8px 16px', fontSize: '0.7rem', lineHeight: 1.7, color: '#fca5a5', background: 'rgba(248,113,113,0.08)', borderBottom: '1px solid var(--glass-border)' }}
+                  >
+                    {goalNote}
+                  </div>
+                )}
                 {Object.entries(plans).map(([key, p], i, arr) => {
                   const active = activePlan === key;
                   return (
                     <div
                       key={key}
-                      onClick={() => p.available && setActivePlan(key)}
+                      onClick={() => pickGoal(key)}
                       role="button" tabIndex={p.available ? 0 : -1} aria-disabled={!p.available}
-                      onKeyDown={e => { if (p.available && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setActivePlan(key); } }}
+                      onKeyDown={e => { if (p.available && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pickGoal(key); } }}
                       style={{
                         display: 'flex',
                         alignItems: 'center',
