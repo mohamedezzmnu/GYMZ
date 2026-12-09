@@ -17,7 +17,8 @@ import { supabase } from '../../lib/supabaseClient';
 import { PROTEIN_OPTIONS, CARB_OPTIONS, FAT_OPTIONS, EGYPTIAN_DISHES } from '../../data/foods';
 import { normalizeArabic } from '../../utils/arabic';
 import { mealBaseCalories, scaleFoodItem, sumDay } from '../../utils/portions';
-import { MEALS, readDay, writeDay, addItem, totals, todayKey } from '../../lib/mealLog';
+import { MEALS, totals } from '../../lib/mealLog';
+import { fetchDay, insertDayItem, deleteDayItem } from '../../lib/mealLogDb';
 import { calculateCalorieEstimate, validateCalorieInput, CALORIE_SCOPE, SCOPE_CONFIRMATION } from '../../utils/calories';
 import { readNutritionCache, writeNutritionCache, clearNutritionCache, readScopeAck, writeScopeAck, readSelections, writeSelections, clearSelections } from '../../utils/nutritionCache';
 import PremiumGate from '../../components/PremiumGate';
@@ -2245,7 +2246,7 @@ function UserDataForm({ onCalculate, initialData, onClear, scopeAcceptedDefault 
 
 // ── Main Page ──────────────────────────────────────────────
 // ── شاشة اليوم: وجبات النهاردة + إضافة أكل ────────────────
-function TodayCard({ items, selectedMeal, onSelectMeal, onRemove }) {
+function TodayCard({ items, selectedMeal, onSelectMeal, onRemove, status = 'ready', error = '' }) {
   const t = totals(items);
   const dayName = new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
   return (
@@ -2259,6 +2260,27 @@ function TodayCard({ items, selectedMeal, onSelectMeal, onRemove }) {
         </div>
         <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.62rem', color: 'var(--ash)' }}>{dayName}</span>
       </div>
+
+      {error && (
+        <p
+          role="alert"
+          style={{
+            margin: '0 0 12px',
+            padding: '8px 10px',
+            borderRadius: 8,
+            background: 'rgba(248,113,113,0.1)',
+            border: '1px solid rgba(248,113,113,0.35)',
+            color: '#fca5a5',
+            fontSize: '0.72rem',
+            lineHeight: 1.7,
+          }}
+        >
+          {error}
+        </p>
+      )}
+      {status === 'loading' && (
+        <p style={{ margin: '0 0 12px', fontSize: '0.72rem', color: 'var(--ash-light)' }}>بنجيب سجل النهاردة…</p>
+      )}
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         {MEALS.map((meal) => {
@@ -2321,9 +2343,11 @@ function TodayCard({ items, selectedMeal, onSelectMeal, onRemove }) {
       <div style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid var(--glass-border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
         <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.62rem', color: 'var(--ash)' }}>مجموع النهاردة</span>
         <span style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1rem', color: 'var(--chalk)' }}>
-          {t.cal} كال
+          {status === 'ready' ? `${t.cal} كال` : '—'}
           <span style={{ display: 'block', fontFamily: 'var(--font-mono)', fontWeight: 400, fontSize: '0.62rem', color: 'var(--ash-light)', marginTop: 4 }}>
-            {Math.round(t.protein)}g بروتين · {Math.round(t.carbs)}g كارب · {Math.round(t.fat)}g دهون
+            {status === 'ready'
+              ? `${Math.round(t.protein)}g بروتين · ${Math.round(t.carbs)}g كارب · ${Math.round(t.fat)}g دهون`
+              : 'المجموع مش متاح دلوقتي'}
           </span>
         </span>
       </div>
@@ -2363,23 +2387,62 @@ function NutritionForUser() {
   // سجل أكل اليوم + الوجبة اللي بيضيف فيها
   const [dayLog, setDayLog] = useState([]);
   const [dayMeal, setDayMeal] = useState(MEALS[0]);
+  const [dayStatus, setDayStatus] = useState('loading'); // loading | ready | error
+  const [dayError, setDayError] = useState('');
 
   // رجّع تبديلات الأكلات المحفوظة بعد الـ refresh، واحفظ أي تبديل جديد.
   useEffect(() => {
     if (!user?.id) return;
     setSelections(readSelections(user.id));
     setSelectionsLoaded(true);
-    setDayLog(readDay(user.id));
   }, [user?.id]);
 
+  // سجل النهاردة من الجدول، مش من الجهاز.
   useEffect(() => {
-    if (!user?.id) return;
-    writeDay(user.id, dayLog);
-  }, [dayLog, user?.id]);
+    if (authLoading) return;
+    let cancelled = false;
+    if (!user?.id) {
+      setDayLog([]);
+      setDayStatus('ready');
+      setDayError('');
+      return () => { cancelled = true; };
+    }
+    setDayStatus('loading');
+    setDayError('');
+    (async () => {
+      const { items, error } = await fetchDay(user.id);
+      if (cancelled) return;
+      setDayLog(items);
+      setDayStatus(error ? 'error' : 'ready');
+      setDayError(error || '');
+    })();
+    return () => { cancelled = true; };
+  }, [user?.id, authLoading]);
 
-  const addFoodToDay = useCallback((food) => {
-    setDayLog((prev) => addItem(prev, dayMeal, food));
-  }, [dayMeal]);
+  const addFoodToDay = useCallback(async (food) => {
+    if (!user?.id) {
+      setDayError('لازم تسجل دخول الأول عشان يتحفظ سجلك.');
+      return;
+    }
+    setDayError('');
+    const { item, error } = await insertDayItem(user.id, dayMeal, food);
+    if (error || !item) {
+      setDayError(error || 'الحفظ مش تم. جرّب تاني.');
+      return;
+    }
+    setDayLog((prev) => [...prev, item]);
+  }, [dayMeal, user?.id]);
+
+  const removeFromDay = useCallback(async (id) => {
+    if (!user?.id) return;
+    setDayError('');
+    const { error } = await deleteDayItem(user.id, id);
+    if (error) {
+      setDayError(error);
+      return;
+    }
+    setDayLog((prev) => prev.filter((it) => it.id !== id));
+  }, [user?.id]);
   useEffect(() => {
     if (!user?.id || !selectionsLoaded) return;
     writeSelections(user.id, selections);
@@ -2580,7 +2643,9 @@ function NutritionForUser() {
             items={dayLog}
             selectedMeal={dayMeal}
             onSelectMeal={setDayMeal}
-            onRemove={(id) => setDayLog((prev) => prev.filter((it) => it.id !== id))}
+            onRemove={removeFromDay}
+            status={dayStatus}
+            error={dayError}
           />
 
           <div style={{ order: 2 }}>
