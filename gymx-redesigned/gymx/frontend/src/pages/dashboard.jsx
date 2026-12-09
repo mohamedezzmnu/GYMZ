@@ -57,6 +57,16 @@ function GlassCard({ children, style = {}, accentColor }) {
   );
 }
 
+// مدة الجلسة بالكلام الواضح: "1د" كانت بتتقري دقيقة واحدة مش جلسة واحدة
+function durationText(minutes, ar) {
+  const n = Number(minutes) || 0;
+  if (!ar) return `${n} min`;
+  if (n === 1) return 'دقيقة واحدة';
+  if (n === 2) return 'دقيقتين';
+  if (n >= 3 && n <= 10) return `${n} دقايق`;
+  return `${n} دقيقة`;
+}
+
 function StatBox({ icon: Icon, label, value, sub, accent = 'var(--volt)', delay = 0, count, decimals = 0, suffix = '' }) {
   return (
     <Reveal delay={delay}>
@@ -223,7 +233,9 @@ export default function DashboardPage() {
         const sessionDates = [...new Set(data.map((s) => new Date(s.created_at).toDateString()))];
         let count = 0;
         const today = new Date();
-        for (let i = 0; i < 90; i++) {
+        // لو لسه متمرنش النهاردة، بنعدّ من إمبارح — عشان الاستمرارية متبقاش صفر كل يوم الصبح
+        const startOffset = sessionDates.includes(today.toDateString()) ? 0 : 1;
+        for (let i = startOffset; i < 90; i++) {
           const d = new Date(today);
           d.setDate(today.getDate() - i);
           if (sessionDates.includes(d.toDateString())) {
@@ -526,7 +538,7 @@ export default function DashboardPage() {
             <StatBox
               icon={Flame}
               label={ar ? 'الاستمرارية' : 'STREAK'}
-              value={streak ? `${streak} ${ar ? 'يوم' : 'd'}` : '—'}
+              value={`${streak} ${ar ? 'يوم' : 'd'}`}
               sub={trainedToday ? (ar ? '+1 اليوم' : '+1 today') : null}
               accent="var(--volt)"
               delay={0.05}
@@ -1005,7 +1017,7 @@ export default function DashboardPage() {
                         </div>
                         {s.duration_min > 0 && (
                           <span style={{ fontSize: '0.62rem', fontFamily: 'var(--font-mono)', color: 'var(--ash-light)', flexShrink: 0 }}>
-                            {s.duration_min}{ar ? 'د' : 'm'}
+                            {durationText(s.duration_min, ar)}
                           </span>
                         )}
                       </div>

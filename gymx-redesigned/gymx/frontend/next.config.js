@@ -3,7 +3,6 @@ const nextConfig = {
   async redirects() {
     return [
       { source: '/calculators', destination: '/tools', permanent: false },
-      { source: '/progress', destination: '/dashboard', permanent: false },
     ];
   },
   async headers() {

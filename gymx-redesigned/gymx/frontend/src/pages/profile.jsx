@@ -1489,11 +1489,6 @@ export default function ProfilePage() {
                               {a.session_day || new Date(a.created_at).toLocaleDateString('ar-EG')}
                             </p>
                           </div>
-                          {!a.done && (
-                            <span style={{ fontSize: '0.6rem', color: 'var(--volt)', fontFamily: 'var(--font-mono)', whiteSpace: 'nowrap' }}>
-                              معلق
-                            </span>
-                          )}
                         </div>
                       ))
                     )}
