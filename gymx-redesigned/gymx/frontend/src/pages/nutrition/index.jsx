@@ -862,21 +862,32 @@ function FoodSearch({ onAddFood }) {
   const [cat, setCat] = useState(null);
 
   const results = useMemo(() => {
-    const nq = normalizeArabic(query);
+    const nq = normalizeArabic(query).trim();
     if (!nq) {
       if (!cat) return [];
-      return ALL_FOODS.filter(f => f.category === cat);
+      return ALL_FOODS.filter(f => f.category === cat).slice(0, 40);
     }
-    return ALL_FOODS
-      .map(f => ({ ...f, _n: normalizeArabic(f.name) }))
-      .filter(f => f._n.includes(nq))
+    const tokens = nq.split(/\s+/).filter(Boolean);
+    const all = ALL_FOODS.map(f => ({ ...f, _n: normalizeArabic(f.name) }));
+    // كل كلمة لازم تكون موجودة في اسم الأكلة (مثال: «لحم بقري»)
+    let hits = all.filter(f => tokens.every(t => f._n.includes(t)));
+    if (hits.length === 0) {
+      // مفيش مطابقة كاملة: نجيب اللي فيه أي كلمة، بس بترتيب حسب عدد الكلمات المطابقة
+      hits = all
+        .map(f => ({ ...f, _score: tokens.filter(t => f._n.includes(t)).length }))
+        .filter(f => f._score > 0);
+    }
+    return hits
       .sort((a, b) => {
-        const aStarts = a._n.startsWith(nq) ? 0 : 1;
-        const bStarts = b._n.startsWith(nq) ? 0 : 1;
+        const aStarts = a._n.startsWith(tokens[0]) ? 0 : 1;
+        const bStarts = b._n.startsWith(tokens[0]) ? 0 : 1;
         if (aStarts !== bStarts) return aStarts - bStarts;
+        const aScore = a._score || tokens.length;
+        const bScore = b._score || tokens.length;
+        if (aScore !== bScore) return bScore - aScore;
         return a.name.length - b.name.length;
       })
-      .slice(0, 10);
+      .slice(0, 40);
   }, [query, cat]);
 
   const categories = useMemo(() => {
@@ -906,7 +917,7 @@ function FoodSearch({ onAddFood }) {
         className="input"
         style={{ direction: 'rtl' }}
       />
-      {!query.trim() && (
+      {(
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 12 }}>
           {categories.map(([c, n]) => (
             <button
@@ -958,6 +969,7 @@ function FoodSearch({ onAddFood }) {
                         <span style={{ color: f.color }}>{f.category}</span>
                         <span>{f.cal} كال</span>
                         <span>{f.protein}g بروتين</span>
+                        {typeof f.fat === 'number' && <span>{f.fat}g دهون</span>}
                       </div>
                     </div>
                     {onAddFood && (
