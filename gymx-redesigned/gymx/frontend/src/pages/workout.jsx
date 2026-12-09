@@ -667,7 +667,7 @@ function DayCard({ dayIndex, dayLabel, exercises, isOpen, onToggle, onSave, isSa
   const elapsedMin = Math.max(1, Math.round(elapsed / 60));
 
   const doneCount = Object.values(checked).filter(Boolean).length;
-  const totalCount = exercises.length;
+  const totalCount = exercises.filter(hasSets).length || exercises.length;
   const pct = totalCount ? Math.round((doneCount / totalCount) * 100) : 0;
 
   // أول ما اليوم يتفتح: هات آخر مرة اتعمل فيها كل تمرين وعبّي السِتات بيها
@@ -759,6 +759,19 @@ function DayCard({ dayIndex, dayLabel, exercises, isOpen, onToggle, onSave, isSa
     setEditing(null);
   };
 
+  const trackable = exercises.filter(hasSets);
+  const nextName = (() => {
+    if (activeName && !checked[activeName] && trackable.some((e) => e.name === activeName)) return activeName;
+    const first = trackable.find((e) => !checked[e.name]);
+    return first ? first.name : null;
+  })();
+  const currentRows = nextName ? setInputs[nextName] || [] : [];
+  const currentSetIdx = currentRows.findIndex((r) => !r.doneAt);
+  const currentEx = nextName ? exercises.find((e) => e.name === nextName) : null;
+  // أي تمرين عليه سِت متسجل بيتحفظ، مش بس اللي اتعلّم عليه
+  const loggedExNames = Object.keys(setInputs).filter((n) => (setInputs[n] || []).some((r) => r.doneAt));
+  const canSave = doneCount > 0 || loggedExNames.length > 0;
+
   const logSet = () => {
     if (!nextName || currentSetIdx < 0) return;
     const weight = logDraft.weight;
@@ -805,15 +818,6 @@ function DayCard({ dayIndex, dayLabel, exercises, isOpen, onToggle, onSave, isSa
     null
   );
 
-  const trackable = exercises.filter(hasSets);
-  const nextName = (() => {
-    if (activeName && !checked[activeName] && trackable.some((e) => e.name === activeName)) return activeName;
-    const first = trackable.find((e) => !checked[e.name]);
-    return first ? first.name : null;
-  })();
-  const currentRows = nextName ? setInputs[nextName] || [] : [];
-  const currentSetIdx = currentRows.findIndex((r) => !r.doneAt);
-  const currentEx = nextName ? exercises.find((e) => e.name === nextName) : null;
 
   const setsByExercise = checkedExercises
     .map((ex) => ({
@@ -1138,7 +1142,7 @@ function DayCard({ dayIndex, dayLabel, exercises, isOpen, onToggle, onSave, isSa
                         display: 'flex',
                         alignItems: 'center',
                         gap: 9,
-                        padding: '9px 4px',
+                        padding: '6px 4px',
                         cursor: 'pointer',
                         direction: 'rtl',
                         background: isNext ? 'rgba(255, 90, 31, 0.09)' : 'transparent',
@@ -1263,7 +1267,7 @@ function DayCard({ dayIndex, dayLabel, exercises, isOpen, onToggle, onSave, isSa
               })}
 
               {/* تسجيل سِت بزرار واحد */}
-              <div style={{ marginTop: 12, padding: '10px 12px', borderRadius: 14, background: 'rgba(255,255,255,0.04)', border: '1px solid var(--glass-border)', direction: 'rtl' }}>
+              <div style={{ marginTop: 8, padding: '8px 10px', borderRadius: 14, background: 'rgba(255,255,255,0.04)', border: '1px solid var(--glass-border)', direction: 'rtl' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8, gap: 8 }}>
                   <span dir="ltr" style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '0.82rem', color: 'var(--chalk)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {currentEx ? displayName(currentEx.name) : 'خلصت كل التمارين'}
@@ -1322,27 +1326,27 @@ function DayCard({ dayIndex, dayLabel, exercises, isOpen, onToggle, onSave, isSa
 
               <motion.button
                 type="button"
-                whileHover={doneCount === 0 ? undefined : { scale: 1.01 }}
-                whileTap={doneCount === 0 ? undefined : { scale: 0.98 }}
+                whileHover={canSave ? { scale: 1.01 } : undefined}
+                whileTap={canSave ? { scale: 0.98 } : undefined}
                 onClick={() => {
-                  // بنحفظ سِتات التمارين اللي اتعلّمت بس
+                  // بنحفظ سِتات التمارين اللي اتعلّمت واللي عليها سِتات متسجلة
                   const picked = Object.fromEntries(
-                    Object.entries(setInputs).filter(([name]) => checked[name])
+                    Object.entries(setInputs).filter(([name, rows]) => checked[name] || (rows || []).some((r) => r.doneAt))
                   );
                   onSave(dayLabel, doneCount === totalCount, elapsedMin, picked);
                 }}
-                disabled={isSaving || doneCount === 0}
+                disabled={isSaving || !canSave}
                 style={{
                   width: '100%',
                   marginTop: 14,
                   padding: '16px',
                   borderRadius: 16,
-                  cursor: doneCount === 0 ? 'not-allowed' : 'pointer',
-                  background: doneCount === 0
-                    ? 'rgba(255, 255, 255, 0.03)'
-                    : 'linear-gradient(180deg, var(--volt-bright), var(--volt))',
-                  color: doneCount === 0 ? 'var(--ash)' : '#140a05',
-                  border: doneCount === 0 ? '1px solid var(--glass-border)' : '0',
+                  cursor: canSave ? 'pointer' : 'not-allowed',
+                  background: canSave
+                    ? 'linear-gradient(180deg, var(--volt-bright), var(--volt))'
+                    : 'rgba(255, 255, 255, 0.03)',
+                  color: canSave ? '#140a05' : 'var(--ash)',
+                  border: canSave ? '0' : '1px solid var(--glass-border)',
                   fontFamily: 'var(--font-display)',
                   fontWeight: 800,
                   fontSize: '1rem',
@@ -1351,7 +1355,7 @@ function DayCard({ dayIndex, dayLabel, exercises, isOpen, onToggle, onSave, isSa
                   justifyContent: 'center',
                   gap: 8,
                   transition: 'all 0.2s',
-                  boxShadow: doneCount === 0 ? 'none' : '0 8px 24px rgba(255, 90, 31, 0.22)',
+                  boxShadow: canSave ? '0 8px 24px rgba(255, 90, 31, 0.22)' : 'none',
                 }}
               >
                 {isSaving ? (
@@ -1363,13 +1367,13 @@ function DayCard({ dayIndex, dayLabel, exercises, isOpen, onToggle, onSave, isSa
                 )}
                 {isSaving
                   ? 'بيتسجل...'
-                  : doneCount === 0
-                    ? 'فعّل تمرين أول'
+                  : !canSave
+                    ? 'سجّل سِت الأول'
                     : `سجّل الجلسة (${doneCount}/${totalCount})`}
               </motion.button>
 
               <div style={{ textAlign: 'center', fontFamily: 'var(--font-body)', fontSize: '0.66rem', color: 'var(--ash)', marginTop: 10 }}>
-                التمارين اللي علّمت عليها بس هي اللي بتتحفظ
+التمارين اللي علّمت عليها واللي عليها سِتات متسجلة هي اللي بتتحفظ
               </div>
             </div>
           </motion.div>
@@ -1600,12 +1604,13 @@ export default function WorkoutPage() {
         }}
       />
 
-      <div className="page-shell" style={{ paddingBottom: 100 }}>
+      <div className="page-shell" style={{ paddingBottom: 100, paddingTop: openDay ? 58 : undefined }}>
         <div style={{ maxWidth: 1080, margin: '0 auto', padding: '0 20px' }}>
-          {/* HEADER */}
-          <Reveal>
+          {/* HEADER — بيختفي لما اليوم يتفتح عشان التمارين تبان في شاشة واحدة */}
+          {!openDay && (
+            <Reveal>
             <div className="section" style={{ direction: 'rtl' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: openDay ? 4 : 10 }}>
                 <div className="rule-orange" />
                 <span className="label-tag">جلسة اليوم</span>
               </div>
@@ -1625,7 +1630,8 @@ export default function WorkoutPage() {
                 {now.toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
               </p>
             </div>
-          </Reveal>
+            </Reveal>
+          )}
 
           <div className="workout-grid">
             <div className="workout-grid__main">
