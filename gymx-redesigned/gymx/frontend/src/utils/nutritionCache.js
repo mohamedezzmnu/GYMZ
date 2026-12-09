@@ -95,3 +95,28 @@ export function clearSelections(userId, storage = storageOrNull()) {
   const key = selKey(userId);
   try { if (key) storage?.removeItem(key); } catch { /* storage can be disabled */ }
 }
+
+// ── هدف الوزن اللي اختاره المستخدم ─────────────────────────
+// النسخة المحلية دي مجرد مرآة سريعة؛ المصدر الحقيقي عمود active_goal في nutrition_user_data.
+export const GOALS = Object.freeze(['cut_strong', 'cut_light', 'maintain', 'bulk_lean', 'bulk_strong']);
+const GOAL_PREFIX = 'gymz_nutrition_goal:v1:';
+function goalKey(userId) {
+  return typeof userId === 'string' && userId.trim() ? GOAL_PREFIX + encodeURIComponent(userId) : null;
+}
+export function readGoal(userId, storage = storageOrNull()) {
+  const key = goalKey(userId);
+  if (!key || !storage) return null;
+  try {
+    const v = storage.getItem(key);
+    return GOALS.includes(v) ? v : null;
+  } catch { return null; }
+}
+export function writeGoal(userId, goal, storage = storageOrNull()) {
+  const key = goalKey(userId);
+  if (!key || !storage || !GOALS.includes(goal)) return false;
+  try { storage.setItem(key, goal); return true; } catch { return false; }
+}
+export function clearGoal(userId, storage = storageOrNull()) {
+  const key = goalKey(userId);
+  try { if (key) storage?.removeItem(key); } catch { /* storage can be disabled */ }
+}

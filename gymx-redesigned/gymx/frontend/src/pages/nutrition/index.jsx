@@ -18,9 +18,10 @@ import { PROTEIN_OPTIONS, CARB_OPTIONS, FAT_OPTIONS, EGYPTIAN_DISHES } from '../
 import { normalizeArabic } from '../../utils/arabic';
 import { mealBaseCalories, scaleFoodItem, sumDay } from '../../utils/portions';
 import { MEALS, totals } from '../../lib/mealLog';
-import { fetchDay, insertDayItem, deleteDayItem } from '../../lib/mealLogDb';
+import { fetchDay, insertDayItem, deleteDayItem, insertPlanMeal, deletePlanMeal } from '../../lib/mealLogDb';
+import { fetchDayOverrides, saveDayOverride, overrideKey } from '../../lib/dayItems';
 import { calculateCalorieEstimate, validateCalorieInput, CALORIE_SCOPE, SCOPE_CONFIRMATION } from '../../utils/calories';
-import { readNutritionCache, writeNutritionCache, clearNutritionCache, readScopeAck, writeScopeAck, readSelections, writeSelections, clearSelections } from '../../utils/nutritionCache';
+import { readNutritionCache, writeNutritionCache, clearNutritionCache, readScopeAck, writeScopeAck, readSelections, writeSelections, clearSelections, readGoal, writeGoal, clearGoal, GOALS } from '../../utils/nutritionCache';
 import PremiumGate from '../../components/PremiumGate';
 
 // ── كل الأكلات مجمّعة (للبحث السريع) ──────────────────────
@@ -81,20 +82,20 @@ async function loadUserDataFromSupabase(userId) {
   try {
     const { data, error } = await supabase
       .from('nutrition_user_data')
-      .select('weight, height, age, gender, activity')
+      .select('*')
       .eq('user_id', userId)
       .maybeSingle();
     if (error || !data) return null;
-    return data;
+    return { data, goal: GOALS.includes(data.active_goal) ? data.active_goal : null };
   } catch {
     return null;
   }
 }
 
-async function saveUserDataToSupabase(userId, data) {
-  if (!userId) return;
+async function saveUserDataToSupabase(userId, data, goal = null) {
+  if (!userId) return false;
   try {
-    await supabase.from('nutrition_user_data').upsert({
+    const row = {
       user_id: userId,
       weight: data.weight,
       height: data.height,
@@ -102,9 +103,13 @@ async function saveUserDataToSupabase(userId, data) {
       gender: data.gender,
       activity: data.activity,
       updated_at: new Date().toISOString(),
-    });
+    };
+    if (GOALS.includes(goal)) row.active_goal = goal;
+    const { error } = await supabase.from('nutrition_user_data').upsert(row);
+    return !error;
   } catch {
     // البيانات محفوظة محلياً في localStorage
+    return false;
   }
 }
 
@@ -309,7 +314,14 @@ function generatePlans(estimate) {
   for (const key of Object.keys(plans)) {
     const baseCal = mealBaseCalories(plans[key].meals);
     plans[key].baseCal = baseCal;
-    plans[key].scale = baseCal > 0 ? plans[key].targetCal / baseCal : 1;
+    let scale = baseCal > 0 ? plans[key].targetCal / baseCal : 1;
+    // تقريب الكميات (5 جم / نص حبة) بيزوّد السعرات شوية، فبننزل بالمعامل لحد ما المجموع يبقى ≤ الهدف.
+    let guard = 0;
+    while (scale > 0.2 && sumDay(plans[key].meals, {}, scale).cal > plans[key].targetCal && guard < 400) {
+      scale -= 0.0025;
+      guard += 1;
+    }
+    plans[key].scale = scale;
     if (plans[key].available && sumDay(plans[key].meals, {}, plans[key].scale).cal < estimate.minimum) {
       plans[key].available = false;
       plans[key].reason = 'إجمالي الوجبات بعد تقريب الكميات أقل من حد العرض للتطبيق. راجع مختص.';
@@ -365,6 +377,13 @@ function buildMeals(type) {
     ],
   };
   return templates[type] || templates.maintain;
+}
+
+// كلمة لاتينية أو رقم بوحدة لاتينية جوه سطر عربي: بنعزلها عشان متتقلبش (bidi isolate).
+function Ltr({ children }) {
+  return (
+    <span dir="ltr" style={{ unicodeBidi: 'isolate' }}>{children}</span>
+  );
 }
 
 // ── Meal Card ──────────────────────────────────────────────
@@ -840,7 +859,7 @@ function WaterCard({ weight }) {
             احتياجك اليومي من المياه
           </div>
           <div style={{ fontSize: '0.68rem', fontFamily: 'var(--font-mono)', color: 'var(--ash-light)' }}>
-            وزن ({weight}kg) × 33ml
+            وزن (<Ltr>{weight}kg</Ltr>) × <Ltr>33ml</Ltr>
           </div>
         </div>
       </div>
@@ -2245,13 +2264,74 @@ function UserDataForm({ onCalculate, initialData, onClear, scopeAcceptedDefault 
 }
 
 // ── Main Page ──────────────────────────────────────────────
-// ── شاشة اليوم: وجبات النهاردة + إضافة أكل ────────────────
-function TodayCard({ items, selectedMeal, onSelectMeal, onRemove, status = 'ready', error = '' }) {
+// بدائل الصنف من نفس نوعه (بروتين/كارب/دهون) — مفيش داتا مخترعة، دي نفس القوايم اللي الخطة بتتبني منها.
+export function itemAlternatives(kind, currentCal, optionIndex, currentName) {
+  const list = kind === 'protein' ? PROTEIN_OPTIONS : kind === 'carb' ? CARB_OPTIONS : kind === 'fat' ? FAT_OPTIONS : [];
+  const near = (pct) => list.filter((o, i) => i !== optionIndex && o.name !== currentName && Math.abs(o.cal - currentCal) <= currentCal * pct);
+  const tight = near(0.15);
+  if (tight.length >= 2) return { list: tight, widened: false };
+  const wide = near(0.25);
+  return { list: wide.length ? wide : tight, widened: true };
+}
+
+// وجبات الخطة جاهزة للعرض في شاشة اليوم: نفس ترتيب الخطة، وبعد تطبيق تعديلات النهاردة.
+function buildPlannedMeals(plan, planKey, selections, overrides = {}) {
+  if (!plan || !planKey) return null;
+  const scale = plan.scale || 1;
+  const pick = (saved, list, fallback) => (saved != null && list[saved] ? saved : fallback);
+  return plan.meals.map((meal, i) => {
+    const sel = selections[`${planKey}-${i}`];
+    const slots = [
+      meal.proteinKey !== null && meal.proteinKey !== undefined
+        ? { kind: 'protein', optionIndex: pick(sel?.protein, PROTEIN_OPTIONS, meal.proteinKey) }
+        : null,
+      meal.carbKey !== null && meal.carbKey !== undefined
+        ? { kind: 'carb', optionIndex: pick(sel?.carb, CARB_OPTIONS, meal.carbKey) }
+        : null,
+      meal.fatKey !== null && meal.fatKey !== undefined
+        ? { kind: 'fat', optionIndex: pick(sel?.fat, FAT_OPTIONS, meal.fatKey) }
+        : null,
+    ].filter(Boolean);
+    const items = [];
+    slots.forEach((slot, slotIndex) => {
+      const source = slot.kind === 'protein' ? PROTEIN_OPTIONS : slot.kind === 'carb' ? CARB_OPTIONS : FAT_OPTIONS;
+      const base = scaleFoodItem(source[slot.optionIndex], scale);
+      if (!base) return;
+      const ov = overrides[overrideKey(meal.name, slotIndex)];
+      if (ov?.removed) return;
+      const item = ov && !ov.removed ? { ...base, name: ov.name, cal: ov.cal, protein: ov.protein, carbs: ov.carbs, fat: ov.fat } : base;
+      items.push({ ...item, kind: slot.kind, slotIndex, optionIndex: slot.optionIndex, edited: !!ov && !ov.removed });
+    });
+    return {
+      name: meal.name,
+      time: meal.time,
+      items,
+      cal: items.reduce((a, b) => a + (Number(b.cal) || 0), 0),
+      protein: Math.round(items.reduce((a, b) => a + (Number(b.protein) || 0), 0)),
+      carbs: Math.round(items.reduce((a, b) => a + (Number(b.carbs) || 0), 0)),
+      fat: Math.round(items.reduce((a, b) => a + (Number(b.fat) || 0), 0)),
+    };
+  });
+}
+
+// ── شاشة اليوم: لستة وجبات مضغوطة + اللي اتاكل + إضافة أكل ──
+function TodayCard({ items, plannedMeals, selectedMeal, onSelectMeal, onRemove, onToggleMeal, onEditItem, busyMeal = null, status = 'ready', error = '' }) {
   const t = totals(items);
   const dayName = new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
+  const meals = plannedMeals && plannedMeals.length
+    ? plannedMeals.map((m) => ({ ...m, planned: true }))
+    : MEALS.map((name) => ({ name, planned: false, items: [] }));
+  // كل الوجبات مقفولة من الأول؛ فتح وجبة بيخليها هي اللي الإضافة اليدوية بتروح لها.
+  const [openMeal, setOpenMeal] = useState(null);
+  const [editKey, setEditKey] = useState(null);
+  const toggleOpen = (name) => {
+    setOpenMeal((prev) => (prev === name ? null : name));
+    onSelectMeal(name);
+  };
+
   return (
-    <div className="glass-card" style={{ borderRadius: 10, padding: '18px 18px 16px', marginBottom: 20 }}>
-      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10, marginBottom: 14 }}>
+    <div className="glass-card" style={{ borderRadius: 10, padding: '16px 14px 14px', marginBottom: 20 }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10, marginBottom: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <CalendarDays size={16} color="var(--volt)" />
           <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '0.95rem', color: 'var(--chalk)' }}>
@@ -2265,7 +2345,7 @@ function TodayCard({ items, selectedMeal, onSelectMeal, onRemove, status = 'read
         <p
           role="alert"
           style={{
-            margin: '0 0 12px',
+            margin: '0 0 10px',
             padding: '8px 10px',
             borderRadius: 8,
             background: 'rgba(248,113,113,0.1)',
@@ -2279,69 +2359,188 @@ function TodayCard({ items, selectedMeal, onSelectMeal, onRemove, status = 'read
         </p>
       )}
       {status === 'loading' && (
-        <p style={{ margin: '0 0 12px', fontSize: '0.72rem', color: 'var(--ash-light)' }}>بنجيب سجل النهاردة…</p>
+        <p style={{ margin: '0 0 10px', fontSize: '0.72rem', color: 'var(--ash-light)' }}>بنجيب سجل النهاردة…</p>
       )}
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        {MEALS.map((meal) => {
-          const mine = items.filter((it) => it.meal === meal);
-          const kcal = mine.reduce((a, b) => a + (Number(b.cal) || 0), 0);
-          const active = selectedMeal === meal;
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        {meals.map((meal) => {
+          const name = meal.name;
+          const rows = items.filter((it) => it.meal === name);
+          const eaten = rows.some((it) => it.source === 'plan');
+          const mealCal = rows.reduce((a, b) => a + (Number(b.cal) || 0), 0);
+          const shownCal = meal.planned ? meal.cal : mealCal;
+          const open = openMeal === name;
+          const busy = busyMeal === name;
+          const dim = meal.planned && !eaten;
           return (
-            <div key={meal}>
-              <button
-                type="button"
-                onClick={() => onSelectMeal(meal)}
-                aria-pressed={active}
+            <div key={name}>
+              <div
+                role="button"
+                tabIndex={0}
+                aria-expanded={open}
+                aria-label={`${name}${open ? ' — اقفل' : ' — افتح'}`}
+                onClick={() => toggleOpen(name)}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleOpen(name); } }}
                 style={{
-                  width: '100%',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 10,
-                  padding: '10px 12px',
+                  gap: 8,
+                  padding: '9px 10px',
                   borderRadius: 8,
-                  border: `1px solid ${active ? 'rgba(255,90,31,0.55)' : 'var(--glass-border)'}`,
-                  background: active ? 'var(--volt-dim)' : 'rgba(255,255,255,0.02)',
+                  border: `1px solid ${open ? 'rgba(255,90,31,0.45)' : 'var(--glass-border)'}`,
+                  background: open ? 'var(--volt-dim)' : 'rgba(255,255,255,0.02)',
                   cursor: 'pointer',
-                  font: 'inherit',
-                  textAlign: 'start',
+                  opacity: dim ? 0.72 : 1,
                 }}
               >
-                <span style={{ flex: 1, fontSize: '0.82rem', color: active ? 'var(--chalk)' : 'var(--ash-light)' }}>{meal}</span>
-                {mine.length > 0 && (
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.62rem', color: 'var(--volt-bright)' }}>
-                    {kcal} كال
+                {open ? <ChevronUp size={13} color="var(--ash)" /> : <ChevronDown size={13} color="var(--ash)" />}
+                <span style={{ flex: 1, minWidth: 0, fontSize: '0.8rem', color: open ? 'var(--chalk)' : 'var(--ash-light)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {name}
+                </span>
+                {meal.time && (
+                  <span style={{ flexShrink: 0, fontFamily: 'var(--font-mono)', fontSize: '0.56rem', color: 'var(--ash)' }}>{meal.time}</span>
+                )}
+                <span style={{ flexShrink: 0, fontFamily: 'var(--font-mono)', fontSize: '0.6rem', color: eaten ? 'var(--volt-bright)' : 'var(--ash)' }}>
+                  {shownCal ? `${shownCal} كال` : ''}
+                </span>
+                {meal.planned ? (
+                  <button
+                    type="button"
+                    onClick={(e) => { e.stopPropagation(); onToggleMeal(name); }}
+                    aria-pressed={eaten}
+                    aria-label={eaten ? `إلغاء تعليم ${name}` : `علّم ${name} كاتاكل`}
+                    disabled={busy || status !== 'ready'}
+                    style={{
+                      flexShrink: 0,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 3,
+                      padding: '4px 8px',
+                      borderRadius: 6,
+                      border: `1px solid ${eaten ? 'rgba(74,222,128,0.5)' : 'var(--glass-border)'}`,
+                      background: eaten ? 'rgba(74,222,128,0.12)' : 'transparent',
+                      color: eaten ? '#4ade80' : 'var(--ash-light)',
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: '0.58rem',
+                      cursor: busy ? 'wait' : 'pointer',
+                      opacity: busy ? 0.6 : 1,
+                    }}
+                  >
+                    {eaten ? <Check size={11} /> : <CheckCircle2 size={11} />}
+                    {busy ? '…' : eaten ? 'اتاكل' : 'علّم'}
+                  </button>
+                ) : (
+                  <span style={{ flexShrink: 0, fontFamily: 'var(--font-mono)', fontSize: '0.58rem', color: 'var(--ash)' }}>
+                    {rows.length > 0 ? `${rows.length} صنف` : ''}
                   </span>
                 )}
-                <span style={{ flexShrink: 0, whiteSpace: 'nowrap', fontFamily: 'var(--font-mono)', fontSize: '0.6rem', color: active ? 'var(--volt)' : 'var(--ash)' }}>
-                  {active ? 'بتضيف' : `${mine.length} صنف`}
-                </span>
-              </button>
-              {mine.length > 0 && (
-                <ul style={{ listStyle: 'none', margin: '6px 0 0', padding: '0 12px' }}>
-                  {mine.map((it) => (
-                    <li key={it.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '3px 0' }}>
-                      <span className="truncate-1" style={{ flex: 1, fontSize: '0.75rem', color: 'var(--ash-light)' }}>{it.name}</span>
-                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.6rem', color: 'var(--ash)' }}>{it.cal} كال</span>
-                      <button
-                        type="button"
-                        onClick={() => onRemove(it.id)}
-                        aria-label={`شيل ${it.name}`}
-                        style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: 'var(--ash)', padding: 2, display: 'flex' }}
-                      >
-                        <X size={12} />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
+              </div>
+
+              {open && (
+                <div style={{ padding: '8px 10px 4px' }}>
+                  {meal.planned && meal.items.length > 0 && (
+                    <ul style={{ listStyle: 'none', margin: 0, padding: 0, opacity: eaten ? 1 : 0.62 }}>
+                      {meal.items.map((it) => {
+                        const rowId = `${name}-${it.slotIndex}`;
+                        const editing = editKey === rowId;
+                        const alts = editing ? itemAlternatives(it.kind, it.cal, it.optionIndex, it.name) : null;
+                        return (
+                          <li key={rowId} style={{ padding: '2px 0' }}>
+                            <button
+                              type="button"
+                              onClick={() => setEditKey(editing ? null : rowId)}
+                              aria-expanded={editing}
+                              style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 8, background: 'transparent', border: 'none', padding: 0, font: 'inherit', cursor: 'pointer', textAlign: 'start' }}
+                            >
+                              <span className="truncate-1" style={{ flex: 1, fontSize: '0.72rem', color: eaten ? 'var(--ash-light)' : 'var(--ash)' }}>{it.name}</span>
+                              {it.edited && (
+                                <span style={{ flexShrink: 0, fontFamily: 'var(--font-mono)', fontSize: '0.52rem', color: 'var(--volt)' }}>معدّل</span>
+                              )}
+                              <span style={{ flexShrink: 0, fontFamily: 'var(--font-mono)', fontSize: '0.58rem', color: 'var(--ash)' }}>{it.cal} كال</span>
+                            </button>
+                            {editing && (
+                              <div style={{ padding: '6px 0 2px' }}>
+                                <div style={{ display: 'flex', gap: 6, marginBottom: 6, flexWrap: 'wrap' }}>
+                                  <button
+                                    type="button"
+                                    onClick={() => onEditItem(name, it.slotIndex, { removed: true })}
+                                    style={{ padding: '4px 10px', borderRadius: 6, border: '1px solid rgba(248,113,113,0.45)', background: 'rgba(248,113,113,0.1)', color: '#fca5a5', fontFamily: 'var(--font-mono)', fontSize: '0.58rem', cursor: 'pointer' }}
+                                  >
+                                    شيله
+                                  </button>
+                                  <span style={{ alignSelf: 'center', fontFamily: 'var(--font-mono)', fontSize: '0.56rem', color: 'var(--ash)' }}>
+                                    أو بدّل بـ:
+                                  </span>
+                                </div>
+                                {alts && alts.list.length > 0 ? (
+                                  <>
+                                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                                      {alts.list.slice(0, 6).map((a) => (
+                                        <button
+                                          key={`${rowId}-${a.name}`}
+                                          type="button"
+                                          onClick={() => onEditItem(name, it.slotIndex, a)}
+                                          style={{ padding: '4px 8px', borderRadius: 6, border: '1px solid var(--glass-border)', background: 'rgba(255,255,255,0.03)', color: 'var(--ash-light)', fontFamily: 'var(--font-mono)', fontSize: '0.56rem', cursor: 'pointer' }}
+                                        >
+                                          {a.name} · {a.cal} كال
+                                        </button>
+                                      ))}
+                                    </div>
+                                    {alts.widened && (
+                                      <p style={{ margin: '5px 0 0', fontSize: '0.56rem', color: 'var(--ash)' }}>
+                                        دي أقرب بدائل متاحة (±25٪)، مفيش بديل أقرب في السعرات.
+                                      </p>
+                                    )}
+                                  </>
+                                ) : (
+                                  <p style={{ margin: 0, fontSize: '0.58rem', color: 'var(--ash)' }}>مفيش بديل قريب متاح للصنف ده — ينفع تشيله.</p>
+                                )}
+                              </div>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+
+                  {rows.filter((it) => it.source !== 'plan').length > 0 && (
+                    <ul style={{ listStyle: 'none', margin: meal.planned ? '6px 0 0' : 0, padding: 0 }}>
+                      {rows.filter((it) => it.source !== 'plan').map((it) => (
+                        <li key={it.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '2px 0' }}>
+                          <span className="truncate-1" style={{ flex: 1, fontSize: '0.72rem', color: 'var(--ash-light)' }}>{it.name}</span>
+                          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.52rem', color: 'var(--ash)' }}>إضافة</span>
+                          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.58rem', color: 'var(--ash)' }}>{it.cal} كال</span>
+                          <button
+                            type="button"
+                            onClick={() => onRemove(it.id)}
+                            aria-label={`شيل ${it.name}`}
+                            style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: 'var(--ash)', padding: 2, display: 'flex' }}
+                          >
+                            <X size={11} />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+
+                  {meal.planned && (
+                    <p style={{ margin: '6px 0 2px', fontSize: '0.58rem', color: 'var(--ash)' }}>
+                      {eaten
+                        ? 'التعديل بيخص النهاردة بس، والخطة الأصلية زي ما هي.'
+                        : 'لسه مخطط — مش داخل في مجموعك. دوس «علّم» لما تاكلها.'}
+                    </p>
+                  )}
+                </div>
               )}
             </div>
           );
         })}
       </div>
 
-      <div style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid var(--glass-border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.62rem', color: 'var(--ash)' }}>مجموع النهاردة</span>
+      <div style={{ marginTop: 12, paddingTop: 10, borderTop: '1px solid var(--glass-border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.62rem', color: 'var(--ash)' }}>
+          {plannedMeals ? 'اتاكل من الخطة + إضافاتك' : 'مجموع النهاردة'}
+        </span>
         <span style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1rem', color: 'var(--chalk)' }}>
           {status === 'ready' ? `${t.cal} كال` : '—'}
           <span style={{ display: 'block', fontFamily: 'var(--font-mono)', fontWeight: 400, fontSize: '0.62rem', color: 'var(--ash-light)', marginTop: 4 }}>
@@ -2353,9 +2552,11 @@ function TodayCard({ items, selectedMeal, onSelectMeal, onRemove, status = 'read
       </div>
 
       <p style={{ margin: '10px 0 0', fontSize: '0.66rem', color: 'var(--ash)', lineHeight: 1.7 }}>
-        {items.length === 0
-          ? 'اختار وجبة فوق، وبعدين دوّر على أكلة تحت ودوس + عشان تضيفها.'
-          : 'دوس على أي وجبة فوق تختارها، وبعدين + جنب أي أكلة تحتها تضيفها.'}
+        {plannedMeals
+          ? 'دوس على أي وجبة تفتح أصنافها وتختارها للإضافة، و«علّم» لما تاكلها عشان سعراتها تدخل في مجموعك.'
+          : items.length === 0
+            ? 'اختار وجبة فوق، وبعدين دوّر على أكلة تحت ودوس + عشان تضيفها.'
+            : 'دوس على أي وجبة فوق تفتح أصنافها، وبعدين + جنب أي أكلة تحتها تضيفها.'}
       </p>
     </div>
   );
@@ -2389,6 +2590,9 @@ function NutritionForUser() {
   const [dayMeal, setDayMeal] = useState(MEALS[0]);
   const [dayStatus, setDayStatus] = useState('loading'); // loading | ready | error
   const [dayError, setDayError] = useState('');
+  const [goalNote, setGoalNote] = useState('');
+  const [busyMeal, setBusyMeal] = useState(null);
+  const [dayOverrides, setDayOverrides] = useState({});
 
   // رجّع تبديلات الأكلات المحفوظة بعد الـ refresh، واحفظ أي تبديل جديد.
   useEffect(() => {
@@ -2410,9 +2614,10 @@ function NutritionForUser() {
     setDayStatus('loading');
     setDayError('');
     (async () => {
-      const { items, error } = await fetchDay(user.id);
+      const [{ items, error }, ov] = await Promise.all([fetchDay(user.id), fetchDayOverrides(user.id)]);
       if (cancelled) return;
       setDayLog(items);
+      setDayOverrides(ov.overrides || {});
       setDayStatus(error ? 'error' : 'ready');
       setDayError(error || '');
     })();
@@ -2470,16 +2675,36 @@ function NutritionForUser() {
     setCalculationError('');
     setTdee(estimate.tdee);
     setPlans(nextPlans);
-    setActivePlan(nextPlans.maintain.available ? 'maintain' : null);
+    // لو الهدف الحالي لسه متاح نفضل عليه، وإلا الافتراضي.
+    const previousGoal = activePlan || readGoal(user?.id);
+    const keptGoal = previousGoal && nextPlans[previousGoal]?.available
+      ? previousGoal
+      : nextPlans.maintain?.available
+        ? 'maintain'
+        : Object.keys(nextPlans).find((k) => nextPlans[k]?.available) || null;
+    setActivePlan(keptGoal);
     // التبديلات بتفضل زي ما هي لو البيانات اتغيرت؛ الأرقام بس بتتحسب تاني.
     const data = { weight, height, age, gender, activity };
     setUserData(data);
     setSavedData(data);
     writeNutritionCache(user.id, data);
     // Only an explicit calculate action saves remotely. Loading never uploads.
-    saveUserDataToSupabase(user.id, data);
+    saveUserDataToSupabase(user.id, data, keptGoal);
+    if (keptGoal) writeGoal(user.id, keptGoal);
     setTimeout(() => document.getElementById('plans-section')?.scrollIntoView({ behavior: 'smooth' }), 100);
-  }, [user?.id, isPremium]);
+  }, [user?.id, isPremium, activePlan]);
+
+  // اختيار الهدف: بيتحفظ على الحساب فوراً، والصفحة بترجع عليه بعد أي reload.
+  const pickGoal = useCallback(async (key) => {
+    if (!plans?.[key]?.available) return;
+    setActivePlan(key);
+    setGoalNote('');
+    if (user?.id) writeGoal(user.id, key);
+    if (user?.id && savedData) {
+      const saved = await saveUserDataToSupabase(user.id, savedData, key);
+      if (!saved) setGoalNote('الهدف اتحفظ على الجهاز ده بس — مش قادرين نحفظه على حسابك دلوقتي.');
+    }
+  }, [plans, user?.id, savedData]);
 
   useEffect(() => {
     if (!isPremium || !user?.id || autoLoaded) return;
@@ -2488,8 +2713,9 @@ function NutritionForUser() {
       const acked = readScopeAck(user.id);
       const remote = await loadUserDataFromSupabase(user.id);
       if (cancelled) return;
-      const checked = remote ? validateCalorieInput(remote) : null;
+      const checked = remote ? validateCalorieInput(remote.data) : null;
       const data = checked?.data || readNutritionCache(user.id);
+      const savedGoal = remote?.goal || readGoal(user.id);
       if (data) {
         setSavedData(data);
         writeNutritionCache(user.id, data);
@@ -2499,9 +2725,11 @@ function NutritionForUser() {
           try {
             const estimate = calculateCalorieEstimate(data);
             const nextPlans = generatePlans(estimate);
-            const firstPlan = nextPlans.maintain?.available
-              ? 'maintain'
-              : Object.keys(nextPlans).find((k) => nextPlans[k]?.available) || null;
+            const firstPlan = savedGoal && nextPlans[savedGoal]?.available
+              ? savedGoal
+              : nextPlans.maintain?.available
+                ? 'maintain'
+                : Object.keys(nextPlans).find((k) => nextPlans[k]?.available) || null;
             setTdee(estimate.tdee);
             setUserData(data);
             setPlans(nextPlans);
@@ -2515,6 +2743,87 @@ function NutritionForUser() {
     })();
     return () => { cancelled = true; };
   }, [isPremium, autoLoaded, user?.id]);
+
+  const plan = plans && activePlan ? plans[activePlan] : null;
+
+  // وجبات الخطة زي ما هي معروضة تحت، بنفس الترتيب والكميات، عشان شاشة اليوم تفتح متعبّية.
+  const plannedMeals = useMemo(
+    () => (plan && activePlan ? buildPlannedMeals(plan, activePlan, selections, dayOverrides) : null),
+    [plan, activePlan, selections, dayOverrides],
+  );
+
+  // بعد أي تعديل: لو الوجبة متعلّمة «اتاكل»، بنعيد كتابة صفوفها من الخطة المعدّلة.
+  const resyncMealIfEaten = useCallback(async (mealName, nextItems) => {
+    if (!user?.id) return;
+    const eaten = dayLog.some((it) => it.source === 'plan' && it.meal === mealName);
+    if (!eaten) return;
+    await deletePlanMeal(user.id, mealName);
+    const { items, error } = await insertPlanMeal(user.id, mealName, nextItems);
+    if (error) { setDayError(error); return; }
+    setDayLog((prev) => [...prev.filter((it) => !(it.source === 'plan' && it.meal === mealName)), ...items]);
+  }, [user?.id, dayLog]);
+
+  const editPlanItem = useCallback(async (mealName, slotIndex, change) => {
+    if (!user?.id || !activePlan || !plannedMeals) return;
+    const meal = plannedMeals.find((m) => m.name === mealName);
+    if (!meal) return;
+    const current = meal.items.find((it) => it.slotIndex === slotIndex);
+    if (!current) return;
+    const nextItem = change.removed
+      ? null
+      : { name: change.name, cal: change.cal, protein: change.protein, carbs: change.carbs, fat: change.fat };
+    if (nextItem && plan) {
+      const dayTotal = plannedMeals.reduce((a, m) => a + m.cal, 0);
+      const delta = nextItem.cal - current.cal;
+      if (delta > 0 && dayTotal + delta > plan.targetCal) {
+        setDayError('التبديل ده هيخلي مجموع الخطة فوق هدفك. اختار حاجة أقل في السعرات.');
+        return;
+      }
+    }
+    setDayError('');
+    const { error } = await saveDayOverride(user.id, activePlan, mealName, slotIndex, nextItem || current, !!change.removed);
+    if (error) { setDayError(error); return; }
+    const nextOverrides = {
+      ...dayOverrides,
+      [overrideKey(mealName, slotIndex)]: change.removed
+        ? { meal: mealName, index: slotIndex, removed: true, name: current.name, cal: 0, protein: 0, carbs: 0, fat: 0 }
+        : { meal: mealName, index: slotIndex, removed: false, ...nextItem },
+    };
+    setDayOverrides(nextOverrides);
+    const nextMeals = buildPlannedMeals(plan, activePlan, selections, nextOverrides) || [];
+    const nextMeal = nextMeals.find((m) => m.name === mealName);
+    if (nextMeal) await resyncMealIfEaten(mealName, nextMeal.items);
+  }, [user?.id, activePlan, plan, plannedMeals, dayOverrides, selections, resyncMealIfEaten]);
+
+  useEffect(() => {
+    if (!plannedMeals?.length) return;
+    if (!plannedMeals.some((m) => m.name === dayMeal)) setDayMeal(plannedMeals[0].name);
+  }, [plannedMeals, dayMeal]);
+
+  const toggleMeal = useCallback(async (mealName) => {
+    if (!user?.id) {
+      setDayError('لازم تسجل دخول الأول عشان يتحفظ سجلك.');
+      return;
+    }
+    const eaten = dayLog.some((it) => it.source === 'plan' && it.meal === mealName);
+    setDayError('');
+    setBusyMeal(mealName);
+    try {
+      if (eaten) {
+        const { error } = await deletePlanMeal(user.id, mealName);
+        if (error) { setDayError(error); return; }
+        setDayLog((prev) => prev.filter((it) => !(it.source === 'plan' && it.meal === mealName)));
+      } else {
+        const meal = plannedMeals?.find((m) => m.name === mealName);
+        if (!meal) return;
+        const { items, error } = await insertPlanMeal(user.id, mealName, meal.items);
+        if (error) { setDayError(error); return; }
+        setDayLog((prev) => [...prev, ...items]);
+      }
+    } finally {
+      setBusyMeal(null);
+    }
+  }, [user?.id, dayLog, plannedMeals]);
 
   if (authLoading || checking) {
     // أول ما الصفحة تفتح: هيدر الصفحة الحقيقي + كارت واحد بنص واضح، مش بلوكات رمادية
@@ -2546,6 +2855,7 @@ function NutritionForUser() {
       </>
     );
   }
+
 
   if (!isPremium) {
     return (
@@ -2589,7 +2899,6 @@ function NutritionForUser() {
     );
   }
 
-  const plan = plans && activePlan ? plans[activePlan] : null;
   const activeSelections = plan
     ? Object.fromEntries(
         plan.meals
@@ -2641,9 +2950,13 @@ function NutritionForUser() {
 
           <TodayCard
             items={dayLog}
+            plannedMeals={plannedMeals}
             selectedMeal={dayMeal}
             onSelectMeal={setDayMeal}
             onRemove={removeFromDay}
+            onToggleMeal={toggleMeal}
+            onEditItem={editPlanItem}
+            busyMeal={busyMeal}
             status={dayStatus}
             error={dayError}
           />
@@ -2661,7 +2974,7 @@ function NutritionForUser() {
             onClear={() => {
               setSavedData(null);
               setPlans(null); setTdee(null); setActivePlan(null); setUserData(null); setSelections({});
-              clearNutritionCache(user?.id); clearSelections(user?.id);
+              clearNutritionCache(user?.id); clearSelections(user?.id); clearGoal(user?.id);
               clearUserDataFromSupabase(user?.id);
             }}
           />
@@ -2669,7 +2982,7 @@ function NutritionForUser() {
           {calculationError && <p role="alert" style={{ color: '#f87171' }}>{calculationError}</p>}
           </div>
           {plans && <div style={{ order: 1, fontSize: '0.78rem', lineHeight: 1.8, marginBottom: 18, color: 'var(--ash-light)' }}>
-            التقدير بمعادلة Mifflin-St Jeor × النشاط. النزول 10٪ أو 20٪، والزيادة 10٪ أو 20٪. حدود العرض 1200 للأنثى و1500 للذكر احتياط للتطبيق، مش ضمان أمان أو بديل لمختص.
+            التقدير بمعادلة <Ltr>Mifflin-St Jeor</Ltr> × النشاط. النزول 10٪ أو 20٪، والزيادة 10٪ أو 20٪. حدود العرض 1200 للأنثى و1500 للذكر احتياط للتطبيق، مش ضمان أمان أو بديل لمختص.
             {Object.values(plans).filter(p => !p.available).map(p => <p key={p.goal}>{p.goal}: {p.reason}</p>)}
             {!activePlan && <p>مش هننشئ خطة آلية للحالة دي. راجع مختص.</p>}
           </div>}
@@ -2687,7 +3000,7 @@ function NutritionForUser() {
                       {plan.targetCal}
                     </span>
                     <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.78rem', color: 'var(--ash-light)' }}>
-                      kcal / day
+                      <Ltr>kcal / day</Ltr>
                     </span>
                   </div>
                   <motion.button
@@ -2734,14 +3047,22 @@ function NutritionForUser() {
                 <div style={{ padding: '10px 16px', borderBottom: '1px solid var(--glass-border)', fontFamily: 'var(--font-mono)', fontSize: '0.6rem', color: 'var(--ash)', letterSpacing: '0.1em' }}>
                   YOUR GOAL
                 </div>
+                {goalNote && (
+                  <div
+                    role="status"
+                    style={{ padding: '8px 16px', fontSize: '0.7rem', lineHeight: 1.7, color: '#fca5a5', background: 'rgba(248,113,113,0.08)', borderBottom: '1px solid var(--glass-border)' }}
+                  >
+                    {goalNote}
+                  </div>
+                )}
                 {Object.entries(plans).map(([key, p], i, arr) => {
                   const active = activePlan === key;
                   return (
                     <div
                       key={key}
-                      onClick={() => p.available && setActivePlan(key)}
+                      onClick={() => pickGoal(key)}
                       role="button" tabIndex={p.available ? 0 : -1} aria-disabled={!p.available}
-                      onKeyDown={e => { if (p.available && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setActivePlan(key); } }}
+                      onKeyDown={e => { if (p.available && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pickGoal(key); } }}
                       style={{
                         display: 'flex',
                         alignItems: 'center',
@@ -2864,7 +3185,7 @@ function NutritionForUser() {
               >
                 <Lightbulb size={14} color="var(--volt)" style={{ flexShrink: 0, marginTop: 2 }} />
                 <span>
-                  <strong style={{ color: 'var(--chalk)' }}>نصيحة:</strong> الأرقام تقريبية بناءً على معادلة Mifflin-St Jeor ومعامل النشاط. لو وزنك اتغير، اضغط &quot;غيّر&quot; وحسب من جديد.
+                  <strong style={{ color: 'var(--chalk)' }}>نصيحة:</strong> الأرقام تقريبية بناءً على معادلة <Ltr>Mifflin-St Jeor</Ltr> ومعامل النشاط. لو وزنك اتغير، اضغط &quot;غيّر&quot; وحسب من جديد.
                 </span>
               </div>
             </div>
