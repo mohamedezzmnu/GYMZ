@@ -8,6 +8,13 @@ const nextConfig = {
   async headers() {
     return [
       {
+        // صور التمارين مستضافة عندنا: كاش طويل لأن الملفات ثابتة
+        source: '/exercises/:path*',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+        ],
+      },
+      {
         source: '/(.*)',
         headers: [
           { key: 'X-Frame-Options', value: 'SAMEORIGIN' },

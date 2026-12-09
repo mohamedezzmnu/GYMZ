@@ -1,6 +1,6 @@
 // ✅ ملف مشترك لبيانات التمارين (اسم/صورة/عضلة/نصيحة) — مستخدم في صفحة التمارين وصفحة البرامج
 
-const BASE_URL = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises';
+const BASE_URL = '/exercises';
 
 const EXERCISES = [
   { id:1,  name:'Barbell Bench Press',      name_ar:'ضغط بار على البنش',     muscle_group:'Chest',     difficulty:'intermediate', equipment:'Barbell',       img:`${BASE_URL}/Barbell_Bench_Press_-_Medium_Grip/0.jpg`,                       tips:'خلي رجليك ثابتين على الارض، قوس بسيط في ضهرك، والقبضة اعرض شوية من الكتفين.', why:"بيشغّل الصدر والكتف الأمامي والترايسبس مع بعض، وده من أقوى تمارين الدفع لزيادة القوة والحجم.", cues:["نزّل البار لحد منتصف الصدر بتحكم من غير ما ترتده.", "كتافك لورا ولتحت ورجليك ثابتين على الأرض طول الحركة.", "ادفع البار لفوق لحد ما دراعك تتفرد، من غير ما تقفل الكوع بقوة."] },

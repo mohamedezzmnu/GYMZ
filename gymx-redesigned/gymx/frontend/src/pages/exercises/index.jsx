@@ -401,9 +401,13 @@ function ExerciseCard({ exercise, index, onOpen }) {
   const isInView = useInView(ref, { once: true, margin: '-40px' });
   const diff = DIFF_META[exercise.difficulty] || DIFF_META.beginner;
   const [imgLoaded, setImgLoaded] = useState(false);
+  const [imgFailed, setImgFailed] = useState(false);
   const imgRef = useRef(null);
   useEffect(() => {
-    if (imgRef.current?.complete) setImgLoaded(true);
+    const el = imgRef.current;
+    if (!el) return;
+    if (el.complete && el.naturalWidth > 0) setImgLoaded(true);
+    else if (el.complete && el.naturalWidth === 0) setImgFailed(true);
   }, []);
   const MuscleMark = MUSCLE_ICON[exercise.muscle_group];
 
@@ -436,7 +440,7 @@ function ExerciseCard({ exercise, index, onOpen }) {
           {/* بلوك shimmer + أيقونة العضلة لحد ما صورة التمرين تحمّل */}
           <div
             className="sk"
-            style={{ position: 'absolute', inset: 0, borderRadius: 0, opacity: imgLoaded ? 0 : 1, transition: 'opacity 300ms ease' }}
+            style={{ position: 'absolute', inset: 0, borderRadius: 0, opacity: imgLoaded || imgFailed ? 0 : 1, transition: 'opacity 300ms ease' }}
           />
           {!imgLoaded && MuscleMark && (
             <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
@@ -459,7 +463,7 @@ function ExerciseCard({ exercise, index, onOpen }) {
             }}
             onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.04)'; }}
             onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1)'; }}
-            onError={(e) => { e.currentTarget.style.display = 'none'; }}
+            onError={(e) => { e.currentTarget.style.display = 'none'; setImgFailed(true); }}
           />
           <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, transparent 40%, rgba(8, 8, 8, 0.88) 100%)' }} />
           <span
