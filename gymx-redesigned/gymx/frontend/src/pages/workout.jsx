@@ -114,6 +114,11 @@ const PROGRAM_EXERCISE_EN_MAP = {
   'هيب ثراست': 'Hip Thrust',
 };
 
+function getExerciseObj(rawName) {
+  const id = PROGRAM_EXERCISE_ID_MAP[rawName];
+  return id ? EXERCISES.find((e) => e.id === id) || null : null;
+}
+
 function getEnglishExerciseName(rawName) {
   const id = PROGRAM_EXERCISE_ID_MAP[rawName];
   const exObj = id ? EXERCISES.find((e) => e.id === id) : null;
@@ -517,7 +522,7 @@ function StatRow({ items }) {
       style={{
         display: 'flex',
         alignItems: 'stretch',
-        padding: '14px 0 12px',
+        padding: '10px 0 8px',
         borderBottom: '1px solid var(--glass-border)',
         direction: 'rtl',
       }}
@@ -542,7 +547,7 @@ function StatRow({ items }) {
             style={{
               fontFamily: 'var(--font-display)',
               fontWeight: 800,
-              fontSize: '1.18rem',
+              fontSize: '1.05rem',
               color: it.empty ? 'var(--ash)' : it.hot ? 'var(--volt)' : 'var(--chalk)',
               lineHeight: 1.1,
             }}
@@ -637,6 +642,9 @@ function DayCard({ dayIndex, dayLabel, exercises, isOpen, onToggle, onSave, isSa
   const [elapsed, setElapsed] = useState(0);
   const [setInputs, setSetInputs] = useState({});
   const [editing, setEditing] = useState(null); // { ex, idx }
+  const [expanded, setExpanded] = useState(null); // اسم التمرين المفتوح تفاصيله
+  const [activeName, setActiveName] = useState(null); // التمرين اللي بنسجل عليه دلوقتي
+  const [logDraft, setLogDraft] = useState({ weight: '', reps: '' });
   const [draft, setDraft] = useState({ reps: '', weight_kg: '' });
   const [sheet, setSheet] = useState(null); // 'top' | 'sets' | 'done'
 
@@ -689,6 +697,15 @@ function DayCard({ dayIndex, dayLabel, exercises, isOpen, onToggle, onSave, isSa
           if ((last[ex.name] || []).length) restored[ex.name] = true;
         });
         setChecked(restored);
+        // السِتات المحفوظة بتتحسب مسجّلة عشان الزرار يكمّل من مكانه
+        setSetInputs((prev) => {
+          const copy = { ...prev };
+          Object.keys(copy).forEach((k) => {
+            if (!restored[k]) return;
+            copy[k] = copy[k].map((r) => ({ ...r, doneAt: r.doneAt || Date.now() }));
+          });
+          return copy;
+        });
       }
     });
     return () => { active = false; };
@@ -742,6 +759,29 @@ function DayCard({ dayIndex, dayLabel, exercises, isOpen, onToggle, onSave, isSa
     setEditing(null);
   };
 
+  const logSet = () => {
+    if (!nextName || currentSetIdx < 0) return;
+    const weight = logDraft.weight;
+    const reps = logDraft.reps;
+    const rows = [...(setInputs[nextName] || [])];
+    rows[currentSetIdx] = { ...rows[currentSetIdx], weight_kg: weight, reps, doneAt: Date.now(), fromLast: false };
+    const allDone = rows.every((r) => r.doneAt);
+    setSetInputs((prev) => ({ ...prev, [nextName]: rows }));
+    if (allDone) {
+      setChecked((prev) => ({ ...prev, [nextName]: true }));
+      const after = trackable.find((e) => e.name !== nextName && !checked[e.name]);
+      setActiveName(after ? after.name : null);
+    }
+  };
+
+  // بنجهّز خانات الوزن والتكرار من السِت الجاي
+  useEffect(() => {
+    if (!nextName || currentSetIdx < 0) return;
+    const row = (setInputs[nextName] || [])[currentSetIdx] || {};
+    setLogDraft({ weight: row.weight_kg ?? '', reps: row.reps ?? '' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nextName, currentSetIdx]);
+
   const { primary, subtitle } = parseDayLabel(dayLabel);
   const active = isOpen;
   // نفس الاسم اللي بيتعرض في صف التمرين، عشان الشيتات تبقى متسقة مع الليسته
@@ -764,6 +804,16 @@ function DayCard({ dayIndex, dayLabel, exercises, isOpen, onToggle, onSave, isSa
     (best, r) => (!best || Number(r.weight_kg) > Number(best.weight_kg) ? r : best),
     null
   );
+
+  const trackable = exercises.filter(hasSets);
+  const nextName = (() => {
+    if (activeName && !checked[activeName] && trackable.some((e) => e.name === activeName)) return activeName;
+    const first = trackable.find((e) => !checked[e.name]);
+    return first ? first.name : null;
+  })();
+  const currentRows = nextName ? setInputs[nextName] || [] : [];
+  const currentSetIdx = currentRows.findIndex((r) => !r.doneAt);
+  const currentEx = nextName ? exercises.find((e) => e.name === nextName) : null;
 
   const setsByExercise = checkedExercises
     .map((ex) => ({
@@ -1074,65 +1124,201 @@ function DayCard({ dayIndex, dayLabel, exercises, isOpen, onToggle, onSave, isSa
               {exercises.map((ex, i) => {
                 const rows = setInputs[ex.name] || [];
                 const isEditing = editing?.ex === ex.name;
+                const exObj = getExerciseObj(ex.name);
+                const loggedCount = rows.filter((r) => r.doneAt).length;
+                const isDone = !!checked[ex.name];
+                const isNext = !isDone && hasSets(ex) && ex.name === nextName;
+                const isExpanded = expanded === ex.name;
+                const target = parseSetsTarget(ex.detail);
                 return (
-                  <div key={ex.name}>
-                    <ExerciseRow
-                      index={i}
-                      exercise={ex}
-                      checked={!!checked[ex.name]}
-                      onToggle={() => toggleEx(ex.name)}
-                      delay={i * 0.03}
-                      isLast={i === exercises.length - 1}
-                    />
-                    {!!checked[ex.name] && hasSets(ex) && (
-                      <div style={{ padding: '2px 0 14px' }}>
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginInlineStart: 30 }}>
-                          {rows.map((row, si) => (
-                            <SetPill
-                              key={si}
-                              row={row}
-                              active={isEditing && editing.idx === si}
-                              onTap={() => openEditor(ex.name, si)}
-                              onDelete={() => removeSet(ex.name, si)}
-                            />
-                          ))}
-                          <button
-                            type="button"
-                            onClick={() => addSet(ex.name)}
-                            style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: 4,
-                              padding: '8px 11px',
-                              borderRadius: 12,
-                              background: 'transparent',
-                              border: '1px dashed rgba(255, 255, 255, 0.22)',
-                              color: 'var(--volt)',
-                              fontFamily: 'var(--font-body)',
-                              fontSize: '0.74rem',
-                              fontWeight: 700,
-                              cursor: 'pointer',
-                            }}
-                          >
-                            <Plus size={12} /> سِت
-                          </button>
-                        </div>
+                  <div key={ex.name} style={{ borderBottom: i === exercises.length - 1 ? 'none' : '1px solid var(--glass-border)' }}>
+                    <div
+                      onClick={() => setExpanded(isExpanded ? null : ex.name)}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 9,
+                        padding: '9px 4px',
+                        cursor: 'pointer',
+                        direction: 'rtl',
+                        background: isNext ? 'rgba(255, 90, 31, 0.09)' : 'transparent',
+                        borderInlineStart: isNext ? '3px solid var(--volt)' : '3px solid transparent',
+                        transition: 'background 0.2s',
+                      }}
+                    >
+                      <button
+                        type="button"
+                        aria-label={isDone ? `إلغاء ${displayName(ex.name)}` : `علّم ${displayName(ex.name)}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setChecked((prev) => ({ ...prev, [ex.name]: !prev[ex.name] }));
+                          if (isDone) setActiveName(ex.name);
+                        }}
+                        style={{ background: 'transparent', border: 0, padding: 0, display: 'flex', cursor: 'pointer', flexShrink: 0 }}
+                      >
+                        {isDone
+                          ? <CheckCircle2 size={21} color="var(--volt)" />
+                          : <Circle size={21} color={isNext ? 'var(--volt)' : 'var(--ash)'} strokeWidth={1.6} />}
+                      </button>
 
-                        {isEditing && (
-                          <div style={{ marginInlineStart: 30 }}>
-                            <SetEditor
-                              draft={draft}
-                              onChange={(field, value) => setDraft((prev) => ({ ...prev, [field]: value }))}
-                              onSave={commitEditor}
-                              onCancel={() => setEditing(null)}
-                            />
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div
+                          dir="ltr"
+                          style={{
+                            fontFamily: 'var(--font-display)',
+                            fontWeight: 700,
+                            fontSize: '0.88rem',
+                            color: isDone ? 'var(--ash)' : 'var(--chalk)',
+                            textAlign: 'right',
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            lineHeight: 1.25,
+                          }}
+                        >
+                          {displayName(ex.name)}
+                        </div>
+                        <div style={{ fontFamily: 'var(--font-body)', fontSize: '0.64rem', color: 'var(--ash)', marginTop: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          {hasSets(ex) ? `${rows.length} سِتات · ${target.reps || '—'} تكرار` : 'إحماء / تمدد'}
+                          {isNext && <span style={{ color: 'var(--volt)', fontWeight: 700 }}> · التالي</span>}
+                        </div>
+                      </div>
+
+                      {hasSets(ex) && (
+                        <span dir="ltr" style={{ fontFamily: 'var(--font-mono)', fontSize: '0.68rem', fontWeight: 700, color: loggedCount ? 'var(--volt-bright)' : 'var(--ash)', flexShrink: 0 }}>
+                          {loggedCount}/{rows.length}
+                        </span>
+                      )}
+                      {isExpanded ? <ChevronUp size={15} color="var(--ash)" /> : <ChevronDown size={15} color="var(--ash)" />}
+                    </div>
+
+                    {isExpanded && (
+                      <div style={{ padding: '2px 4px 14px', direction: 'rtl' }}>
+                        {exObj?.img && (
+                          <img
+                            src={exObj.img}
+                            alt={displayName(ex.name)}
+                            loading="lazy"
+                            style={{ width: '100%', height: 130, objectFit: 'cover', borderRadius: 12, marginBottom: 8, background: 'rgba(255,255,255,0.04)' }}
+                          />
+                        )}
+                        {exObj?.tips && (
+                          <div style={{ fontFamily: 'var(--font-body)', fontSize: '0.74rem', color: 'var(--ash-light)', lineHeight: 1.6, marginBottom: 6 }}>
+                            {exObj.tips}
                           </div>
+                        )}
+                        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
+                          <span style={{ fontFamily: 'var(--font-body)', fontSize: '0.64rem', color: 'var(--ash)', padding: '3px 8px', borderRadius: 6, background: 'rgba(255,255,255,0.04)' }}>
+                            راحة مقترحة: {/مركب/.test('') ? '' : (exObj?.muscle_group && ['Chest', 'Back', 'Legs', 'Shoulders'].includes(exObj.muscle_group) ? '2 لـ 3 دقايق' : '60 لـ 90 ثانية')}
+                          </span>
+                          <span style={{ fontFamily: 'var(--font-body)', fontSize: '0.64rem', color: 'var(--ash)', padding: '3px 8px', borderRadius: 6, background: 'rgba(255,255,255,0.04)' }}>
+                            {stripEmoji(ex.detail).split('—')[1]?.trim() || exObj?.muscle_group || 'تمرين'}
+                          </span>
+                        </div>
+                        {hasSets(ex) && rows.length > 0 && (
+                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                            {rows.map((row, si) => (
+                              <SetPill
+                                key={si}
+                                row={row}
+                                active={isEditing && editing.idx === si}
+                                onTap={() => openEditor(ex.name, si)}
+                                onDelete={() => removeSet(ex.name, si)}
+                              />
+                            ))}
+                            <button
+                              type="button"
+                              onClick={() => addSet(ex.name)}
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 4,
+                                padding: '8px 11px',
+                                borderRadius: 12,
+                                background: 'transparent',
+                                border: '1px dashed rgba(255, 255, 255, 0.22)',
+                                color: 'var(--volt)',
+                                fontFamily: 'var(--font-body)',
+                                fontSize: '0.74rem',
+                                fontWeight: 700,
+                                cursor: 'pointer',
+                              }}
+                            >
+                              <Plus size={12} /> سِت
+                            </button>
+                          </div>
+                        )}
+                        {isEditing && (
+                          <SetEditor
+                            draft={draft}
+                            onChange={(field, value) => setDraft((prev) => ({ ...prev, [field]: value }))}
+                            onSave={commitEditor}
+                            onCancel={() => setEditing(null)}
+                          />
                         )}
                       </div>
                     )}
                   </div>
                 );
               })}
+
+              {/* تسجيل سِت بزرار واحد */}
+              <div style={{ marginTop: 12, padding: '10px 12px', borderRadius: 14, background: 'rgba(255,255,255,0.04)', border: '1px solid var(--glass-border)', direction: 'rtl' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8, gap: 8 }}>
+                  <span dir="ltr" style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '0.82rem', color: 'var(--chalk)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {currentEx ? displayName(currentEx.name) : 'خلصت كل التمارين'}
+                  </span>
+                  {currentEx && currentSetIdx >= 0 && (
+                    <span style={{ fontFamily: 'var(--font-body)', fontSize: '0.64rem', color: 'var(--ash)', whiteSpace: 'nowrap' }}>
+                      سِت {currentSetIdx + 1} من {currentRows.length}
+                    </span>
+                  )}
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <input
+                    type="number"
+                    inputMode="decimal"
+                    min="0"
+                    step="0.5"
+                    value={logDraft.weight}
+                    onChange={(e) => setLogDraft((p) => ({ ...p, weight: e.target.value }))}
+                    placeholder="الوزن"
+                    aria-label="الوزن بالكيلو"
+                    style={{ width: 72, padding: '11px 8px', borderRadius: 10, background: 'rgba(255,255,255,0.05)', border: '1px solid var(--glass-border)', color: 'var(--chalk)', fontFamily: 'var(--font-mono)', fontSize: '0.9rem', fontWeight: 700, textAlign: 'center', direction: 'ltr' }}
+                  />
+                  <span style={{ color: 'var(--ash)', fontSize: '0.8rem' }}>×</span>
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    min="0"
+                    value={logDraft.reps}
+                    onChange={(e) => setLogDraft((p) => ({ ...p, reps: e.target.value }))}
+                    placeholder="التكرار"
+                    aria-label="عدد التكرارات"
+                    style={{ width: 72, padding: '11px 8px', borderRadius: 10, background: 'rgba(255,255,255,0.05)', border: '1px solid var(--glass-border)', color: 'var(--chalk)', fontFamily: 'var(--font-mono)', fontSize: '0.9rem', fontWeight: 700, textAlign: 'center', direction: 'ltr' }}
+                  />
+                  <button
+                    type="button"
+                    onClick={logSet}
+                    disabled={!currentEx || currentSetIdx < 0}
+                    style={{
+                      flex: 1,
+                      padding: '12px 10px',
+                      borderRadius: 12,
+                      border: 0,
+                      background: currentEx && currentSetIdx >= 0 ? 'linear-gradient(180deg, var(--volt-bright), var(--volt))' : 'rgba(255,255,255,0.05)',
+                      color: currentEx && currentSetIdx >= 0 ? '#140a05' : 'var(--ash)',
+                      fontFamily: 'var(--font-display)',
+                      fontWeight: 800,
+                      fontSize: '0.9rem',
+                      cursor: currentEx && currentSetIdx >= 0 ? 'pointer' : 'not-allowed',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    سجّل السِت
+                  </button>
+                </div>
+              </div>
 
               <motion.button
                 type="button"
