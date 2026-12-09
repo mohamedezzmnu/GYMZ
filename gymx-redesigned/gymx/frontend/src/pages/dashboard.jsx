@@ -60,13 +60,13 @@ function GlassCard({ children, style = {}, accentColor }) {
 function StatBox({ icon: Icon, label, value, sub, accent = 'var(--volt)', delay = 0, count, decimals = 0, suffix = '' }) {
   return (
     <Reveal delay={delay}>
-      <GlassCard accentColor={accent} style={{ padding: '20px 22px' }}>
+      <GlassCard accentColor={accent} style={{ padding: '14px 12px', height: '100%' }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 12 }}>
           <div
             style={{
-              width: 38,
-              height: 38,
-              borderRadius: 10,
+              width: 32,
+              height: 32,
+              borderRadius: 9,
               background: 'var(--volt-dim)',
               border: '1px solid rgba(255, 90, 31, 0.25)',
               display: 'flex',
@@ -96,7 +96,7 @@ function StatBox({ icon: Icon, label, value, sub, accent = 'var(--volt)', delay 
           style={{
             fontFamily: 'var(--font-display)',
             fontWeight: 800,
-            fontSize: '2rem',
+            fontSize: '1.55rem',
             color: 'var(--chalk)',
             lineHeight: 1,
           }}
@@ -112,10 +112,11 @@ function StatBox({ icon: Icon, label, value, sub, accent = 'var(--volt)', delay 
         </div>
         <div
           style={{
-            fontSize: '0.68rem',
+            fontSize: '0.7rem',
             fontFamily: 'var(--font-mono)',
             color: 'var(--ash-light)',
             marginTop: 6,
+            lineHeight: 1.35,
           }}
         >
           {label}
@@ -521,29 +522,33 @@ export default function DashboardPage() {
             </GlassCard>
           </Reveal>
 
-          {/* STATS GRID */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 14, marginBottom: 20 }}>
+          {/* الأرقام التلاتة: بيتدرب؟ · مستمر؟ · بيتقدم في البرنامج؟ */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10, marginBottom: 20 }}>
+            <StatBox
+              icon={Dumbbell}
+              label={ar ? 'جلسات الشهر' : 'SESSIONS/MO'}
+              value={totalSessions || '—'}
+              accent="var(--volt-bright)"
+              delay={0.05}
+              count={totalSessions || undefined}
+            />
             <StatBox
               icon={Flame}
               label={ar ? 'الاستمرارية' : 'STREAK'}
               value={streak ? `${streak} ${ar ? 'يوم' : 'd'}` : '—'}
               sub={trainedToday ? (ar ? '+1 اليوم' : '+1 today') : null}
               accent="var(--volt)"
-              delay={0.05}
+              delay={0.1}
               count={streak || undefined}
               suffix={ar ? ' يوم' : ' d'}
             />
-            <StatBox icon={Dumbbell} label={ar ? 'جلسات الشهر' : 'SESSIONS/MO'} value={totalSessions || '—'} accent="var(--volt-bright)" delay={0.1} count={totalSessions || undefined} />
             <StatBox
-              icon={Scale}
-              label={ar ? 'الوزن الحالي' : 'CURRENT WEIGHT'}
-              value={currentWeight !== '—' ? `${currentWeight}` : '—'}
-              accent="var(--chalk)"
+              icon={Target}
+              label={ar ? 'تقدم البرنامج' : 'PROGRAM'}
+              value={programs.length ? `${programProgress(programs[0], sessions)}%` : '—'}
+              accent="var(--volt)"
               delay={0.15}
-              count={currentWeight !== '—' ? Number(currentWeight) : undefined}
-              decimals={1}
             />
-            <StatBox icon={Target} label={ar ? 'برامج نشطة' : 'ACTIVE PROGRAMS'} value={programs.length || '—'} accent="var(--volt)" delay={0.2} count={programs.length || undefined} />
           </div>
 
           {/* LAST WORKOUT */}
