@@ -6,7 +6,7 @@ import { motion, AnimatePresence, useInView } from 'motion/react';
 import CountUp from '../components/ui/CountUp';
 import {
   Dumbbell, Flame, Target, ChevronRight, Plus, BarChart2,
-  Clock, CheckCircle, Zap, Scale, ClipboardList, Utensils, Calculator, Check, Ruler,
+  Clock, CheckCircle, Zap, Scale, ClipboardList, Utensils, Calculator, Check, Ruler, ChevronDown,
 } from 'lucide-react';
 import Head from 'next/head';
 import Link from 'next/link';
@@ -16,6 +16,7 @@ import dynamic from 'next/dynamic';
 import { useLang } from '../context/LangContext';
 import { supabase } from '../lib/supabaseClient';
 import { programProgress, programTimelineText } from '../lib/programProgress';
+import { PROGRAMS } from '../data/programs';
 import toast from 'react-hot-toast';
 
 // Recharts بيتحمّل في chunk لوحده على الداشبورد بس
@@ -58,6 +59,17 @@ function GlassCard({ children, style = {}, accentColor }) {
 }
 
 // مدة الجلسة بالكلام الواضح: "1د" كانت بتتقري دقيقة واحدة مش جلسة واحدة
+// تمارين الجلسة: بنجيبها من بيانات البرنامج بنفس اسم البرنامج واسم اليوم
+function sessionExercises(session) {
+  if (!session) return [];
+  const title = session.program_title || session.program_name || '';
+  const program = PROGRAMS.find(p => p.subtitle === title || p.title === title);
+  if (!program) return [];
+  const label = (session.day_label || '').trim();
+  const day = program.days_detail.find(d => d.day === label || d.day.startsWith(label));
+  return day ? day.exercises : [];
+}
+
 function durationText(minutes, ar) {
   const n = Number(minutes) || 0;
   if (!ar) return `${n} min`;
@@ -193,6 +205,7 @@ export default function DashboardPage() {
   const [savingMeas, setSavingMeas] = useState(false);
   const [weekDays, setWeekDays] = useState([]);
   const [streak, setStreak] = useState(0);
+  const [openSession, setOpenSession] = useState(null);
   const [goalWeight, setGoalWeight] = useState(null);
   const goalForm = useForm({ mode: 'onTouched', defaultValues: { v: '' } });
   const [editingGoal, setEditingGoal] = useState(false);
@@ -995,33 +1008,92 @@ export default function DashboardPage() {
                       {ar ? 'ما عندكش جلسات مسجلة لسه' : 'No sessions logged yet'}
                     </p>
                   ) : (
-                    sessions.slice(0, 5).map((s, i) => (
-                      <div
-                        key={s.id || i}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 10,
-                          padding: '9px 0',
-                          borderBottom: '1px solid var(--glass-border)',
-                        }}
-                      >
-                        <CheckCircle size={14} color="var(--volt)" style={{ flexShrink: 0 }} />
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <div className="truncate-1" style={{ fontSize: '0.8rem', color: 'var(--chalk)' }}>
-                            {s.name || s.program_name || (ar ? 'جلسة تمرين' : 'Workout session')}
-                          </div>
-                          <div style={{ fontSize: '0.62rem', color: 'var(--ash)', fontFamily: 'var(--font-mono)', marginTop: 2 }}>
-                            {new Date(s.created_at).toLocaleDateString(dateLocale, { month: 'short', day: 'numeric' })}
-                          </div>
+                    sessions.slice(0, 5).map((s, i) => {
+                      const key = s.id || i;
+                      const isOpen = openSession === key;
+                      const items = sessionExercises(s);
+                      return (
+                        <div key={key} style={{ borderBottom: '1px solid var(--glass-border)' }}>
+                          <button
+                            type="button"
+                            onClick={() => setOpenSession(isOpen ? null : key)}
+                            aria-expanded={isOpen}
+                            aria-controls={`session-panel-${key}`}
+                            style={{
+                              width: '100%',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 10,
+                              padding: '11px 0',
+                              background: 'transparent',
+                              border: 'none',
+                              cursor: 'pointer',
+                              textAlign: 'start',
+                              font: 'inherit',
+                              color: 'inherit',
+                            }}
+                          >
+                            <CheckCircle size={14} color="var(--volt)" style={{ flexShrink: 0 }} />
+                            <div style={{ flex: 1, minWidth: 0 }}>
+                              <div className="truncate-1" style={{ fontSize: '0.8rem', color: 'var(--chalk)' }}>
+                                {s.name || s.program_name || (ar ? 'جلسة تمرين' : 'Workout session')}
+                              </div>
+                              <div style={{ fontSize: '0.62rem', color: 'var(--ash)', fontFamily: 'var(--font-mono)', marginTop: 2 }}>
+                                {new Date(s.created_at).toLocaleDateString(dateLocale, { month: 'short', day: 'numeric' })}
+                              </div>
+                            </div>
+                            {s.duration_min > 0 && (
+                              <span style={{ fontSize: '0.62rem', fontFamily: 'var(--font-mono)', color: 'var(--ash-light)', flexShrink: 0 }}>
+                                {durationText(s.duration_min, ar)}
+                              </span>
+                            )}
+                            <ChevronDown
+                              size={14}
+                              color="var(--ash-light)"
+                              style={{ flexShrink: 0, transition: 'transform 200ms ease', transform: isOpen ? 'rotate(180deg)' : 'none' }}
+                            />
+                          </button>
+
+                          <AnimatePresence initial={false}>
+                            {isOpen && (
+                              <motion.div
+                                id={`session-panel-${key}`}
+                                initial={{ height: 0, opacity: 0 }}
+                                animate={{ height: 'auto', opacity: 1 }}
+                                exit={{ height: 0, opacity: 0 }}
+                                transition={{ duration: 0.2, ease: 'easeOut' }}
+                                style={{ overflow: 'hidden' }}
+                              >
+                                <div style={{ padding: '2px 0 12px 24px' }}>
+                                  <div style={{ fontSize: '0.64rem', fontFamily: 'var(--font-mono)', color: 'var(--volt-bright)', marginBottom: 8 }}>
+                                    {[s.day_label, durationText(s.duration_min, ar)].filter(Boolean).join(' · ')}
+                                  </div>
+                                  {items.length === 0 ? (
+                                    <div style={{ fontSize: '0.74rem', color: 'var(--ash)' }}>
+                                      {ar ? 'مفيش تفاصيل محفوظة للجلسة دي' : 'No details saved for this session'}
+                                    </div>
+                                  ) : (
+                                    <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 7 }}>
+                                      {items.map((it, k) => (
+                                        <li key={k} style={{ display: 'flex', gap: 8, alignItems: 'baseline' }}>
+                                          <span style={{ width: 4, height: 4, borderRadius: 2, background: 'var(--volt)', flexShrink: 0, marginTop: 6 }} />
+                                          <span style={{ fontSize: '0.76rem', color: 'var(--chalk)', minWidth: 0 }}>
+                                            {it.name}
+                                            {it.detail && (
+                                              <span style={{ color: 'var(--ash-light)', fontSize: '0.7rem' }}> — {it.detail}</span>
+                                            )}
+                                          </span>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  )}
+                                </div>
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
                         </div>
-                        {s.duration_min > 0 && (
-                          <span style={{ fontSize: '0.62rem', fontFamily: 'var(--font-mono)', color: 'var(--ash-light)', flexShrink: 0 }}>
-                            {durationText(s.duration_min, ar)}
-                          </span>
-                        )}
-                      </div>
-                    ))
+                      );
+                    })
                   )}
                 </GlassCard>
               </Reveal>
