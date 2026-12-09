@@ -1310,7 +1310,7 @@ export default function WorkoutPage() {
       if (existing && existing.length) {
         ({ error } = await supabase
           .from('workout_sessions')
-          .update({ done, duration_min: durationMin })
+          .update({ done, duration_min: durationMin, created_at: new Date().toISOString() })
           .eq('id', existing[0].id));
       } else {
         ({ error } = await supabase.from('workout_sessions').insert({
