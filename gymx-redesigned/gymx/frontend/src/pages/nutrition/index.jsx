@@ -868,13 +868,19 @@ function FoodSearch({ onAddFood }) {
       return ALL_FOODS.filter(f => f.category === cat).slice(0, 40);
     }
     const tokens = nq.split(/\s+/).filter(Boolean);
-    const all = ALL_FOODS.map(f => ({ ...f, _n: normalizeArabic(f.name) }));
-    // كل كلمة لازم تكون موجودة في اسم الأكلة (مثال: «لحم بقري»)
-    let hits = all.filter(f => tokens.every(t => f._n.includes(t)));
+    const stripAl = (w) => (w.startsWith('ال') && w.length > 3 ? w.slice(2) : w);
+    // بنطابق على بداية الكلمة، عشان «لحم» ميجيبش «الحمص»
+    const wordsOf = (n) => normalizeArabic(n).split(/\s+/).map(stripAl).filter(Boolean);
+    const all = ALL_FOODS.map(f => {
+      const w = wordsOf(f.name);
+      return { ...f, _n: w.join(' '), _w: w };
+    });
+    const hasToken = (f, t) => f._w.some(w => w.startsWith(t));
+    let hits = all.filter(f => tokens.every(t => hasToken(f, t)));
     if (hits.length === 0) {
       // مفيش مطابقة كاملة: نجيب اللي فيه أي كلمة، بس بترتيب حسب عدد الكلمات المطابقة
       hits = all
-        .map(f => ({ ...f, _score: tokens.filter(t => f._n.includes(t)).length }))
+        .map(f => ({ ...f, _score: tokens.filter(t => hasToken(f, t)).length }))
         .filter(f => f._score > 0);
     }
     return hits
@@ -2448,7 +2454,34 @@ function NutritionForUser() {
   }, [isPremium, autoLoaded, user?.id]);
 
   if (authLoading || checking) {
-    return <NutritionSkeleton />;
+    // أول ما الصفحة تفتح: هيدر الصفحة الحقيقي + كارت واحد بنص واضح، مش بلوكات رمادية
+    return (
+      <>
+        <Head>
+          <title>الأنظمة الغذائية — GYMZ</title>
+        </Head>
+        <div style={{ minHeight: '100vh', background: 'var(--bg)', paddingTop: 88, paddingBottom: 60, position: 'relative', direction: 'rtl' }}>
+          <div style={{ maxWidth: 1080, margin: '0 auto', padding: '0 20px', position: 'relative', zIndex: 1 }}>
+            <div style={{ marginBottom: 20 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+                <div className="rule-orange" />
+                <span className="label-tag">NUTRITION</span>
+              </div>
+              <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 'clamp(2rem, 6vw, 3rem)', color: 'var(--chalk)', margin: 0, lineHeight: 1.15 }}>
+                تغذية <span style={{ color: 'var(--volt)' }}>على قد إيدك</span>
+              </h1>
+              <p style={{ color: 'var(--ash-light)', fontSize: '0.85rem', lineHeight: 1.8, marginTop: 10 }}>
+                تقدير مبدئي للسعرات حسب بياناتك وهدفك، مش نظام علاجي أو ضمان ملاءمة طبية.
+              </p>
+            </div>
+            <div className="glass-card" style={{ borderRadius: 10, padding: '22px 18px', display: 'flex', alignItems: 'center', gap: 12 }}>
+              <Loader size={18} color="var(--volt)" style={{ animation: 'spin 1s linear infinite', flexShrink: 0 }} />
+              <span style={{ fontSize: '0.84rem', color: 'var(--ash-light)' }}>بنجهّز صفحتك… ثانية واحدة.</span>
+            </div>
+          </div>
+        </div>
+      </>
+    );
   }
 
   if (!isPremium) {
@@ -2527,7 +2560,7 @@ function NutritionForUser() {
           }}
         />
 
-        <div style={{ maxWidth: 720, margin: '0 auto', padding: '0 20px', position: 'relative', zIndex: 1 }}>
+        <div style={{ maxWidth: 1080, margin: '0 auto', padding: '0 20px', position: 'relative', zIndex: 1 }}>
           <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} style={{ marginBottom: 20 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
               <div className="rule-orange" />
