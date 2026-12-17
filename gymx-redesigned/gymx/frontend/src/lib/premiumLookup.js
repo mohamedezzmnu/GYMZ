@@ -1,7 +1,7 @@
 // قراءة صف الاشتراك من جدول بريميوم.
-// الأولوية لمعرّف المستخدم (الإيميل مش دليل هوية، وتأكيد الإيميل مقفول).
-// لكن لو مفيش صف بالمعرّف — أو العمود لسه مش متضاف في القاعدة — بنرجع للإيميل،
-// عشان الصفوف القديمة اللي user_id بتاعها فاضي ما تضيّعش اشتراك حد.
+// الاشتراك بيتمرّب بمعرّف المستخدم (user_id) وبس. الإيميل مش دليل هوية:
+// تأكيد الإيميل مقفول، فأي حد يقدر يسجّل بإيميل مش بتاعه ويلاقي اشتراك حد تاني شغال باسمه.
+// الحالة الوحيدة اللي بنرجع فيها للإيميل: قاعدة بيانات قديمة لسه مفيهاش عمود user_id.
 //
 // state.supportsUserId: null = لسه مش عارفين، false = العمود مش موجود (منوقفش نكرر الطلب).
 
@@ -14,16 +14,14 @@ export async function readPremiumRow(client, table, { uid, mail, nowIso, state }
       .or(`expires_at.is.null,expires_at.gt.${nowIso}`)
       .limit(1);
 
-    if (byId.error) {
-      // العمود مش موجود في القاعدة — منكملش نطلب بيه تاني
-      state.supportsUserId = false;
-    } else if (byId.data && byId.data.length) {
-      return byId;
-    }
-    // مفيش صف بالمعرّف: بنكمل للإيميل تحت
+    if (!byId.error) return byId; // العمود موجود: مفيش رجوع للإيميل خالص
+
+    // العمود مش موجود في القاعدة — منكملش نطلب بيه تاني
+    state.supportsUserId = false;
   }
 
-  if (!mail) return { data: [], error: null };
+  // توافق مؤقت مع قاعدة بيانات قديمة (من غير عمود user_id) — بيتشال بعد الـbackfill
+  if (state.supportsUserId !== false || !mail) return { data: [], error: null };
 
   const res = await client
     .from(table)
