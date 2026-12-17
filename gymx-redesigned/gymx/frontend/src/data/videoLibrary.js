@@ -92,6 +92,7 @@ const VIDEO_EXERCISES = [
     "equipment": "barbell",
     "difficulty": "intermediate",
     "video": "/exercises/videos/military-press.mp4",
+    "videoKey": "overhead-press.mp4",
     "stepsAr": [
       "شدّ بطنك وأردافك كويس قبل كل تكرار.",
       "ادفع البار في خط مستقيم من قدام وشك.",
