@@ -4,7 +4,7 @@
 // اللي بتظهر مع سطر توضيحي صغير عشان محدش يتلخبط.
 export const EXERCISE_VIDEOS = {
   // ── نفس الحركة ──────────────────────────────────────────
-  14: { video: '/exercises/videos/military-press.mp4',            name: 'Overhead Press' },
+  14: { video: '', videoKey: 'overhead-press.mp4',                name: 'Overhead Press' },
   16: { video: '/exercises/videos/dumbbell-lateral-raise.mp4',    name: 'Dumbbell Lateral Raise' },
   56: { video: '/exercises/videos/standing-machine-calf-raise.mp4', name: 'Standing Calf Raise' },
   57: { video: '/exercises/videos/seated-calf-raise.mp4',         name: 'Seated Calf Raise' },
@@ -13,7 +13,7 @@ export const EXERCISE_VIDEOS = {
   35: { video: '/exercises/videos/barbell-back-squat.mp4',        name: 'Barbell Back Squat' },
   11: { video: '/exercises/videos/seated-cable-row.mp4',          name: 'Seated Cable Row' },
   8:  { video: '/exercises/videos/wide-grip-pull-up.mp4',         name: 'Wide-Grip Pull-Up' },
-  21: { video: '/exercises/videos/standing-barbell-curl.mp4',     name: 'Standing Barbell Curl' },
+  21: { video: '', videoKey: 'barbell-curl.mp4',                  name: 'Standing Barbell Curl' },
   10: { video: '/exercises/videos/lat-pull-down.mp4',             name: 'Lat Pulldown' },
   36: { video: '/exercises/videos/leg-press.mp4',                 name: 'Leg Press' },
   44: { video: '/exercises/videos/barbell-hip-thrust.mp4',        name: 'Barbell Hip Thrust' },

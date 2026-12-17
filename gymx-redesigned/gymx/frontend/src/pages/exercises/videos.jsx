@@ -255,7 +255,7 @@ function muscleAr(term) {
 
 // ── فيديو التمرين: بيلف في لوب من غير صوت (زي GIF بس فيديو حقيقي) ──
 function VideoPlayer({ src, videoKey, name }) {
-  if (!src) {
+  if (!src && !videoKey) {
     return (
       <div style={{ height: 220, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--ash-light)', fontSize: '0.8rem' }}>
         الفيديو ده بيتضاف قريب
@@ -297,7 +297,7 @@ function ExerciseCard({ exercise, onOpen, index = 0, showBadge = true }) {
       style={{ cursor: 'pointer', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 12, overflow: 'hidden', transition: 'border-color 250ms' }}
     >
       <div style={{ position: 'relative', height: 170, background: '#000' }}>
-        {exercise.video ? (
+        {(exercise.video || exercise.videoKey) ? (
           <img
             src={`/exercises/thumbs/${exercise.id}.jpg?v=2`}
             alt={exercise.name}

@@ -91,7 +91,7 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "barbell",
     "difficulty": "intermediate",
-    "video": "/exercises/videos/military-press.mp4",
+    "video": "",
     "videoKey": "overhead-press.mp4",
     "stepsAr": [
       "شدّ بطنك وأردافك كويس قبل كل تكرار.",
@@ -193,7 +193,8 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "barbell",
     "difficulty": "beginner",
-    "video": "/exercises/videos/standing-barbell-curl.mp4",
+    "video": "",
+    "videoKey": "barbell-curl.mp4",
     "stepsAr": [
       "كوعك يفضل مثبت جنب جسمك.",
       "العب من غير ما تميل بجسمك لورا.",
@@ -1248,6 +1249,99 @@ const VIDEO_EXERCISES = [
       "اقعد وضهرك ملزوق في المسند.",
       "افتح رجليك على الجنب ضد الوسادات.",
       "ارجع ببطء من غير ما تفلت الوزن."
+    ]
+  },
+  {
+    "id": "dumbbell-rear-delt-fly",
+    "name": "Dumbbell Rear Delt Fly",
+    "bodyPart": "shoulders",
+    "target": "rear delts",
+    "secondaryMuscles": [
+      "traps",
+      "upperBack"
+    ],
+    "equipment": "dumbbell",
+    "difficulty": "beginner",
+    "video": "",
+    "videoKey": "rear-delt-fly.mp4",
+    "stepsAr": [
+      "اتني من وسطك وضهرك مستقيم، والدمبل قدام رجليك.",
+      "افتح بإيديك على الجنب لحد ما توصل لمستوى كتفك.",
+      "ارجع ببطء من غير ما تلف جسمك مع الحركة."
+    ]
+  },
+  {
+    "id": "dumbbell-curl",
+    "name": "Dumbbell Curl",
+    "bodyPart": "upper arms",
+    "target": "biceps",
+    "secondaryMuscles": [
+      "forearm"
+    ],
+    "equipment": "dumbbell",
+    "difficulty": "beginner",
+    "video": "",
+    "videoKey": "dumbbell-curl.mp4",
+    "stepsAr": [
+      "خلّي كوعك جنب جسمك ثابت ما يتحركش.",
+      "اطلع بالدمبل لحد ما تحس بالشد في الباي.",
+      "انزل ببطء لحد آخر مدى من غير ما تريّح الوزن."
+    ]
+  },
+  {
+    "id": "barbell-preacher-curl",
+    "name": "Barbell Preacher Curl",
+    "bodyPart": "upper arms",
+    "target": "biceps",
+    "secondaryMuscles": [
+      "forearm"
+    ],
+    "equipment": "barbell",
+    "difficulty": "intermediate",
+    "video": "",
+    "videoKey": "preacher-curl.mp4",
+    "stepsAr": [
+      "ثبّت ضهر إيدك على المسند للآخر.",
+      "اطلع بالبار ببطء من غير ما ترفع كوعك.",
+      "انزل لحد ما إيدك تمد تقريبًا لآخرها."
+    ]
+  },
+  {
+    "id": "barbell-bench-press",
+    "name": "Barbell Bench Press",
+    "bodyPart": "chest",
+    "target": "chest",
+    "secondaryMuscles": [
+      "triceps",
+      "shoulders"
+    ],
+    "equipment": "barbell",
+    "difficulty": "intermediate",
+    "video": "",
+    "videoKey": "barbell-bench-press.mp4",
+    "stepsAr": [
+      "ثبّت لوحي كتفك على البنش وشدّ بطنك.",
+      "انزل بالبار لحد ما يلمس نص صدرك.",
+      "ادفع بقوة لحد ما دراعك يقوم، من غير ما تخبط."
+    ]
+  },
+  {
+    "id": "incline-dumbbell-press",
+    "name": "Incline Dumbbell Press",
+    "bodyPart": "chest",
+    "target": "chest",
+    "secondaryMuscles": [
+      "shoulders",
+      "triceps"
+    ],
+    "equipment": "dumbbell",
+    "difficulty": "intermediate",
+    "video": "",
+    "videoKey": "incline-dumbbell-press.mp4",
+    "stepsAr": [
+      "اضبط البنش على ميل خفيف (30-45 درجة).",
+      "انزل بالدمبل على جنب صدرك ببطء.",
+      "ادفع لفوق وضم شوية من غير ما تخبط الدمبل في بعض."
     ]
   }
 ];

@@ -206,7 +206,7 @@ function ProgramCard({ program, index, highlighted = false, myProgramTitle = nul
       warmImg(exImg.img);
       if (premium) {
         const v = getExerciseVideo(exImg.id);
-        if (v) warmExerciseVideo(v.video);
+        if (v) warmExerciseVideo(v.videoKey || v.video);
       }
     });
     const rest = [];
@@ -568,7 +568,7 @@ function ProgramCard({ program, index, highlighted = false, myProgramTitle = nul
                               whileHover={{ scale: 1.04 }}
                               whileTap={{ scale: 0.95 }}
                               transition={{ duration: 0.12 }}
-                              onPointerEnter={() => { if (premium) { const v = getExerciseVideo(exImg.id); if (v) warmExerciseVideo(v.video); } }}
+                              onPointerEnter={() => { if (premium) { const v = getExerciseVideo(exImg.id); if (v) warmExerciseVideo(v.videoKey || v.video); } }}
                               onClick={() => setPreviewExercise({ ...exImg, enTitle })}
                               style={{
                                 display: 'flex',
@@ -797,8 +797,9 @@ function ProgramCard({ program, index, highlighted = false, myProgramTitle = nul
                 />
                 {previewVideo && (
                   <SecureVideo
-                    key={previewVideo.video}
+                    key={previewVideo.videoKey || previewVideo.video}
                     src={previewVideo.video}
+                    videoKey={previewVideo.videoKey}
                     poster={previewExercise.img}
                     autoPlay
                     loop
