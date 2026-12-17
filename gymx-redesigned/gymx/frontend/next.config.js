@@ -15,9 +15,11 @@ const nextConfig = {
         ],
       },
       {
+        // الصور المصغّرة: كاش قصير مقصود — لو صورة ناقصة أو مسار غلط، المتصفح
+        // ميعملش كاش للـ404 سنة كاملة (اللي حصل مع ثامبنيلز الـ17 الجديدة)
         source: '/exercises/thumbs/:path*',
         headers: [
-          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+          { key: 'Cache-Control', value: 'public, max-age=3600, stale-while-revalidate=86400' },
         ],
       },
       {

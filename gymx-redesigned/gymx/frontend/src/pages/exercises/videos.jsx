@@ -264,7 +264,7 @@ function VideoPlayer({ src, videoKey, name }) {
   }
   // البوستر بيتحسب من المسار الأصلي (نفس اللي كان بيحصل في الفرع القديم)
   const poster = src.startsWith('/exercises/videos/')
-    ? src.replace('/videos/', '/thumbs/').replace(/\.mp4$/, '.jpg')
+    ? src.replace('/videos/', '/thumbs/').replace(/\.mp4$/, '.jpg?v=2')
     : undefined;
   return (
     <div style={{ position: 'relative', width: '100%', aspectRatio: '16 / 9', maxHeight: 340, overflow: 'hidden', background: '#000' }}>
@@ -299,7 +299,7 @@ function ExerciseCard({ exercise, onOpen, index = 0, showBadge = true }) {
       <div style={{ position: 'relative', height: 170, background: '#000' }}>
         {exercise.video ? (
           <img
-            src={`/exercises/thumbs/${exercise.id}.jpg`}
+            src={`/exercises/thumbs/${exercise.id}.jpg?v=2`}
             alt={exercise.name}
             loading="lazy"
             style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
@@ -628,7 +628,7 @@ export default function ExerciseVideosPage() {
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.6rem', color: 'var(--ash-light)' }}>{FREE_VIDEOS[freePick].name}</span>
               </div>
               <div style={{ borderRadius: 10, overflow: 'hidden', border: '1px solid var(--glass-border)', background: '#000', marginBottom: 10 }}>
-                <video key={FREE_VIDEOS[freePick].id} src={FREE_VIDEOS[freePick].video} poster={`/exercises/thumbs/${FREE_VIDEOS[freePick].id}.jpg`} controls playsInline preload="metadata" style={{ width: '100%', display: 'block', maxHeight: 210 }} />
+                <video key={FREE_VIDEOS[freePick].id} src={FREE_VIDEOS[freePick].video} poster={`/exercises/thumbs/${FREE_VIDEOS[freePick].id}.jpg?v=2`} controls playsInline preload="metadata" style={{ width: '100%', display: 'block', maxHeight: 210 }} />
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5,1fr)', gap: 6 }}>
                 {FREE_VIDEOS.map((v, i) => (
