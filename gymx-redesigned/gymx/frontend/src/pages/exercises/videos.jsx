@@ -262,16 +262,29 @@ function VideoPlayer({ src, name }) {
       </div>
     );
   }
-  // البوستر بيتحسب من المسار الأصلي (نفس اللي كان بيحصل في الفرع القديم)
-  const poster = src.startsWith('/exercises/videos/')
-    ? src.replace('/videos/', '/thumbs/').replace(/\.mp4$/, '.jpg')
-    : undefined;
+  if (src.startsWith('/exercises/videos/')) {
+    return (
+      <div style={{ position: 'relative', width: '100%', maxHeight: 340, overflow: 'hidden', background: '#000' }}>
+        <video
+          key={src}
+          src={src}
+          poster={src.replace('/videos/', '/thumbs/').replace(/\.mp4$/, '.jpg')}
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
+          aria-label={name}
+          style={{ width: '100%', maxHeight: 340, objectFit: 'contain', display: 'block' }}
+        />
+      </div>
+    );
+  }
   return (
     <div style={{ position: 'relative', width: '100%', maxHeight: 340, overflow: 'hidden', background: '#000' }}>
       <SecureVideo
         key={src}
         src={src}
-        poster={poster}
         autoPlay
         loop
         muted
@@ -297,7 +310,7 @@ function ExerciseCard({ exercise, onOpen, index = 0, showBadge = true }) {
     >
       <div style={{ position: 'relative', height: 170, background: '#000' }}>
         {exercise.video ? (
-          <SecureVideo
+          <video
             src={exercise.video}
             poster={`/exercises/thumbs/${exercise.id}.jpg`}
             muted
