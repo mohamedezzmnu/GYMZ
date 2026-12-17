@@ -966,6 +966,261 @@ const VIDEO_EXERCISES = [
       "ضغط خفيف بس.",
       "لف راسك ببطء وانت بتمرر."
     ]
+  },
+  {
+    "id": "romanian-deadlift",
+    "name": "Romanian Deadlift",
+    "bodyPart": "upper legs",
+    "target": "hamstrings",
+    "secondaryMuscles": ["glutes", "lower back"],
+    "equipment": "barbell",
+    "difficulty": "intermediate",
+    "video": "/exercises/videos/romanian-deadlift.mp4",
+    "stepsAr": [
+      "امسك البار والركبة متنية شوية وثابتة.",
+      "زحزح وركك لورا لحد ما تحس بالشد في الهامسترينج.",
+      "ارجع بفرد الورك مش بسحب الضهر."
+    ]
+  },
+  {
+    "id": "cable-fly",
+    "name": "Cable Fly",
+    "bodyPart": "chest",
+    "target": "chest",
+    "secondaryMuscles": ["shoulders"],
+    "equipment": "cable",
+    "difficulty": "beginner",
+    "video": "/exercises/videos/cable-fly.mp4",
+    "stepsAr": [
+      "خلي الكوع متني خفيف وثابت.",
+      "ضم الإيدين لبعض قدام صدرك.",
+      "ارجع ببطء لحد ما تحس بالمط."
+    ]
+  },
+  {
+    "id": "deadlift",
+    "name": "Deadlift",
+    "bodyPart": "back",
+    "target": "back",
+    "secondaryMuscles": ["glutes", "hamstrings", "traps"],
+    "equipment": "barbell",
+    "difficulty": "advanced",
+    "video": "/exercises/videos/deadlift.mp4",
+    "stepsAr": [
+      "البار قريب من السمانة والضهر مستقيم.",
+      "ادفع الأرض برجليك وارفع بضهر ثابت.",
+      "نزّل البار بنفس الطريق من غير ما تقوّس."
+    ]
+  },
+  {
+    "id": "dumbbell-fly",
+    "name": "Dumbbell Fly",
+    "bodyPart": "chest",
+    "target": "chest",
+    "secondaryMuscles": ["shoulders"],
+    "equipment": "dumbbell",
+    "difficulty": "beginner",
+    "video": "/exercises/videos/dumbbell-fly.mp4",
+    "stepsAr": [
+      "الكوع متني شوية وثابت طول الحركة.",
+      "افتح دراعيك على الجنب لحد ما تحس بالمط.",
+      "ضم ببطء كأنك بتحضن حاجة."
+    ]
+  },
+  {
+    "id": "one-arm-dumbbell-row",
+    "name": "One-Arm Dumbbell Row",
+    "bodyPart": "back",
+    "target": "lats",
+    "secondaryMuscles": ["biceps"],
+    "equipment": "dumbbell",
+    "difficulty": "beginner",
+    "video": "/exercises/videos/one-arm-dumbbell-row.mp4",
+    "stepsAr": [
+      "اتسند بإيد على البنش وضهرك مستقيم.",
+      "اسحب الدمبل ناحية وسطك بالكوع.",
+      "نزّل ببطء من غير ما تلف جسمك."
+    ]
+  },
+  {
+    "id": "face-pull",
+    "name": "Face Pull",
+    "bodyPart": "shoulders",
+    "target": "rear delts",
+    "secondaryMuscles": ["traps", "upper back"],
+    "equipment": "cable",
+    "difficulty": "beginner",
+    "video": "/exercises/videos/face-pull.mp4",
+    "stepsAr": [
+      "اسحب الحبل ناحية وشك والكوع أعلى من الإيد.",
+      "افتح إيديك بره في الآخر.",
+      "ارجع ببطء من غير ما تلف ضهرك."
+    ]
+  },
+  {
+    "id": "concentration-curl",
+    "name": "Concentration Curl",
+    "bodyPart": "upper arms",
+    "target": "biceps",
+    "secondaryMuscles": ["forearms"],
+    "equipment": "dumbbell",
+    "difficulty": "beginner",
+    "video": "/exercises/videos/concentration-curl.mp4",
+    "stepsAr": [
+      "اقعد وحط كوعك على بطن فخدك.",
+      "اطلع بالدمبل ببطء للكتف.",
+      "نزّل ببطء من غير ما ترفع كوعك."
+    ]
+  },
+  {
+    "id": "cable-curl",
+    "name": "Cable Curl",
+    "bodyPart": "upper arms",
+    "target": "biceps",
+    "secondaryMuscles": ["forearms"],
+    "equipment": "cable",
+    "difficulty": "beginner",
+    "video": "/exercises/videos/cable-curl.mp4",
+    "stepsAr": [
+      "قف ثابت والكوع جنب جسمك.",
+      "اطلع بالبار لحد ما الساعد يقرب من الكوع.",
+      "نزّل ببطء من غير ما تهز جسمك."
+    ]
+  },
+  {
+    "id": "machine-shoulder-press",
+    "name": "Machine Shoulder Press",
+    "bodyPart": "shoulders",
+    "target": "delts",
+    "secondaryMuscles": ["triceps"],
+    "equipment": "machine",
+    "difficulty": "beginner",
+    "video": "/exercises/videos/machine-shoulder-press.mp4",
+    "stepsAr": [
+      "اقعد وضهرك ملزوق في المسند.",
+      "ادفع المقبضين لفوق لحد ما دراعك يقرب يتمدد.",
+      "نزّل ببطء لحد مستوى أذنك."
+    ]
+  },
+  {
+    "id": "dumbbell-shoulder-press",
+    "name": "Dumbbell Shoulder Press",
+    "bodyPart": "shoulders",
+    "target": "delts",
+    "secondaryMuscles": ["triceps"],
+    "equipment": "dumbbell",
+    "difficulty": "intermediate",
+    "video": "/exercises/videos/dumbbell-shoulder-press.mp4",
+    "stepsAr": [
+      "خلي الدمبل على جنب كتفك والكف لقدام.",
+      "اطلع لفوق من غير ما تقوّس ضهرك.",
+      "نزّل ببطء لحد مستوى أذنك."
+    ]
+  },
+  {
+    "id": "bulgarian-split-squat",
+    "name": "Bulgarian Split Squat",
+    "bodyPart": "upper legs",
+    "target": "quads",
+    "secondaryMuscles": ["glutes", "hamstrings"],
+    "equipment": "dumbbell",
+    "difficulty": "intermediate",
+    "video": "/exercises/videos/bulgarian-split-squat.mp4",
+    "stepsAr": [
+      "خلّي بطن قدمك الخلفية على البنش.",
+      "انزل عمودي لحد ما الفخد الأمامي يبقى موازي الأرض.",
+      "اطلع بدفع الكعب الأمامي."
+    ]
+  },
+  {
+    "id": "pec-deck",
+    "name": "Pec Deck",
+    "bodyPart": "chest",
+    "target": "chest",
+    "secondaryMuscles": ["shoulders"],
+    "equipment": "machine",
+    "difficulty": "beginner",
+    "video": "/exercises/videos/pec-deck.mp4",
+    "stepsAr": [
+      "ضهرك ملزوق في المسند والكوع على مستوى الكتف.",
+      "ضم الدراعين لبعض من غير ما ترفع كتفك.",
+      "ارجع ببطء لحد ما تحس بالمط في صدرك."
+    ]
+  },
+  {
+    "id": "cable-lateral-raise",
+    "name": "Cable Lateral Raise",
+    "bodyPart": "shoulders",
+    "target": "delts",
+    "secondaryMuscles": ["traps"],
+    "equipment": "cable",
+    "difficulty": "intermediate",
+    "video": "/exercises/videos/cable-lateral-raise.mp4",
+    "stepsAr": [
+      "قف جانب الكابل والدراع من قدام جسمك.",
+      "ارفع الدراع على الجنب لحد مستوى الكتف.",
+      "نزّل ببطء من غير ما تلف جسمك."
+    ]
+  },
+  {
+    "id": "hammer-curl",
+    "name": "Hammer Curl",
+    "bodyPart": "upper arms",
+    "target": "biceps",
+    "secondaryMuscles": ["forearms"],
+    "equipment": "dumbbell",
+    "difficulty": "beginner",
+    "video": "/exercises/videos/hammer-curl.mp4",
+    "stepsAr": [
+      "خلي الكفين ببعض والدمبل واقف زي الشاكوش.",
+      "اطلع من غير ما تلف معصمك.",
+      "نزّل ببطء والكوع ثابت جنبك."
+    ]
+  },
+  {
+    "id": "hanging-leg-raise",
+    "name": "Hanging Leg Raise",
+    "bodyPart": "waist",
+    "target": "abs",
+    "secondaryMuscles": ["hip flexors"],
+    "equipment": "bodyweight",
+    "difficulty": "advanced",
+    "video": "/exercises/videos/hanging-leg-raise.mp4",
+    "stepsAr": [
+      "اتعلق بالبار وجسمك مفرود.",
+      "ارفع رجليك لفوق من غير ما تتأرجح.",
+      "نزّل ببطء من غير هز."
+    ]
+  },
+  {
+    "id": "push-up",
+    "name": "Push-Up",
+    "bodyPart": "chest",
+    "target": "chest",
+    "secondaryMuscles": ["triceps", "shoulders"],
+    "equipment": "bodyweight",
+    "difficulty": "beginner",
+    "video": "/exercises/videos/push-up.mp4",
+    "stepsAr": [
+      "جسمك خط واحد من راسك لكعبك.",
+      "انزل لحد ما صدرك يقرب من الأرض.",
+      "ادفع لفوق من غير ما ترفع وسطك."
+    ]
+  },
+  {
+    "id": "hip-abduction-machine",
+    "name": "Hip Abduction Machine",
+    "bodyPart": "hips",
+    "target": "glute med",
+    "secondaryMuscles": ["glute max"],
+    "equipment": "machine",
+    "difficulty": "beginner",
+    "video": "/exercises/videos/hip-abduction-machine.mp4",
+    "stepsAr": [
+      "اقعد وضهرك ملزوق في المسند.",
+      "افتح رجليك على الجنب ضد الوسادات.",
+      "ارجع ببطء من غير ما تفلت الوزن."
+    ]
   }
 ];
 
