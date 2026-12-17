@@ -185,7 +185,34 @@ export default function AdminPage() {
     setExercisePremiumEmails(data || []);
   }
 
-  // ── طلبات الاشتراك ─────────────────────────────────────────
+  // ── طلبات الاشتراك ────────────────────────────────────────
+  // الاشتراك بيتمرّب بالـuser_id، فقبل أي تفعيل لازم نلاقي الحساب صاحب الإيميل.
+  // من غير كده أي حد يسجّل بإيميل حد تاني (تأكيد الإيميل مقفول) ياخد اشتراكه.
+  async function findAccountByEmail(email) {
+    const { data, error } = await supabase
+      .from('users')
+      .select('id')
+      .ilike('email', email)
+      .limit(1);
+    if (error) return { id: null, error };
+    return { id: data?.[0]?.id || null, error: null };
+  }
+
+  // يضيف صف الاشتراك مربوط بالحساب؛ ولو الصف موجود بالإيميل من زمان بيربطه بالـuser_id
+  async function ensurePremiumRow(table, email, userId) {
+    const { error } = await supabase.from(table).insert({ email, user_id: userId });
+    if (!error) return { error: null };
+    if (error.code === '23505') {
+      const { error: linkError } = await supabase
+        .from(table)
+        .update({ user_id: userId })
+        .ilike('email', email)
+        .is('user_id', null);
+      return { error: linkError };
+    }
+    return { error };
+  }
+
   async function fetchPaymentRequests() {
     const { data, error } = await supabase
       .from('payment_requests')
@@ -200,11 +227,22 @@ export default function AdminPage() {
     const email = (req.email || '').toLowerCase();
     if (!email) { toast.error('الطلب مالوش إيميل'); return; }
     setActingRequest(req.id);
+    const account = await findAccountByEmail(email);
+    if (account.error) {
+      toast.error('مش قادرين نقرا الحسابات — جرّب تاني');
+      setActingRequest(null);
+      return;
+    }
+    if (!account.id) {
+      toast.error('مفيش حساب بالإيميل ده — خلّي صاحبه يسجّل الأول وبعدين فعّله');
+      setActingRequest(null);
+      return;
+    }
     const [videos, nutrition] = await Promise.all([
-      supabase.from('exercise_premium').insert({ email }),
-      supabase.from('nutrition_premium').insert({ email }),
+      ensurePremiumRow('exercise_premium', email, account.id),
+      ensurePremiumRow('nutrition_premium', email, account.id),
     ]);
-    const failed = [videos, nutrition].find((r) => r.error && r.error.code !== '23505');
+    const failed = [videos, nutrition].find((r) => r.error);
     if (failed) {
       toast.error('فشل التفعيل - راجع صلاحيات الجدولين');
       setActingRequest(null);
@@ -273,10 +311,15 @@ export default function AdminPage() {
       return;
     }
     setAddingEmail(true);
-    const { error } = await supabase.from('nutrition_premium').insert({ email });
+    const account = await findAccountByEmail(email);
+    if (account.error || !account.id) {
+      toast.error(account.error ? 'مش قادرين نقرا الحسابات — جرّب تاني' : 'مفيش حساب بالإيميل ده — خلّي صاحبه يسجّل الأول');
+      setAddingEmail(false);
+      return;
+    }
+    const { error } = await ensurePremiumRow('nutrition_premium', email, account.id);
     if (error) {
-      if (error.code === '23505') toast.error('الإيميل ده مضاف قبل كده');
-      else toast.error('فشلت الإضافة');
+      toast.error('فشلت الإضافة');
     } else {
       toast.success('تم تفعيل الاشتراك');
       setNewEmail('');
@@ -304,10 +347,15 @@ export default function AdminPage() {
       return;
     }
     setAddingExerciseEmail(true);
-    const { error } = await supabase.from('exercise_premium').insert({ email });
+    const account = await findAccountByEmail(email);
+    if (account.error || !account.id) {
+      toast.error(account.error ? 'مش قادرين نقرا الحسابات — جرّب تاني' : 'مفيش حساب بالإيميل ده — خلّي صاحبه يسجّل الأول');
+      setAddingExerciseEmail(false);
+      return;
+    }
+    const { error } = await ensurePremiumRow('exercise_premium', email, account.id);
     if (error) {
-      if (error.code === '23505') toast.error('الإيميل ده مضاف قبل كده');
-      else toast.error('فشلت الإضافة');
+      toast.error('فشلت الإضافة');
     } else {
       toast.success('تم تفعيل الاشتراك');
       setNewExerciseEmail('');
@@ -1086,4 +1134,4 @@ export default function AdminPage() {
       </div>
     </>
   );
-}
+                        }
