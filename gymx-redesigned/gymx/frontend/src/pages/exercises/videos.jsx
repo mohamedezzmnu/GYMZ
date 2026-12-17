@@ -230,7 +230,7 @@ const MUSCLE_AR = {
   'rectus abdominis': 'عضلة البطن المستقيمة', 'rectus femoris': 'مقدمة الفخذ',
   rhoboids: 'عضلات الرومبويد', rhomboids: 'عضلات الرومبويد', 'rhomboids, trapezius, latissimus dorsi': 'الرومبويد والترابس واللاتس',
   'rotator cuff': 'الكتف الدوارة', scalenes: 'عضلات جانب الرقبة', 'serratus anterior': 'عضلة جانب الصدر',
-  shoulders: 'الأكتاف',
+  shoulders: 'الأكتاف', traps: 'الترابس', 'rear delts': 'خلفية الكتف', 'glute med': 'الجلوتس الوسطى', 'glute max': 'الجلوتس الكبرى',
   spine: 'العمود الفقري', 'thoracic spine': 'أعلى الظهر', 'thoracic spine muscles': 'عضلات أعلى الظهر',
   sternocleidomastoid: 'عضلة جانب الرقبة',
   'tensor fasciae latae': 'عضلة جانب الفخذ العلوي', 'teres major': 'عضلة أسفل الكتف الخلفية',
@@ -254,7 +254,7 @@ function muscleAr(term) {
 }
 
 // ── فيديو التمرين: بيلف في لوب من غير صوت (زي GIF بس فيديو حقيقي) ──
-function VideoPlayer({ src, name }) {
+function VideoPlayer({ src, videoKey, name }) {
   if (!src) {
     return (
       <div style={{ height: 220, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--ash-light)', fontSize: '0.8rem' }}>
@@ -267,10 +267,11 @@ function VideoPlayer({ src, name }) {
     ? src.replace('/videos/', '/thumbs/').replace(/\.mp4$/, '.jpg')
     : undefined;
   return (
-    <div style={{ position: 'relative', width: '100%', maxHeight: 340, overflow: 'hidden', background: '#000' }}>
+    <div style={{ position: 'relative', width: '100%', aspectRatio: '16 / 9', maxHeight: 340, overflow: 'hidden', background: '#000' }}>
       <SecureVideo
-        key={src}
+        key={videoKey || src}
         src={src}
+        videoKey={videoKey}
         poster={poster}
         autoPlay
         loop
@@ -278,7 +279,7 @@ function VideoPlayer({ src, name }) {
         playsInline
         preload="auto"
         aria-label={name}
-        style={{ width: '100%', maxHeight: 340, objectFit: 'contain', display: 'block' }}
+        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}
       />
     </div>
   );
@@ -297,13 +298,10 @@ function ExerciseCard({ exercise, onOpen, index = 0, showBadge = true }) {
     >
       <div style={{ position: 'relative', height: 170, background: '#000' }}>
         {exercise.video ? (
-          <SecureVideo
-            src={exercise.video}
-            poster={`/exercises/thumbs/${exercise.id}.jpg`}
-            muted
-            playsInline
-            preload="none"
-            aria-label={exercise.name}
+          <img
+            src={`/exercises/thumbs/${exercise.id}.jpg`}
+            alt={exercise.name}
+            loading="lazy"
             style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
           />
         ) : (
@@ -355,7 +353,7 @@ function ExerciseModal({ exercise, onClose }) {
           style={{ width: '100%', maxWidth: 560, maxHeight: '90vh', overflowY: 'auto', background: '#111', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 10, direction: 'rtl' }}
         >
           <div style={{ position: 'relative', background: '#000' }}>
-            <VideoPlayer src={exercise.video} name={exercise.name} />
+            <VideoPlayer src={exercise.video} videoKey={exercise.videoKey} name={exercise.name} />
             <button onClick={onClose} style={{ position: 'absolute', top: 12, left: 12, width: 32, height: 32, borderRadius: 8, background: 'rgba(0,0,0,0.6)', border: 'none', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <X size={16} />
             </button>

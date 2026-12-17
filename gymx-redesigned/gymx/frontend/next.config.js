@@ -7,9 +7,28 @@ const nextConfig = {
   },
   async headers() {
     return [
+      // ملفات التمارين الثابتة بس (فيديوهات/صور مصغّرة/صور عضلات) — مش صفحات /exercises نفسها
       {
-        // صور التمارين مستضافة عندنا: كاش طويل لأن الملفات ثابتة
-        source: '/exercises/:path*',
+        source: '/exercises/videos/:path*',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+        ],
+      },
+      {
+        source: '/exercises/thumbs/:path*',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+        ],
+      },
+      {
+        source: '/exercises/muscles/:path*',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+        ],
+      },
+      {
+        // صور التمارين جوه مجلد كل تمرين: /exercises/<Folder>/0.jpg
+        source: '/exercises/:folder/:file',
         headers: [
           { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
         ],
