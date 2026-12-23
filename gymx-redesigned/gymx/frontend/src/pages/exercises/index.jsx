@@ -13,6 +13,7 @@ import { useAuth } from '../../context/AuthContext';
 import { EXERCISES } from '../../data/exercises';
 import { normalizeArabic } from '../../utils/arabic';
 import { EXERCISE_MUSCLES, MUSCLE_INFO } from '../../data/exerciseMuscles';
+import SecureVideo from '../../components/SecureVideo';
 
 const MUSCLE_GROUPS = ['Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Legs', 'Glutes', 'Abs', 'Calves', 'Forearms'];
 const EQUIPMENT_TYPES = ['Barbell', 'Dumbbells', 'Cable Machine', 'Bodyweight', 'Machine'];
@@ -165,12 +166,20 @@ const sheetHandleStyle = {
 };
 
 function MuscleCard({ file }) {
-  const src = '/muscles/' + file;
   const common = { width: '100%', display: 'block', borderRadius: 10, border: '1px solid var(--glass-border)', marginTop: 10 };
   if (file.endsWith('.mp4')) {
-    return <video src={src} autoPlay loop muted playsInline preload="none" style={common} />;
+    // فيديو العضلة بقى في bucket خاص — برابط موقّع للمشتركين، ولو مفيش صلاحية
+    // بيظهر بوستر ثابت (صورة عامة) بدل بوكس فاضي
+    return (
+      <SecureVideo
+        videoKey={'muscles/' + file}
+        poster={`/muscles/${file.replace(/\.mp4$/, '.jpg')}`}
+        autoPlay loop muted playsInline preload="none"
+        style={common}
+      />
+    );
   }
-  return <img src={src} alt="" loading="lazy" style={common} />;
+  return <img src={'/muscles/' + file} alt="" loading="lazy" style={common} />;
 }
 
 function MuscleRow({ name, primary }) {

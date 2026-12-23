@@ -1,6 +1,7 @@
 // بيانات مكتبة الفيديو — namnq/workout-free-videos (CC0 1.0, public domain)
 // المصدر: https://github.com/namnq/workout-free-videos — فيديوهات حقيقية 720p
-// الفيديوهات نفسها متخزنة جوه المشروع في /public/exercises/videos/ (self-hosted)
+// الفيديوهات نفسها متخزنة في bucket خاص على Supabase (exercise-videos) والمسار
+// جوه الـbucket = videoKey (exercises/videos/<name>.mp4). الوصول برابط موقّع للمشتركين بس.
 // خطوات الأداء (stepsAr) مترجمة بالعامية المصرية يدويًا من الـcues الأصلية.
 const VIDEO_EXERCISES = [
   {
@@ -14,14 +15,15 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "dumbbell",
     "difficulty": "beginner",
-    "video": "/exercises/videos/dumbbell-bench-press.mp4",
+    "video": "",
     "hosted": true,
     "free": true,
     "stepsAr": [
       "دوس من نص صدرك وخلّي معصمك فوق كوعك على طول.",
       "ثبّت لوحي كتفك لازقين في البنش طول التمرين.",
       "انزل ببطء (عدّ لثنين) واطلع بقوة من غير خبط."
-    ]
+    ],
+    "videoKey": "exercises/videos/dumbbell-bench-press.mp4"
   },
   {
     "id": "incline-bench-press",
@@ -34,12 +36,13 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "barbell",
     "difficulty": "intermediate",
-    "video": "/exercises/videos/incline-bench-press.mp4",
+    "video": "",
     "stepsAr": [
       "ظبط البنش على زاوية 30 لـ45 درجة.",
       "نزّل البار لحد ما يلمس أعلى صدرك.",
       "ادفع البار لفوق ولورا شوية ناحية وشك."
-    ]
+    ],
+    "videoKey": "exercises/videos/incline-bench-press.mp4"
   },
   {
     "id": "exercise-ball-dumbbell-bench-press",
@@ -52,12 +55,13 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "dumbbell",
     "difficulty": "intermediate",
-    "video": "/exercises/videos/exercise-ball-dumbbell-bench-press.mp4",
+    "video": "",
     "stepsAr": [
       "نام براسك وأعلى ضهرك على الكورة وخلّي وركيك مرفوعين مستويين.",
       "شدّ أردافك عشان جسمك يفضل مستقيم زي الكوبري.",
       "ادفع الدمبلز لفوق فوق صدرك."
-    ]
+    ],
+    "videoKey": "exercises/videos/exercise-ball-dumbbell-bench-press.mp4"
   },
   {
     "id": "chest-dip",
@@ -70,8 +74,8 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "bodyweight",
     "difficulty": "intermediate",
-    "video": "/exercises/videos/chest-dip.mp4",
-    "videoKey": "04-chest-dip.mp4",
+    "video": "",
+    "videoKey": "exercises/videos/chest-dip.mp4",
     "hosted": true,
     "free": true,
     "stepsAr": [
@@ -109,8 +113,8 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "dumbbell",
     "difficulty": "beginner",
-    "video": "/exercises/videos/dumbbell-lateral-raise.mp4",
-    "videoKey": "06-dumbbell-lateral-raise.mp4",
+    "video": "",
+    "videoKey": "exercises/videos/dumbbell-lateral-raise.mp4",
     "stepsAr": [
       "خلّي في كوعك ثنية خفيفة.",
       "ارفع لمستوى كتفك وقود الحركة بكوعك مش بإيدك.",
@@ -127,12 +131,13 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "cable",
     "difficulty": "intermediate",
-    "video": "/exercises/videos/bent-over-low-pulley-rear-delt-fly.mp4",
+    "video": "",
     "stepsAr": [
       "مِل لقدام وضهرك مستقيم.",
       "افتح إيديك على جنب في قوس واسع.",
       "وقّف لحظة لما إيدك توصل لمستوى كتفك."
-    ]
+    ],
+    "videoKey": "exercises/videos/bent-over-low-pulley-rear-delt-fly.mp4"
   },
   {
     "id": "close-grip-bench-press",
@@ -144,12 +149,13 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "barbell",
     "difficulty": "intermediate",
-    "video": "/exercises/videos/close-grip-bench-press.mp4",
+    "video": "",
     "stepsAr": [
       "خلّي إيديك بعرض كتفك.",
       "كوعك يفضل لازق في جسمك.",
       "نزّل لأسفل صدرك واطلع لفرد كامل."
-    ]
+    ],
+    "videoKey": "exercises/videos/close-grip-bench-press.mp4"
   },
   {
     "id": "ez-bar-skullcrusher",
@@ -159,12 +165,13 @@ const VIDEO_EXERCISES = [
     "secondaryMuscles": [],
     "equipment": "ez barbell",
     "difficulty": "intermediate",
-    "video": "/exercises/videos/ez-bar-skullcrusher.mp4",
+    "video": "",
     "stepsAr": [
       "أعلى دراعك يفضل عمودي ميتحركش.",
       "نزّل البار ناحية جبهتك.",
       "اطلع بفرد الكوع بس."
-    ]
+    ],
+    "videoKey": "exercises/videos/ez-bar-skullcrusher.mp4"
   },
   {
     "id": "weighted-tricep-dips",
@@ -176,12 +183,13 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "bodyweight",
     "difficulty": "advanced",
-    "video": "/exercises/videos/weighted-tricep-dips.mp4",
+    "video": "",
     "stepsAr": [
       "خلّي جسمك واقف مستقيم.",
       "انزل لحد ما كوعك يبقى زاوية 90 درجة.",
       "ادفع لفوق وافرد التراي كامل."
-    ]
+    ],
+    "videoKey": "exercises/videos/weighted-tricep-dips.mp4"
   },
   {
     "id": "standing-barbell-curl",
@@ -209,12 +217,13 @@ const VIDEO_EXERCISES = [
     "secondaryMuscles": [],
     "equipment": "dumbbell",
     "difficulty": "intermediate",
-    "video": "/exercises/videos/incline-dumbbell-curl.mp4",
+    "video": "",
     "stepsAr": [
       "سيب دراعك يتدلى مستقيم ورا جسمك.",
       "العب وكوعك ثابت مكانه.",
       "اعصر العضلة فوق وانزل ببطء."
-    ]
+    ],
+    "videoKey": "exercises/videos/incline-dumbbell-curl.mp4"
   },
   {
     "id": "dumbbell-hammer-preacher-curl",
@@ -226,12 +235,13 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "dumbbell",
     "difficulty": "intermediate",
-    "video": "/exercises/videos/dumbbell-hammer-preacher-curl.mp4",
+    "video": "",
     "stepsAr": [
       "امسك قبضة هامر (إبهامك لفوق).",
       "خلّي إبطك لازق في المسند.",
       "وقّف قبل ما الدمبل يبقى عمودي بشوية."
-    ]
+    ],
+    "videoKey": "exercises/videos/dumbbell-hammer-preacher-curl.mp4"
   },
   {
     "id": "seated-barbell-wrist-curl",
@@ -241,12 +251,13 @@ const VIDEO_EXERCISES = [
     "secondaryMuscles": [],
     "equipment": "barbell",
     "difficulty": "beginner",
-    "video": "/exercises/videos/seated-barbell-wrist-curl.mp4",
+    "video": "",
     "stepsAr": [
       "ساعدك على فخدك وكفك لفوق.",
       "سيب البار ينزل لحد أطراف صوابعك.",
       "لف معصمك لفوق واعصر."
-    ]
+    ],
+    "videoKey": "exercises/videos/seated-barbell-wrist-curl.mp4"
   },
   {
     "id": "reverse-grip-barbell-curl",
@@ -258,12 +269,13 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "ez barbell",
     "difficulty": "intermediate",
-    "video": "/exercises/videos/reverse-grip-barbell-curl.mp4",
+    "video": "",
     "stepsAr": [
       "امسك قبضة عكسية على الجزء المائل من البار.",
       "خلّي معصمك مستقيم وانت بتلف.",
       "انزل بتحكم."
-    ]
+    ],
+    "videoKey": "exercises/videos/reverse-grip-barbell-curl.mp4"
   },
   {
     "id": "plate-pinch-carry",
@@ -275,12 +287,13 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "weighted",
     "difficulty": "beginner",
-    "video": "/exercises/videos/plate-pinch-carry.mp4",
+    "video": "",
     "stepsAr": [
       "اعصر بلاطتين والوجه الناعم لبره.",
       "امشي منتصب بخطوات قصيرة.",
       "حطهم قبل ما قبضتك تفلت."
-    ]
+    ],
+    "videoKey": "exercises/videos/plate-pinch-carry.mp4"
   },
   {
     "id": "barbell-shrug",
@@ -290,12 +303,13 @@ const VIDEO_EXERCISES = [
     "secondaryMuscles": [],
     "equipment": "barbell",
     "difficulty": "beginner",
-    "video": "/exercises/videos/barbell-shrug.mp4",
+    "video": "",
     "stepsAr": [
       "قف مستقيم ودراعك مفرود.",
       "ارفع كتفك ناحية ودنك.",
       "اثبت ثانية، ومتدوّرش كتفك."
-    ]
+    ],
+    "videoKey": "exercises/videos/barbell-shrug.mp4"
   },
   {
     "id": "dumbbell-shrug",
@@ -305,8 +319,8 @@ const VIDEO_EXERCISES = [
     "secondaryMuscles": [],
     "equipment": "dumbbell",
     "difficulty": "beginner",
-    "video": "/exercises/videos/dumbbell-shrug.mp4",
-    "videoKey": "18-dumbbell-shrug.mp4",
+    "video": "",
+    "videoKey": "exercises/videos/dumbbell-shrug.mp4",
     "stepsAr": [
       "الدمبلز على جنبك بقبضة عادية.",
       "ارفع كتفك مستقيم لفوق.",
@@ -323,8 +337,8 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "barbell",
     "difficulty": "intermediate",
-    "video": "/exercises/videos/barbell-upright-row.mp4",
-    "videoKey": "19-barbell-upright-row.mp4",
+    "video": "",
+    "videoKey": "exercises/videos/barbell-upright-row.mp4",
     "stepsAr": [
       "امسك أوسع من كتفك بشوية.",
       "اسحب البار لفوق وقود بكوعك.",
@@ -342,8 +356,8 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "cable",
     "difficulty": "beginner",
-    "video": "/exercises/videos/seated-cable-row.mp4",
-    "videoKey": "20-seated-cable-row.mp4",
+    "video": "",
+    "videoKey": "exercises/videos/seated-cable-row.mp4",
     "stepsAr": [
       "اقعد منتصب وركبتك متنية شوية.",
       "اسحب المقبض لحد ضلوعك التحتانية.",
@@ -361,8 +375,8 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "machine",
     "difficulty": "beginner",
-    "video": "/exercises/videos/machine-t-bar-row.mp4",
-    "videoKey": "21-machine-t-bar-row.mp4",
+    "video": "",
+    "videoKey": "exercises/videos/machine-t-bar-row.mp4",
     "stepsAr": [
       "صدرك يفضل ملزوق في المسند.",
       "شدّ كوعك لورا ورا جسمك.",
@@ -380,14 +394,15 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "barbell",
     "difficulty": "intermediate",
-    "video": "/exercises/videos/bent-over-row.mp4",
+    "video": "",
     "hosted": true,
     "free": true,
     "stepsAr": [
       "مِل لحد حوالي 45 درجة وضهرك مستقيم.",
       "اسحب البار لحد سرتك.",
       "انزل من غير ما تفقد وضعك."
-    ]
+    ],
+    "videoKey": "exercises/videos/bent-over-row.mp4"
   },
   {
     "id": "lat-pull-down",
@@ -400,8 +415,8 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "cable",
     "difficulty": "beginner",
-    "video": "/exercises/videos/lat-pull-down.mp4",
-    "videoKey": "23-lat-pull-down.mp4",
+    "video": "",
+    "videoKey": "exercises/videos/lat-pull-down.mp4",
     "stepsAr": [
       "امسك أوسع من كتفك بشوية.",
       "اسحب البار لأعلى صدرك.",
@@ -419,12 +434,13 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "bodyweight",
     "difficulty": "intermediate",
-    "video": "/exercises/videos/wide-grip-pull-up.mp4",
+    "video": "",
     "stepsAr": [
       "ابدأ من تعلّق كامل ودراعك مفرود.",
       "اسحب صدرك ناحية البار.",
       "انزل لآخر فرد في كل تكرار."
-    ]
+    ],
+    "videoKey": "exercises/videos/wide-grip-pull-up.mp4"
   },
   {
     "id": "straight-arm-lat-pull-down",
@@ -434,8 +450,8 @@ const VIDEO_EXERCISES = [
     "secondaryMuscles": [],
     "equipment": "cable",
     "difficulty": "intermediate",
-    "video": "/exercises/videos/straight-arm-lat-pull-down.mp4",
-    "videoKey": "25-straight-arm-lat-pull-down.mp4",
+    "video": "",
+    "videoKey": "exercises/videos/straight-arm-lat-pull-down.mp4",
     "stepsAr": [
       "دراعك شبه مفرود ومالك شوية لقدام.",
       "نزّل البار في قوس لحد فخدك.",
@@ -452,12 +468,13 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "bodyweight",
     "difficulty": "beginner",
-    "video": "/exercises/videos/superman.mp4",
+    "video": "",
     "stepsAr": [
       "نام على بطنك ومد إيديك قدامك.",
       "ارفع إيديك ورجليك مع بعض.",
       "اثبت ثانيتين فوق."
-    ]
+    ],
+    "videoKey": "exercises/videos/superman.mp4"
   },
   {
     "id": "sit-up",
@@ -467,12 +484,13 @@ const VIDEO_EXERCISES = [
     "secondaryMuscles": [],
     "equipment": "bodyweight",
     "difficulty": "beginner",
-    "video": "/exercises/videos/sit-up.mp4",
+    "video": "",
     "stepsAr": [
       "ثبّت رجليك وركبتك متنية.",
       "اطلع فقرة فقرة.",
       "انزل ببطء لحد الأرض."
-    ]
+    ],
+    "videoKey": "exercises/videos/sit-up.mp4"
   },
   {
     "id": "lying-floor-leg-raise",
@@ -484,12 +502,13 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "bodyweight",
     "difficulty": "beginner",
-    "video": "/exercises/videos/lying-floor-leg-raise.mp4",
+    "video": "",
     "stepsAr": [
       "اضغط أسفل ضهرك في الأرض.",
       "ارفع رجليك مفرودة لحد العمودي.",
       "انزل لحد فوق الأرض بشوية من غير ما تلمسها."
-    ]
+    ],
+    "videoKey": "exercises/videos/lying-floor-leg-raise.mp4"
   },
   {
     "id": "weighted-crunch",
@@ -499,12 +518,13 @@ const VIDEO_EXERCISES = [
     "secondaryMuscles": [],
     "equipment": "weighted",
     "difficulty": "intermediate",
-    "video": "/exercises/videos/weighted-crunch.mp4",
+    "video": "",
     "stepsAr": [
       "امسك البلاطة فوق صدرك.",
       "قريّب ضلوعك من حوضك.",
       "ازفر بقوة وانت فوق."
-    ]
+    ],
+    "videoKey": "exercises/videos/weighted-crunch.mp4"
   },
   {
     "id": "tall-kneeling-cable-lift",
@@ -516,12 +536,13 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "cable",
     "difficulty": "beginner",
-    "video": "/exercises/videos/tall-kneeling-cable-lift.mp4",
+    "video": "",
     "stepsAr": [
       "اركع منتصب وحوضك متربع.",
       "ارفع الحبل قطري جنب جسمك.",
       "قاوم اللفة وانت راجع."
-    ]
+    ],
+    "videoKey": "exercises/videos/tall-kneeling-cable-lift.mp4"
   },
   {
     "id": "tall-kneeling-cable-chop",
@@ -533,12 +554,13 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "cable",
     "difficulty": "intermediate",
-    "video": "/exercises/videos/tall-kneeling-cable-chop.mp4",
+    "video": "",
     "stepsAr": [
       "ابدأ من فوق على جنب واحد.",
       "انزل قاطع جسمك للجنب التاني.",
       "خلّي حوضك باصص لقدام."
-    ]
+    ],
+    "videoKey": "exercises/videos/tall-kneeling-cable-chop.mp4"
   },
   {
     "id": "split-stance-cable-lift",
@@ -550,12 +572,13 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "cable",
     "difficulty": "intermediate",
-    "video": "/exercises/videos/split-stance-cable-lift.mp4",
+    "video": "",
     "stepsAr": [
       "قفة مفتوحة ضيقة.",
       "ارفع من تحت لفوق قطري جنب جسمك.",
       "ثبّت وزنك على رجلك الأمامية."
-    ]
+    ],
+    "videoKey": "exercises/videos/split-stance-cable-lift.mp4"
   },
   {
     "id": "barbell-hip-thrust",
@@ -567,14 +590,15 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "barbell",
     "difficulty": "intermediate",
-    "video": "/exercises/videos/barbell-hip-thrust.mp4",
+    "video": "",
     "hosted": true,
     "free": true,
     "stepsAr": [
       "أعلى ضهرك على حرف البنش والبار فوق حوضك.",
       "ادفع من كعبك لفرد ورك كامل.",
       "دقنك في صدرك وضلوعك لتحت وانت فوق."
-    ]
+    ],
+    "videoKey": "exercises/videos/barbell-hip-thrust.mp4"
   },
   {
     "id": "hyperextension",
@@ -587,8 +611,8 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "machine",
     "difficulty": "beginner",
-    "video": "/exercises/videos/hyperextension.mp4",
-    "videoKey": "34-hyperextension.mp4",
+    "video": "",
+    "videoKey": "exercises/videos/hyperextension.mp4",
     "stepsAr": [
       "المسند تحت خط الحوض بشوية.",
       "انزل بميلان وضهرك مستقيم.",
@@ -606,12 +630,13 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "barbell",
     "difficulty": "advanced",
-    "video": "/exercises/videos/good-mornings.mp4",
+    "video": "",
     "stepsAr": [
       "البار على أعلى ضهرك وركبتك مرنة.",
       "ادفع وركيك لورا لحد ما جسمك يقرب يوازي الأرض.",
       "قوم بعصر الأرداف."
-    ]
+    ],
+    "videoKey": "exercises/videos/good-mornings.mp4"
   },
   {
     "id": "barbell-back-squat",
@@ -624,14 +649,15 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "barbell",
     "difficulty": "intermediate",
-    "video": "/exercises/videos/barbell-back-squat.mp4",
+    "video": "",
     "hosted": true,
     "free": true,
     "stepsAr": [
       "خد نفسك وشدّ جسمك قبل ما تنزل.",
       "ركبتك تتبع اتجاه صوابع رجلك.",
       "ادفع لفوق من رجلك كلها."
-    ]
+    ],
+    "videoKey": "exercises/videos/barbell-back-squat.mp4"
   },
   {
     "id": "leg-press",
@@ -643,12 +669,13 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "machine",
     "difficulty": "beginner",
-    "video": "/exercises/videos/leg-press.mp4",
+    "video": "",
     "stepsAr": [
       "رجلك بعرض كتفك في نص المنصة.",
       "انزل لحد ما ركبتك توصل 90 درجة.",
       "متفردش ركبتك بالكامل فوق."
-    ]
+    ],
+    "videoKey": "exercises/videos/leg-press.mp4"
   },
   {
     "id": "machine-hack-squat",
@@ -660,12 +687,13 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "machine",
     "difficulty": "intermediate",
-    "video": "/exercises/videos/machine-hack-squat.mp4",
+    "video": "",
     "stepsAr": [
       "ضهرك ملزوق في المسند.",
       "انزل عميق بتحكم.",
       "ادفع من نص رجلك."
-    ]
+    ],
+    "videoKey": "exercises/videos/machine-hack-squat.mp4"
   },
   {
     "id": "exercise-ball-wall-squat",
@@ -677,12 +705,13 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "stability ball",
     "difficulty": "beginner",
-    "video": "/exercises/videos/exercise-ball-wall-squat.mp4",
+    "video": "",
     "stepsAr": [
       "الكورة بين أسفل ضهرك والحيطة.",
       "انزل والكورة بتلف معاك.",
       "قف منتصب واعصر أردافك."
-    ]
+    ],
+    "videoKey": "exercises/videos/exercise-ball-wall-squat.mp4"
   },
   {
     "id": "stiff-leg-deadlift",
@@ -695,12 +724,13 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "barbell",
     "difficulty": "intermediate",
-    "video": "/exercises/videos/stiff-leg-deadlift.mp4",
+    "video": "",
     "stepsAr": [
       "ركبتك مرنة والبار قريب من رجلك.",
       "انزل بميلان لحد ما تحس بمط قوي في الهامسترينج.",
       "ارجع بدفع وركيك لقدام."
-    ]
+    ],
+    "videoKey": "exercises/videos/stiff-leg-deadlift.mp4"
   },
   {
     "id": "seated-leg-curl",
@@ -710,12 +740,13 @@ const VIDEO_EXERCISES = [
     "secondaryMuscles": [],
     "equipment": "machine",
     "difficulty": "beginner",
-    "video": "/exercises/videos/seated-leg-curl.mp4",
+    "video": "",
     "stepsAr": [
       "خلّي ركبتك على محور الماشين بالظبط.",
       "اسحب المسند تحت المقعد.",
       "ارجع ببطء وخلّي الشد شغال."
-    ]
+    ],
+    "videoKey": "exercises/videos/seated-leg-curl.mp4"
   },
   {
     "id": "exercise-ball-leg-curl",
@@ -727,12 +758,13 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "stability ball",
     "difficulty": "beginner",
-    "video": "/exercises/videos/exercise-ball-leg-curl.mp4",
+    "video": "",
     "stepsAr": [
       "كعبك على الكورة ووركيك مرفوعين.",
       "لف الكورة ناحية أردافك.",
       "خلّي وركيك مرفوعين طول الوقت."
-    ]
+    ],
+    "videoKey": "exercises/videos/exercise-ball-leg-curl.mp4"
   },
   {
     "id": "nordic-hamstring-curl",
@@ -742,12 +774,13 @@ const VIDEO_EXERCISES = [
     "secondaryMuscles": [],
     "equipment": "bodyweight",
     "difficulty": "advanced",
-    "video": "/exercises/videos/nordic-hamstring-curl.mp4",
+    "video": "",
     "stepsAr": [
       "اركع وكاحلك مثبت.",
       "انزل بجسمك لقدام بأبطأ ما تقدر.",
       "استقبل بإيدك وادفع بيهم ترجع."
-    ]
+    ],
+    "videoKey": "exercises/videos/nordic-hamstring-curl.mp4"
   },
   {
     "id": "standing-machine-calf-raise",
@@ -757,12 +790,13 @@ const VIDEO_EXERCISES = [
     "secondaryMuscles": [],
     "equipment": "machine",
     "difficulty": "beginner",
-    "video": "/exercises/videos/standing-machine-calf-raise.mp4",
+    "video": "",
     "stepsAr": [
       "مشط رجلك على الحرف.",
       "ارفع كعبك لأعلى ما تقدر.",
       "انزل لمط كامل."
-    ]
+    ],
+    "videoKey": "exercises/videos/standing-machine-calf-raise.mp4"
   },
   {
     "id": "seated-calf-raise",
@@ -772,12 +806,13 @@ const VIDEO_EXERCISES = [
     "secondaryMuscles": [],
     "equipment": "machine",
     "difficulty": "beginner",
-    "video": "/exercises/videos/seated-calf-raise.mp4",
+    "video": "",
     "stepsAr": [
       "المسند مظبوط فوق ركبتك.",
       "ادفع لفوق من إبهام رجلك.",
       "اثبت لحظة في المط تحت."
-    ]
+    ],
+    "videoKey": "exercises/videos/seated-calf-raise.mp4"
   },
   {
     "id": "45-degree-leg-press-calf-raise",
@@ -787,12 +822,13 @@ const VIDEO_EXERCISES = [
     "secondaryMuscles": [],
     "equipment": "machine",
     "difficulty": "beginner",
-    "video": "/exercises/videos/45-degree-leg-press-calf-raise.mp4",
+    "video": "",
     "stepsAr": [
       "مشط رجلك بس على المنصة.",
       "ركبتك مستقيمة بس مش مقفولة.",
       "مدى كامل وإيقاع بطيء."
-    ]
+    ],
+    "videoKey": "exercises/videos/45-degree-leg-press-calf-raise.mp4"
   },
   {
     "id": "hip-adduction-machine",
@@ -802,8 +838,8 @@ const VIDEO_EXERCISES = [
     "secondaryMuscles": [],
     "equipment": "machine",
     "difficulty": "beginner",
-    "video": "/exercises/videos/hip-adduction-machine.mp4",
-    "videoKey": "47-hip-adduction-machine.mp4",
+    "video": "",
+    "videoKey": "exercises/videos/hip-adduction-machine.mp4",
     "stepsAr": [
       "اقعد منتصب ملزوق في المسند.",
       "اضم رجليك على بعض بقوة.",
@@ -821,12 +857,13 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "bodyweight",
     "difficulty": "beginner",
-    "video": "/exercises/videos/alternating-lateral-lunge-with-overhead-reach.mp4",
+    "video": "",
     "stepsAr": [
       "اخط خطوة واسعة وانزل على ورك واحد.",
       "مد إيديك الاتنين فوق راسك.",
       "بدّل بين الجنبين بتحكم."
-    ]
+    ],
+    "videoKey": "exercises/videos/alternating-lateral-lunge-with-overhead-reach.mp4"
   },
   {
     "id": "deep-squat-prying",
@@ -838,12 +875,13 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "bodyweight",
     "difficulty": "beginner",
-    "video": "/exercises/videos/deep-squat-prying.mp4",
+    "video": "",
     "stepsAr": [
       "انزل في سكوات عميق وكعبك في الأرض.",
       "استخدم كوعك تدوس ركبتك لبره.",
       "اتحرك يمين وشمال ببطء."
-    ]
+    ],
+    "videoKey": "exercises/videos/deep-squat-prying.mp4"
   },
   {
     "id": "cable-hip-abduction",
@@ -855,12 +893,13 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "cable",
     "difficulty": "beginner",
-    "video": "/exercises/videos/cable-hip-abduction.mp4",
+    "video": "",
     "stepsAr": [
       "الكف على الكاحل الخارجي.",
       "افتح رجلك لبره من غير ما تميل بجسمك.",
       "ارجع في ثانيتين."
-    ]
+    ],
+    "videoKey": "exercises/videos/cable-hip-abduction.mp4"
   },
   {
     "id": "cradle-walk",
@@ -872,12 +911,13 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "bodyweight",
     "difficulty": "beginner",
-    "video": "/exercises/videos/cradle-walk.mp4",
+    "video": "",
     "stepsAr": [
       "ارفع ساقك وحضنها ناحية صدرك.",
       "ارتفع على مشط رجلك التانية.",
       "اخط لقدام وبدّل."
-    ]
+    ],
+    "videoKey": "exercises/videos/cradle-walk.mp4"
   },
   {
     "id": "fire-hydrant-circles",
@@ -889,12 +929,13 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "bodyweight",
     "difficulty": "beginner",
-    "video": "/exercises/videos/fire-hydrant-circles.mp4",
+    "video": "",
     "stepsAr": [
       "إيدك تحت كتفك وركبتك تحت حوضك.",
       "ارسم دواير كبيرة بركبتك.",
       "خلّي جسمك ثابت ميتحركش."
-    ]
+    ],
+    "videoKey": "exercises/videos/fire-hydrant-circles.mp4"
   },
   {
     "id": "kneeling-posterior-hip-capsule-mobilization",
@@ -906,12 +947,13 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "bodyweight",
     "difficulty": "beginner",
-    "video": "/exercises/videos/kneeling-posterior-hip-capsule-mobilization.mp4",
+    "video": "",
     "stepsAr": [
       "اركع ورجل متعكشة وراك.",
       "حرك وركيك لورا وللجنب.",
       "اتنفس جوا المط."
-    ]
+    ],
+    "videoKey": "exercises/videos/kneeling-posterior-hip-capsule-mobilization.mp4"
   },
   {
     "id": "it-band-foam-rolling",
@@ -923,12 +965,13 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "foam roll",
     "difficulty": "beginner",
-    "video": "/exercises/videos/it-band-foam-rolling.mp4",
+    "video": "",
     "stepsAr": [
       "نام على جنبك فوق الرولر.",
       "لِف من الحوض لحد فوق الركبة بشوية.",
       "وقّف على النقط المشدودة وخد نفس."
-    ]
+    ],
+    "videoKey": "exercises/videos/it-band-foam-rolling.mp4"
   },
   {
     "id": "plantar-fascia-lacrosse-ball",
@@ -938,12 +981,13 @@ const VIDEO_EXERCISES = [
     "secondaryMuscles": [],
     "equipment": "other",
     "difficulty": "beginner",
-    "video": "/exercises/videos/plantar-fascia-lacrosse-ball.mp4",
+    "video": "",
     "stepsAr": [
       "قف وحط الكورة تحت قوس قدمك.",
       "لِف من الكعب للصوابع بضغط خفيف.",
       "اقعد وقت زيادة على النقط الموجعة."
-    ]
+    ],
+    "videoKey": "exercises/videos/plantar-fascia-lacrosse-ball.mp4"
   },
   {
     "id": "palmar-fascia-lacrosse-ball",
@@ -955,12 +999,13 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "other",
     "difficulty": "beginner",
-    "video": "/exercises/videos/palmar-fascia-lacrosse-ball.mp4",
+    "video": "",
     "stepsAr": [
       "ثبّت الكورة تحت كفك على ترابيزة.",
       "لِف دواير صغيرة.",
       "افتح واقفل صوابعك وانت بتلف."
-    ]
+    ],
+    "videoKey": "exercises/videos/palmar-fascia-lacrosse-ball.mp4"
   },
   {
     "id": "neck-tiger-tail",
@@ -972,23 +1017,27 @@ const VIDEO_EXERCISES = [
     ],
     "equipment": "foam roll",
     "difficulty": "beginner",
-    "video": "/exercises/videos/neck-tiger-tail.mp4",
+    "video": "",
     "stepsAr": [
       "مرر العصاية على جنب رقبتك.",
       "ضغط خفيف بس.",
       "لف راسك ببطء وانت بتمرر."
-    ]
+    ],
+    "videoKey": "exercises/videos/neck-tiger-tail.mp4"
   },
   {
     "id": "romanian-deadlift",
     "name": "Romanian Deadlift",
     "bodyPart": "upper legs",
     "target": "hamstrings",
-    "secondaryMuscles": ["glutes", "lower back"],
+    "secondaryMuscles": [
+      "glutes",
+      "lower back"
+    ],
     "equipment": "barbell",
     "difficulty": "intermediate",
-    "video": "/exercises/videos/romanian-deadlift.mp4",
-    "videoKey": "40-romanian-deadlift.mp4",
+    "video": "",
+    "videoKey": "exercises/videos/romanian-deadlift.mp4",
     "stepsAr": [
       "امسك البار والركبة متنية شوية وثابتة.",
       "زحزح وركك لورا لحد ما تحس بالشد في الهامسترينج.",
@@ -1000,11 +1049,13 @@ const VIDEO_EXERCISES = [
     "name": "Cable Fly",
     "bodyPart": "chest",
     "target": "chest",
-    "secondaryMuscles": ["shoulders"],
+    "secondaryMuscles": [
+      "shoulders"
+    ],
     "equipment": "cable",
     "difficulty": "beginner",
-    "video": "/exercises/videos/cable-fly.mp4",
-    "videoKey": "67-cable-fly.mp4",
+    "video": "",
+    "videoKey": "exercises/videos/cable-fly.mp4",
     "stepsAr": [
       "خلي الكوع متني خفيف وثابت.",
       "ضم الإيدين لبعض قدام صدرك.",
@@ -1016,11 +1067,15 @@ const VIDEO_EXERCISES = [
     "name": "Deadlift",
     "bodyPart": "back",
     "target": "back",
-    "secondaryMuscles": ["glutes", "hamstrings", "traps"],
+    "secondaryMuscles": [
+      "glutes",
+      "hamstrings",
+      "traps"
+    ],
     "equipment": "barbell",
     "difficulty": "advanced",
-    "video": "/exercises/videos/deadlift.mp4",
-    "videoKey": "68-deadlift.mp4",
+    "video": "",
+    "videoKey": "exercises/videos/deadlift.mp4",
     "stepsAr": [
       "البار قريب من السمانة والضهر مستقيم.",
       "ادفع الأرض برجليك وارفع بضهر ثابت.",
@@ -1032,11 +1087,13 @@ const VIDEO_EXERCISES = [
     "name": "Dumbbell Fly",
     "bodyPart": "chest",
     "target": "chest",
-    "secondaryMuscles": ["shoulders"],
+    "secondaryMuscles": [
+      "shoulders"
+    ],
     "equipment": "dumbbell",
     "difficulty": "beginner",
-    "video": "/exercises/videos/dumbbell-fly.mp4",
-    "videoKey": "69-dumbbell-fly.mp4",
+    "video": "",
+    "videoKey": "exercises/videos/dumbbell-fly.mp4",
     "stepsAr": [
       "الكوع متني شوية وثابت طول الحركة.",
       "افتح دراعيك على الجنب لحد ما تحس بالمط.",
@@ -1048,11 +1105,13 @@ const VIDEO_EXERCISES = [
     "name": "One-Arm Dumbbell Row",
     "bodyPart": "back",
     "target": "lats",
-    "secondaryMuscles": ["biceps"],
+    "secondaryMuscles": [
+      "biceps"
+    ],
     "equipment": "dumbbell",
     "difficulty": "beginner",
-    "video": "/exercises/videos/one-arm-dumbbell-row.mp4",
-    "videoKey": "70-one-arm-dumbbell-row.mp4",
+    "video": "",
+    "videoKey": "exercises/videos/one-arm-dumbbell-row.mp4",
     "stepsAr": [
       "اتسند بإيد على البنش وضهرك مستقيم.",
       "اسحب الدمبل ناحية وسطك بالكوع.",
@@ -1064,11 +1123,14 @@ const VIDEO_EXERCISES = [
     "name": "Face Pull",
     "bodyPart": "shoulders",
     "target": "rear delts",
-    "secondaryMuscles": ["traps", "upper back"],
+    "secondaryMuscles": [
+      "traps",
+      "upper back"
+    ],
     "equipment": "cable",
     "difficulty": "beginner",
-    "video": "/exercises/videos/face-pull.mp4",
-    "videoKey": "71-face-pull.mp4",
+    "video": "",
+    "videoKey": "exercises/videos/face-pull.mp4",
     "stepsAr": [
       "اسحب الحبل ناحية وشك والكوع أعلى من الإيد.",
       "افتح إيديك بره في الآخر.",
@@ -1080,11 +1142,13 @@ const VIDEO_EXERCISES = [
     "name": "Concentration Curl",
     "bodyPart": "upper arms",
     "target": "biceps",
-    "secondaryMuscles": ["forearms"],
+    "secondaryMuscles": [
+      "forearms"
+    ],
     "equipment": "dumbbell",
     "difficulty": "beginner",
-    "video": "/exercises/videos/concentration-curl.mp4",
-    "videoKey": "72-concentration-curl.mp4",
+    "video": "",
+    "videoKey": "exercises/videos/concentration-curl.mp4",
     "stepsAr": [
       "اقعد وحط كوعك على بطن فخدك.",
       "اطلع بالدمبل ببطء للكتف.",
@@ -1096,11 +1160,13 @@ const VIDEO_EXERCISES = [
     "name": "Cable Curl",
     "bodyPart": "upper arms",
     "target": "biceps",
-    "secondaryMuscles": ["forearms"],
+    "secondaryMuscles": [
+      "forearms"
+    ],
     "equipment": "cable",
     "difficulty": "beginner",
-    "video": "/exercises/videos/cable-curl.mp4",
-    "videoKey": "73-cable-curl.mp4",
+    "video": "",
+    "videoKey": "exercises/videos/cable-curl.mp4",
     "stepsAr": [
       "قف ثابت والكوع جنب جسمك.",
       "اطلع بالبار لحد ما الساعد يقرب من الكوع.",
@@ -1112,11 +1178,13 @@ const VIDEO_EXERCISES = [
     "name": "Machine Shoulder Press",
     "bodyPart": "shoulders",
     "target": "delts",
-    "secondaryMuscles": ["triceps"],
+    "secondaryMuscles": [
+      "triceps"
+    ],
     "equipment": "machine",
     "difficulty": "beginner",
-    "video": "/exercises/videos/machine-shoulder-press.mp4",
-    "videoKey": "58-machine-shoulder-press.mp4",
+    "video": "",
+    "videoKey": "exercises/videos/machine-shoulder-press.mp4",
     "stepsAr": [
       "اقعد وضهرك ملزوق في المسند.",
       "ادفع المقبضين لفوق لحد ما دراعك يقرب يتمدد.",
@@ -1128,11 +1196,13 @@ const VIDEO_EXERCISES = [
     "name": "Dumbbell Shoulder Press",
     "bodyPart": "shoulders",
     "target": "delts",
-    "secondaryMuscles": ["triceps"],
+    "secondaryMuscles": [
+      "triceps"
+    ],
     "equipment": "dumbbell",
     "difficulty": "intermediate",
-    "video": "/exercises/videos/dumbbell-shoulder-press.mp4",
-    "videoKey": "59-dumbbell-shoulder-press.mp4",
+    "video": "",
+    "videoKey": "exercises/videos/dumbbell-shoulder-press.mp4",
     "stepsAr": [
       "خلي الدمبل على جنب كتفك والكف لقدام.",
       "اطلع لفوق من غير ما تقوّس ضهرك.",
@@ -1144,11 +1214,14 @@ const VIDEO_EXERCISES = [
     "name": "Bulgarian Split Squat",
     "bodyPart": "upper legs",
     "target": "quads",
-    "secondaryMuscles": ["glutes", "hamstrings"],
+    "secondaryMuscles": [
+      "glutes",
+      "hamstrings"
+    ],
     "equipment": "dumbbell",
     "difficulty": "intermediate",
-    "video": "/exercises/videos/bulgarian-split-squat.mp4",
-    "videoKey": "60-bulgarian-split-squat.mp4",
+    "video": "",
+    "videoKey": "exercises/videos/bulgarian-split-squat.mp4",
     "stepsAr": [
       "خلّي بطن قدمك الخلفية على البنش.",
       "انزل عمودي لحد ما الفخد الأمامي يبقى موازي الأرض.",
@@ -1160,11 +1233,13 @@ const VIDEO_EXERCISES = [
     "name": "Pec Deck",
     "bodyPart": "chest",
     "target": "chest",
-    "secondaryMuscles": ["shoulders"],
+    "secondaryMuscles": [
+      "shoulders"
+    ],
     "equipment": "machine",
     "difficulty": "beginner",
-    "video": "/exercises/videos/pec-deck.mp4",
-    "videoKey": "61-pec-deck.mp4",
+    "video": "",
+    "videoKey": "exercises/videos/pec-deck.mp4",
     "stepsAr": [
       "ضهرك ملزوق في المسند والكوع على مستوى الكتف.",
       "ضم الدراعين لبعض من غير ما ترفع كتفك.",
@@ -1176,11 +1251,13 @@ const VIDEO_EXERCISES = [
     "name": "Cable Lateral Raise",
     "bodyPart": "shoulders",
     "target": "delts",
-    "secondaryMuscles": ["traps"],
+    "secondaryMuscles": [
+      "traps"
+    ],
     "equipment": "cable",
     "difficulty": "intermediate",
-    "video": "/exercises/videos/cable-lateral-raise.mp4",
-    "videoKey": "62-cable-lateral-raise.mp4",
+    "video": "",
+    "videoKey": "exercises/videos/cable-lateral-raise.mp4",
     "stepsAr": [
       "قف جانب الكابل والدراع من قدام جسمك.",
       "ارفع الدراع على الجنب لحد مستوى الكتف.",
@@ -1192,11 +1269,13 @@ const VIDEO_EXERCISES = [
     "name": "Hammer Curl",
     "bodyPart": "upper arms",
     "target": "biceps",
-    "secondaryMuscles": ["forearms"],
+    "secondaryMuscles": [
+      "forearms"
+    ],
     "equipment": "dumbbell",
     "difficulty": "beginner",
-    "video": "/exercises/videos/hammer-curl.mp4",
-    "videoKey": "63-hammer-curl.mp4",
+    "video": "",
+    "videoKey": "exercises/videos/hammer-curl.mp4",
     "stepsAr": [
       "خلي الكفين ببعض والدمبل واقف زي الشاكوش.",
       "اطلع من غير ما تلف معصمك.",
@@ -1208,11 +1287,13 @@ const VIDEO_EXERCISES = [
     "name": "Hanging Leg Raise",
     "bodyPart": "waist",
     "target": "abs",
-    "secondaryMuscles": ["hip flexors"],
+    "secondaryMuscles": [
+      "hip flexors"
+    ],
     "equipment": "bodyweight",
     "difficulty": "advanced",
-    "video": "/exercises/videos/hanging-leg-raise.mp4",
-    "videoKey": "64-hanging-leg-raise.mp4",
+    "video": "",
+    "videoKey": "exercises/videos/hanging-leg-raise.mp4",
     "stepsAr": [
       "اتعلق بالبار وجسمك مفرود.",
       "ارفع رجليك لفوق من غير ما تتأرجح.",
@@ -1224,11 +1305,14 @@ const VIDEO_EXERCISES = [
     "name": "Push-Up",
     "bodyPart": "chest",
     "target": "chest",
-    "secondaryMuscles": ["triceps", "shoulders"],
+    "secondaryMuscles": [
+      "triceps",
+      "shoulders"
+    ],
     "equipment": "bodyweight",
     "difficulty": "beginner",
-    "video": "/exercises/videos/push-up.mp4",
-    "videoKey": "65-push-up.mp4",
+    "video": "",
+    "videoKey": "exercises/videos/push-up.mp4",
     "stepsAr": [
       "جسمك خط واحد من راسك لكعبك.",
       "انزل لحد ما صدرك يقرب من الأرض.",
@@ -1240,11 +1324,13 @@ const VIDEO_EXERCISES = [
     "name": "Hip Abduction Machine",
     "bodyPart": "hips",
     "target": "glute med",
-    "secondaryMuscles": ["glute max"],
+    "secondaryMuscles": [
+      "glute max"
+    ],
     "equipment": "machine",
     "difficulty": "beginner",
-    "video": "/exercises/videos/hip-abduction-machine.mp4",
-    "videoKey": "66-hip-abduction-machine.mp4",
+    "video": "",
+    "videoKey": "exercises/videos/hip-abduction-machine.mp4",
     "stepsAr": [
       "اقعد وضهرك ملزوق في المسند.",
       "افتح رجليك على الجنب ضد الوسادات.",

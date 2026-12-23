@@ -254,7 +254,7 @@ function muscleAr(term) {
 }
 
 // ── فيديو التمرين: بيلف في لوب من غير صوت (زي GIF بس فيديو حقيقي) ──
-function VideoPlayer({ src, videoKey, name }) {
+function VideoPlayer({ src, videoKey, name, poster }) {
   if (!src && !videoKey) {
     return (
       <div style={{ height: 220, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--ash-light)', fontSize: '0.8rem' }}>
@@ -262,10 +262,7 @@ function VideoPlayer({ src, videoKey, name }) {
       </div>
     );
   }
-  // البوستر بيتحسب من المسار الأصلي (نفس اللي كان بيحصل في الفرع القديم)
-  const poster = src.startsWith('/exercises/videos/')
-    ? src.replace('/videos/', '/thumbs/').replace(/\.mp4$/, '.jpg?v=2')
-    : undefined;
+  // البوستر صورة مصغّرة عامة (public/exercises/thumbs) — الفيديو نفسه مش عام
   return (
     <div style={{ position: 'relative', width: '100%', aspectRatio: '16 / 9', maxHeight: 340, overflow: 'hidden', background: '#000' }}>
       <SecureVideo
@@ -353,7 +350,7 @@ function ExerciseModal({ exercise, onClose }) {
           style={{ width: '100%', maxWidth: 560, maxHeight: '90vh', overflowY: 'auto', background: '#111', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 10, direction: 'rtl' }}
         >
           <div style={{ position: 'relative', background: '#000' }}>
-            <VideoPlayer src={exercise.video} videoKey={exercise.videoKey} name={exercise.name} />
+            <VideoPlayer src={exercise.video} videoKey={exercise.videoKey} name={exercise.name} poster={`/exercises/thumbs/${exercise.id}.jpg?v=2`} />
             <button onClick={onClose} style={{ position: 'absolute', top: 12, left: 12, width: 32, height: 32, borderRadius: 8, background: 'rgba(0,0,0,0.6)', border: 'none', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <X size={16} />
             </button>
@@ -628,7 +625,7 @@ export default function ExerciseVideosPage() {
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.6rem', color: 'var(--ash-light)' }}>{FREE_VIDEOS[freePick].name}</span>
               </div>
               <div style={{ borderRadius: 10, overflow: 'hidden', border: '1px solid var(--glass-border)', background: '#000', marginBottom: 10 }}>
-                <video key={FREE_VIDEOS[freePick].id} src={FREE_VIDEOS[freePick].video} poster={`/exercises/thumbs/${FREE_VIDEOS[freePick].id}.jpg?v=2`} controls playsInline preload="metadata" style={{ width: '100%', display: 'block', maxHeight: 210 }} />
+                <SecureVideo key={FREE_VIDEOS[freePick].id} src={FREE_VIDEOS[freePick].video} videoKey={FREE_VIDEOS[freePick].videoKey} poster={`/exercises/thumbs/${FREE_VIDEOS[freePick].id}.jpg?v=2`} controls playsInline preload="metadata" style={{ width: '100%', display: 'block', maxHeight: 210 }} />
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5,1fr)', gap: 6 }}>
                 {FREE_VIDEOS.map((v, i) => (
