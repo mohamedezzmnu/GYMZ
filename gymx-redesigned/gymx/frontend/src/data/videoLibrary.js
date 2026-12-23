@@ -189,7 +189,7 @@ const VIDEO_EXERCISES = [
       "انزل لحد ما كوعك يبقى زاوية 90 درجة.",
       "ادفع لفوق وافرد التراي كامل."
     ],
-    "videoKey": "120-weighted-tricep-dips.mp4"
+    "videoKey": "exercises/videos/weighted-tricep-dips.mp4"
   },
   {
     "id": "standing-barbell-curl",
@@ -490,7 +490,7 @@ const VIDEO_EXERCISES = [
       "اطلع فقرة فقرة.",
       "انزل ببطء لحد الأرض."
     ],
-    "videoKey": "95-sit-up.mp4"
+    "videoKey": "exercises/videos/sit-up.mp4"
   },
   {
     "id": "lying-floor-leg-raise",
