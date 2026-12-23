@@ -175,7 +175,7 @@ function MuscleCard({ file }) {
         videoKey={'muscles/' + file}
         poster={`/muscles/${file.replace(/\.mp4$/, '.jpg')}`}
         autoPlay loop muted playsInline preload="none"
-        style={common}
+        style={{ ...common, aspectRatio: '480 / 324', background: '#000' }}
       />
     );
   }
